@@ -1,0 +1,10 @@
+!pragma layout smetana
+skinparam dpi 200
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName "Liberation Serif"
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam roundCorner 6
+hide empty members

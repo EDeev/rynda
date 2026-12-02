@@ -1,0 +1,14 @@
+{
+  "name": "rynda-coursework-docx",
+  "private": true,
+  "type": "module",
+  "description": "Сборка пояснительной записки курсового проекта Rynda в .docx из Markdown (docs/coursework/report)",
+  "scripts": {
+    "build": "node build-docx.mjs",
+    "build:strict": "node build-docx.mjs --strict"
+  },
+  "dependencies": {
+    "docx": "9.5.1",
+    "jszip": "3.10.2"
+  }
+}

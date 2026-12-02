@@ -1,0 +1,304 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Rynda.App.Controls">
+  <!-- Стили экранов «Сервисы и сайты» и «Сайты и админки» по макету docs/design/karman/index.html:
+         Border.hero (+ .bad .off)        — герой с крупным числом (.hero)
+         Border.stat (+ .t1…t4 .hot)       — плитка показателя (.tile)
+         Button.srow                       — строка сервиса (.sr)
+         Panel.sdot (+ .bad .warn .off)    — точка состояния строки (.sdot)
+         Button.fc (+ .on)                 — чип группы / вид фильтра (.fc)
+         Button.srvchip (+ .on)            — чип «Сервер: все»
+         Button.lk, Border.tag             — строка-ссылка и метка (.lk, .tg)
+         TextBlock.gh                      — заголовок группы списка (.gh) -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="StatIconBg" Color="#8CFFFFFF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="StatIconBg" Color="#38000000" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ===== Герой ===== -->
+  <Style Selector="Border.hero">
+    <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
+    <Setter Property="CornerRadius" Value="44,44,44,16" />
+    <Setter Property="Padding" Value="26,22" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="BoxShadow" Value="0 10 24 0 #478C3A0C" />
+    <Setter Property="TextElement.Foreground" Value="White" />
+  </Style>
+  <Style Selector=".phone Border.hero">
+    <Setter Property="CornerRadius" Value="36,36,36,14" />
+    <Setter Property="Padding" Value="22,18,22,16" />
+  </Style>
+  <Style Selector="Border.hero.bad"><Setter Property="Background" Value="{DynamicResource HeroBadBrush}" /></Style>
+  <Style Selector="Border.hero.off"><Setter Property="Background" Value="{DynamicResource HeroOffBrush}" /></Style>
+
+  <!-- ===== Плитка показателя ===== -->
+  <Style Selector="Border.stat">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    <Setter Property="CornerRadius" Value="28,28,28,10" />
+    <Setter Property="Padding" Value="16,12" />
+  </Style>
+  <Style Selector=".phone Border.stat"><Setter Property="Padding" Value="16,14" /></Style>
+  <Style Selector="Border.stat.t2">
+    <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+    <Setter Property="CornerRadius" Value="28,10,28,28" />
+  </Style>
+  <Style Selector="Border.stat.t3">
+    <Setter Property="Background" Value="{DynamicResource SecondarySoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnSecondarySoft}" />
+    <Setter Property="CornerRadius" Value="10,28,28,28" />
+  </Style>
+  <Style Selector="Border.stat.t4">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="CornerRadius" Value="28,28,10,28" />
+  </Style>
+  <Style Selector="Border.stat.hot">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+  <Style Selector="Border.stat Border.si">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource StatIconBg}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <Style Selector=".phone Border.stat Border.si">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+  </Style>
+  <Style Selector="Border.stat TextBlock.unit">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+  </Style>
+  <Style Selector=".phone Border.stat TextBlock.unit"><Setter Property="FontSize" Value="26" /></Style>
+  <Style Selector="Border.stat TextBlock.sl">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Opacity" Value="0.78" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ===== Чипы ===== -->
+  <Style Selector="Button.fc">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Surface4}" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.fc.on">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.fc:pointerover:not(.on)"><Setter Property="Background" Value="{DynamicResource Surface2}" /></Style>
+  <Style Selector="Button.fc TextBlock.n"><Setter Property="FontSize" Value="11.5" /><Setter Property="Opacity" Value="0.55" /></Style>
+
+  <Style Selector="Button.srvchip">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="13,0,8,0" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Surface4}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".phone Button.srvchip">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="9,0,4,0" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.srvchip.on">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.srvchip:pointerover:not(.on)"><Setter Property="Background" Value="{DynamicResource Surface2}" /></Style>
+
+  <!-- Пункт выбора сервера (.mi) -->
+  <Style Selector="Button.mi">
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector=".phone Button.mi"><Setter Property="Padding" Value="14,13" /></Style>
+  <Style Selector="Button.mi:pointerover"><Setter Property="Background" Value="{DynamicResource Surface2}" /></Style>
+  <Style Selector="Button.mi.on">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
+  <Style Selector="FlyoutPresenter.svc">
+    <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="MinWidth" Value="240" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- ===== Заголовок группы ===== -->
+  <Style Selector="TextBlock.gh">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="0.65" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.gh.n"><Setter Property="Opacity" Value="0.6" /><Setter Property="FontWeight" Value="Bold" /></Style>
+  <Style Selector="TextBlock.gh.note">
+    <Setter Property="LetterSpacing" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+
+  <!-- ===== Строка сервиса ===== -->
+  <Style Selector="Button.srow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="Padding" Value="16,11" />
+  </Style>
+  <Style Selector=".phone Button.srow"><Setter Property="Padding" Value="14,12" /></Style>
+  <Style Selector="Button.srow:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+  <Style Selector="Button.srow c|DowntimeBars">
+    <Setter Property="Width" Value="272" />
+    <Setter Property="Margin" Value="16,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Grid.Column" Value="2" />
+  </Style>
+  <Style Selector=".phone Button.srow c|DowntimeBars">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="22,8,0,0" />
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="Grid.ColumnSpan" Value="4" />
+  </Style>
+  <Style Selector="Button.srow TextBlock.av">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="LetterSpacing" Value="-0.25" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="MinWidth" Value="76" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".phone Button.srow TextBlock.av"><Setter Property="MinWidth" Value="0" /></Style>
+  <Style Selector="Button.srow TextBlock.av.warn"><Setter Property="Foreground" Value="{DynamicResource Warn}" /></Style>
+  <Style Selector="Button.srow TextBlock.av.bad"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></Style>
+  <Style Selector="TextBlock.meta">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.meta.cw"><Setter Property="Foreground" Value="{DynamicResource Warn}" /></Style>
+  <Style Selector="TextBlock.meta.cb"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></Style>
+
+  <!-- Точка состояния строки: цвет и мягкий ободок -->
+  <Style Selector="Panel.sdot Ellipse.d"><Setter Property="Fill" Value="{DynamicResource UptimeOk}" /></Style>
+  <Style Selector="Panel.sdot Ellipse.r">
+    <Setter Property="Fill" Value="{DynamicResource UptimeOk}" />
+    <Setter Property="Opacity" Value="0.2" />
+  </Style>
+  <Style Selector="Panel.sdot.bad Ellipse"><Setter Property="Fill" Value="{DynamicResource UptimeBad}" /></Style>
+  <Style Selector="Panel.sdot.warn Ellipse"><Setter Property="Fill" Value="{DynamicResource UptimeWarn}" /></Style>
+  <Style Selector="Panel.sdot.off Ellipse"><Setter Property="Fill" Value="{DynamicResource UptimeNone}" /></Style>
+  <Style Selector="Panel.sdot.off Ellipse.r"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- Легенда -->
+  <Style Selector="Border.sw">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource UptimeOk}" />
+  </Style>
+  <Style Selector="Border.sw.w"><Setter Property="Background" Value="{DynamicResource UptimeWarn}" /></Style>
+  <Style Selector="Border.sw.b"><Setter Property="Background" Value="{DynamicResource UptimeBad}" /></Style>
+  <Style Selector="Border.sw.n"><Setter Property="Background" Value="{DynamicResource UptimeNone}" /></Style>
+  <Style Selector="StackPanel.legend TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".phone StackPanel.legend TextBlock"><Setter Property="FontSize" Value="10.5" /></Style>
+
+  <!-- ===== Ссылки ===== -->
+  <Style Selector="Button.lk">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="CornerRadius" Value="26" />
+    <Setter Property="Padding" Value="11,11,12,11" />
+  </Style>
+  <Style Selector=".phone Button.lk"><Setter Property="CornerRadius" Value="24" /></Style>
+  <Style Selector="Button.lk:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+  <Style Selector="Button.lk Border.ex">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.lk:pointerover Border.ex"><Setter Property="Background" Value="{DynamicResource PrimaryContainer}" /></Style>
+  <Style Selector="Button.lk Border.ex c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource Mute}" /></Style>
+  <Style Selector="Button.lk:pointerover Border.ex c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" /></Style>
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{DynamicResource TagBg}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+  <Style Selector="Border.tag TextBlock"><Setter Property="FontSize" Value="10.5" /><Setter Property="FontWeight" Value="Bold" /></Style>
+
+  <!-- Состояние ссылки: точка с ободком или пустое кольцо -->
+  <Style Selector="Panel.st Ellipse.d"><Setter Property="Fill" Value="{DynamicResource Ok}" /></Style>
+  <Style Selector="Panel.st Ellipse.r">
+    <Setter Property="Fill" Value="{DynamicResource Ok}" />
+    <Setter Property="Opacity" Value="0.2" />
+  </Style>
+  <Style Selector="Panel.st.down Ellipse.d"><Setter Property="Fill" Value="{DynamicResource Bad}" /></Style>
+  <Style Selector="Panel.st.down Ellipse.r"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Panel.st.nul Ellipse.d">
+    <Setter Property="Fill" Value="Transparent" />
+    <Setter Property="Stroke" Value="{DynamicResource Mute}" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
+  <Style Selector="Panel.st.nul Ellipse.r"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- Кнопка-иконка закрытия и «Показать ещё» -->
+  <Style Selector="Button.soft">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="18,0" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+</Styles>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rynda — логотип «Дуга»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FFF8F3; --card:#FFFFFF; --c1:#FBEFE6; --c2:#F3E4D6; --tile:#FFDCC8; --text:#251A12; --mute:#7A6A5E; --line:#EADBCD; --pri:#A8480F;
+    --ok:#1F8A70; --ok-bg:#CFF3EA; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.5,.5,1); }
+  [data-theme=dark] { --bg:#1B1411; --card:#241B16; --c1:#2A201A; --c2:#2D221B; --tile:#633010; --text:#F4E9E1; --mute:#B9A79A; --line:#3A2E26; --pri:#FFB68A;
+    --ok:#6DD8CA; --ok-bg:#1E3A35; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Onest",system-ui,sans-serif; transition:background .3s,color .3s; }
+  header { max-width:1240px; margin:0 auto; padding:34px 32px 6px; display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+  header h1 { margin:0; font:700 28px "Unbounded",sans-serif; letter-spacing:-.01em; }
+  header p { margin:6px 0 0; color:var(--mute); max-width:760px; }
+  .sw { margin-left:auto; display:flex; background:var(--c2); border-radius:999px; padding:3px; }
+  .sw button { border:0; background:none; color:var(--mute); font:600 13px "Onest"; padding:7px 14px; border-radius:999px; cursor:pointer; }
+  .sw button.on { background:var(--pri); color:var(--bg); }
+  main { max-width:760px; margin:0 auto; padding:14px 32px 60px; display:grid; grid-template-columns:1fr; gap:20px; }
+  @media (max-width:980px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:30px; padding:24px; }
+  .num { color:var(--pri); font:600 12px "Onest"; letter-spacing:.08em; text-transform:uppercase; }
+  h2 { margin:2px 0 4px; font:700 22px "Unbounded",sans-serif; }
+  .card > p { margin:0 0 14px; color:var(--mute); font-size:13.5px; }
+  .stage { display:flex; align-items:center; gap:22px; background:var(--c1); border-radius:24px; padding:18px; }
+  .stage .big { width:190px; height:190px; flex:none; cursor:pointer; }
+  .ctl { display:flex; flex-direction:column; gap:10px; }
+  .btn { border:0; border-radius:999px; padding:10px 16px; font:700 13.5px "Onest"; cursor:pointer; background:var(--pri); color:var(--bg); transition:transform .3s var(--spring); }
+  .btn:active { transform:scale(.96); }
+  .btn.ghost { background:var(--c2); color:var(--text); }
+  .btn.ghost.on { background:var(--tile); }
+  .hint { font-size:12.5px; color:var(--mute); max-width:220px; }
+  .ctx { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  .box { background:var(--c1); border-radius:22px; padding:14px; }
+  .box .lab { font-size:12px; color:var(--mute); margin-bottom:10px; }
+  .phead { display:flex; align-items:center; gap:10px; }
+  .phead .lg { width:42px; height:42px; border-radius:14px; background:var(--tile); display:grid; place-items:center; cursor:pointer; }
+  .phead .lg svg { width:34px; height:34px; }
+  .phead b { font:700 17px "Unbounded",sans-serif; }
+  .pill { margin-left:auto; display:inline-flex; align-items:center; gap:6px; background:var(--ok-bg); color:var(--ok); font:700 12px "Onest"; padding:5px 11px; border-radius:999px; }
+  .pill i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .ptitle { font:700 24px "Unbounded",sans-serif; margin:12px 0 0; }
+  .psub { font-size:12.5px; color:var(--mute); }
+  .psub.flash, .txt.flash { animation:flash .8s var(--ease); }
+  @keyframes flash { 0% { color:var(--pri); } 100% { color:var(--mute); } }
+  .rail { display:flex; gap:14px; align-items:flex-start; }
+  .rail .col { width:84px; background:var(--c2); border-radius:18px; padding:12px 0; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .rail .lgb { width:58px; height:58px; border-radius:18px; background:var(--tile); display:grid; place-items:center; cursor:pointer; box-shadow:0 6px 14px rgba(140,58,12,.18); transition:transform .3s var(--spring); }
+  .rail .lgb:active { transform:scale(.95); }
+  .rail .lgb svg { width:42px; height:42px; }
+  .rail .it { width:52px; height:8px; border-radius:4px; background:var(--line); }
+  .rail .txt { font-size:12.5px; color:var(--mute); padding-top:6px; }
+  .rail .txt b { display:block; color:var(--text); font:700 18px "Unbounded",sans-serif; }
+  .apps { display:flex; gap:14px; align-items:flex-end; }
+  .app { width:84px; height:84px; border-radius:26px; display:grid; place-items:center; cursor:pointer; }
+  .app.l { background:#FFF1E6; box-shadow:0 6px 16px rgba(140,58,12,.14); }
+  .app.d { background:#2D221B; }
+  .app svg { width:62px; height:62px; }
+  .small { display:flex; gap:10px; align-items:center; color:var(--mute); font-size:12px; }
+
+  /* «Рябь»: кольца вращаются в разные стороны, центр пульсирует, от центра расходится волна */
+  .rip .r1, .rip .r2, .rip .r3, .rip .dot, .rip .wave { transform-box:view-box; transform-origin:50px 50px; }
+  .rip .wave { opacity:0; }
+  .rip.on .r1 { animation:spin 1.4s var(--ease) infinite; }
+  .rip.on .r2 { animation:spinr 2.1s var(--ease) infinite; }
+  .rip.on .r3 { animation:spin 2.8s var(--ease) infinite; }
+  .rip.on .dot { animation:pulse 1.4s ease-in-out infinite; }
+  .rip.on .wave { animation:wave 1.4s ease-out infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes spinr { to { transform:rotate(-360deg); } }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.28); } }
+  @keyframes wave { 0% { transform:scale(.5); opacity:.7; } 100% { transform:scale(2.6); opacity:0; } }
+
+  /* «Дуга»: бирюзовый огонёк бежит по сегментам, сегменты «дышат», язык качается */
+  .arc .seg { transform-box:fill-box; transform-origin:center; fill:var(--c); }
+  .arc .clap { transform-box:view-box; transform-origin:50px 40px; }
+  .arc.on .seg { animation:chase 1.5s ease-in-out infinite; animation-delay:calc(var(--i) * .12s); }
+  .arc.on .clap { animation:swing 1.5s ease-in-out infinite; }
+  @keyframes chase { 0%,100% { fill:var(--c); transform:scale(1); } 22% { fill:#6DD8CA; transform:scale(1.18); } 44% { fill:var(--c); transform:scale(1); } }
+  @keyframes swing { 0%,100% { transform:rotate(0); } 25% { transform:rotate(14deg); } 75% { transform:rotate(-14deg); } }
+
+  @media (prefers-reduced-motion: reduce) { .rip.on *, .arc.on * { animation:none !important; } }
+</style>
+</head>
+<body data-theme="light">
+<header>
+  <div><h1>Логотип «Дуга»</h1>
+  <p>Наведите на любой знак — анимация идёт, пока курсор на нём. «Обновить» (или нажатие на логотип в шапке телефона и в
+  рельсе) показывает поведение при обновлении данных: около 2,5 с, затем знак доигрывает текущий проход и
+  останавливается ровно в исходном положении — без рывка; время «обновлено в…» меняется. «Зациклить» — смотреть без остановки.</p></div>
+  <div class="sw"><button class="on" data-t="light">Светлая</button><button data-t="dark">Тёмная</button></div>
+</header>
+<main id="m"></main>
+
+<script>
+// Знаки в цветах интерфейса; m — однотонная версия (трей, системные уведомления)
+const RIPPLE = (m) => { const C = m ? Array(4).fill('currentColor') : ['#6DD8CA','#A8480F','#CC6320','#F3B48A'];
+  return `<svg viewBox="0 0 100 100" class="mk rip" aria-hidden="true">
+    <circle class="wave" cx="50" cy="50" r="9" fill="none" stroke="${m?'currentColor':'#6DD8CA'}" stroke-width="2"/>
+    <g fill="none" stroke-linecap="round">
+      <g class="r1"><path d="M50 32A18 18 0 1 1 32 50" stroke="${C[1]}" stroke-width="7"/></g>
+      <g class="r2"><path d="M78 50A28 28 0 0 1 50 78" stroke="${C[2]}" stroke-width="6.5" ${m?'opacity=".7"':''}/><path d="M22 50A28 28 0 0 1 50 22" stroke="${C[2]}" stroke-width="6.5" ${m?'opacity=".7"':''}/></g>
+      <g class="r3"><path d="M50 12A38 38 0 0 1 88 50" stroke="${C[3]}" stroke-width="6" ${m?'opacity=".45"':''}/><path d="M50 88A38 38 0 0 1 12 50" stroke="${C[3]}" stroke-width="6" ${m?'opacity=".45"':''}/></g>
+    </g>
+    <circle class="dot" cx="50" cy="50" r="8.5" fill="${C[0]}"/>
+  </svg>`; };
+
+const ARC = (m) => { const cols = m ? Array(6).fill('currentColor') : ['#8C3A0C','#A8480F','#BF5A1A','#CC6320','#E07A3A','#6DD8CA'];
+  const segs = cols.map((c,i) => { const a = 195 + i*30;
+    return `<g transform="translate(${(50+31*Math.cos(a*Math.PI/180)).toFixed(1)} ${(62+31*Math.sin(a*Math.PI/180)).toFixed(1)}) rotate(${a+90})"><rect class="seg" style="--c:${c};--i:${i}" x="-6" y="-11" width="12" height="22" rx="6"/></g>`; }).join('');
+  return `<svg viewBox="0 0 100 100" class="mk arc" aria-hidden="true">${segs}<g class="clap"><circle cx="50" cy="66" r="8" fill="${m?'currentColor':'#A8480F'}"/></g></svg>`; };
+
+const V = [
+  { n:'16', t:'Дуга', mk:ARC, d:'Шесть сегментов — шесть серверов, внизу язык колокола. В анимации бирюзовый огонёк бежит по сегментам, как опрос серверов по очереди, а язык раскачивается — колокол «звонит».' },
+];
+
+function card(v) {
+  return `<section class="card" data-v="${v.n}">
+    <div class="num">Вариант ${v.n}</div><h2>${v.t}</h2><p>${v.d}</p>
+    <div class="stage">
+      <div class="big hov">${v.mk(false)}</div>
+      <div class="ctl">
+        <button class="btn" data-act="refresh">Обновить</button>
+        <button class="btn ghost" data-act="loop">Зациклить</button>
+        <div class="hint">Наведите на знак, чтобы проиграть анимацию.</div>
+      </div>
+    </div>
+    <div class="ctx">
+      <div class="box"><div class="lab">Шапка телефона — нажмите на логотип</div>
+        <div class="phead"><div class="lg hov" data-act="refresh">${v.mk(false)}</div><b>Rynda</b><span class="pill"><i></i>В сети</span></div>
+        <div class="ptitle">Серверы</div><div class="psub">обновлено в <span class="tm"></span></div>
+      </div>
+      <div class="box"><div class="lab">Рельс на компьютере — кнопка-логотип</div>
+        <div class="rail"><div class="col"><div class="lgb hov" data-act="refresh">${v.mk(false)}</div><div class="it"></div><div class="it"></div><div class="it"></div></div>
+          <div class="txt"><b>Серверы</b>обновлено в <span class="tm"></span><br>R — обновить</div></div>
+      </div>
+      <div class="box"><div class="lab">Иконка приложения</div>
+        <div class="apps"><div class="app l hov">${v.mk(false)}</div><div class="app d hov">${v.mk(false)}</div></div>
+      </div>
+      <div class="box"><div class="lab">Маленькие размеры и однотонный</div>
+        <div class="small"><span style="width:24px;height:24px;display:inline-block">${v.mk(false)}</span><span style="width:16px;height:16px;display:inline-block">${v.mk(false)}</span>вкладка, трей
+          <span style="width:30px;height:30px;display:inline-block;margin-left:auto;color:var(--text)">${v.mk(true)}</span>уведомление</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+// Мягкая остановка: каждый элемент доигрывает текущий цикл и замирает на его границе — на кадре 0 %/100 %, который
+// совпадает со статичным знаком, поэтому рывка нет. Ещё не начавшие цикл (в задержке) и так в исходном положении.
+function settle(mk) {
+  if (!mk.classList.contains('on') || mk._settling) return;
+  mk._settling = true;
+  const els = [...mk.querySelectorAll('.seg, .clap')];
+  let left = els.length;
+  const done = () => { if (--left > 0 || !mk._settling) return;
+    mk.classList.remove('on'); els.forEach(e => { e.style.animationPlayState = ''; e.onanimationiteration = null; }); mk._settling = false; };
+  els.forEach(e => {
+    const a = e.getAnimations()[0];
+    if (!a || a.effect.getComputedTiming().progress == null) { e.style.animationPlayState = 'paused'; done(); return; }
+    e.onanimationiteration = () => { e.style.animationPlayState = 'paused'; e.onanimationiteration = null; done(); };
+  });
+}
+function play(mk) {
+  if (mk._settling) {               // нажали снова, пока знак останавливался, — продолжаем крутить
+    mk._settling = false;
+    mk.querySelectorAll('.seg, .clap').forEach(e => { e.style.animationPlayState = ''; e.onanimationiteration = null; });
+  }
+  mk.classList.add('on');
+}
+
+const now = () => new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+function render() {
+  document.getElementById('m').innerHTML = V.map(card).join('');
+  document.querySelectorAll('.tm').forEach(t => t.textContent = now());
+  document.querySelectorAll('.card').forEach(c => {
+    c.querySelectorAll('.hov').forEach(h => {
+      h.addEventListener('mouseenter', () => play(h.querySelector('.mk')));
+      h.addEventListener('mouseleave', () => { if (!c.classList.contains('busy') && !c.classList.contains('looping')) settle(h.querySelector('.mk')); });
+    });
+    c.addEventListener('click', e => {
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      const marks = c.querySelectorAll('.mk');
+      if (a.dataset.act === 'loop') {
+        const on = c.classList.toggle('looping'); a.classList.toggle('on', on); a.textContent = on ? 'Остановить' : 'Зациклить';
+        marks.forEach(mk => on ? play(mk) : settle(mk)); return;
+      }
+      if (c.classList.contains('busy')) return;
+      c.classList.add('busy'); marks.forEach(mk => play(mk));
+      setTimeout(() => {
+        c.classList.remove('busy');
+        if (!c.classList.contains('looping')) marks.forEach(mk => settle(mk));
+        c.querySelectorAll('.tm').forEach(t => { t.textContent = now(); const p = t.parentElement; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); });
+      }, 2500);
+    });
+  });
+}
+document.querySelector('.sw').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.body.dataset.theme = b.dataset.t;
+  document.querySelectorAll('.sw button').forEach(x => x.classList.toggle('on', x === b));
+};
+render();
+if (new URLSearchParams(location.search).has('loop')) document.querySelectorAll('[data-act=loop]').forEach(b => b.click());
+</script>
+</body>
+</html>

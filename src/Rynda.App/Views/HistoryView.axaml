@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.code">
+      <Setter Property="Background" Value="{DynamicResource Primary}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimary}" />
+      <Setter Property="TextElement.FontFamily" Value="{StaticResource DisplayFont}" />
+      <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+      <Setter Property="TextElement.FontSize" Value="10" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="9,0" />
+    </Style>
+    <Style Selector="Border.code.big">
+      <Setter Property="TextElement.FontSize" Value="11" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Padding" Value="11,0" />
+    </Style>
+    <Style Selector="Border.ii">
+      <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+    </Style>
+    <Style Selector="Border.ii.open">
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+    </Style>
+    <!-- Закрытие не подтверждено (опрос прерывался): нейтрально, не зелёным -->
+    <Style Selector="Border.ii.unk">
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Mute}" />
+    </Style>
+    <Style Selector="Border.chip.sm">
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="9,0" />
+      <Setter Property="TextElement.FontSize" Value="11.5" />
+    </Style>
+    <Style Selector="Button.srvchip">
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="13,0,8,0" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Surface4}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.srvchip.on">
+      <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <!-- Телефон: все фильтры в одну строку — сегменты, чип и тумблер плотнее -->
+    <Style Selector=".phone Grid.fil ListBox.seg > ListBoxItem"><Setter Property="Padding" Value="6,5" /><Setter Property="FontSize" Value="11.5" /></Style>
+    <Style Selector=".phone Grid.fil Button.srvchip"><Setter Property="Padding" Value="8,0,4,0" /><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector=".phone Grid.fil ToggleSwitch.tgl"><Setter Property="Padding" Value="6,0,9,0" /><Setter Property="FontSize" Value="11.5" /></Style>
+    <Style Selector="Border.sring"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+    <Style Selector="Border.sring.bad"><Setter Property="Background" Value="{DynamicResource BadSoft}" /></Style>
+    <Style Selector="Border.sring.mid"><Setter Property="Background" Value="{DynamicResource WarnSoft}" /></Style>
+    <Style Selector="Border.sring.ok"><Setter Property="Background" Value="{DynamicResource OkSoft}" /></Style>
+    <Style Selector="Border.sring > Border.sdot"><Setter Property="Background" Value="{DynamicResource Mute}" /></Style>
+    <Style Selector="Border.sring.bad > Border.sdot"><Setter Property="Background" Value="{DynamicResource Bad}" /></Style>
+    <Style Selector="Border.sring.mid > Border.sdot"><Setter Property="Background" Value="{DynamicResource Warn}" /></Style>
+    <Style Selector="Border.sring.ok > Border.sdot"><Setter Property="Background" Value="{DynamicResource Ok}" /></Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <c:ScreenPage>
+      <StackPanel>
+        <c:ScreenHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+        <c:StatusBanner />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Classes="sub" TextWrapping="Wrap" Margin="0,4" />
+
+        <!-- Фильтры одной строкой: срок, сервер, «Открытые» -->
+        <Grid Classes="fil" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,10,0,4">
+          <ListBox Classes="seg" ItemsSource="{Binding Periods}" SelectedIndex="{Binding PeriodIndex}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Name="ServerChip" Grid.Column="1" Classes="flat srvchip press" Classes.on="{Binding ServerIsSet}" Click="OnServer"
+                  AutomationProperties.Name="Фильтр по серверу">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding ServerLabel}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+              <c:Icon Kind="Chevron" Size="16" Opacity="0.65" RenderTransform="rotate(90deg)" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <ToggleSwitch Grid.Column="3" Classes="tgl" IsChecked="{Binding OnlyOpen}" Content="Открытые" />
+        </Grid>
+
+        <!-- Пропуски наблюдения за срок: без этой строки пустой или короткий список выглядел бы как «всё было хорошо» -->
+        <Border Classes="banner off" IsVisible="{Binding HasGapNote}" Margin="0,10,0,0">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <c:Icon Kind="Info" Size="18" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding GapNote}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Days}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:IncidentDay">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="4,18,4,8">
+                  <TextBlock Text="{Binding Header}" Classes="gh" TextWrapping="NoWrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="gh" Opacity="0.6" />
+                  <Border Grid.Column="2" Height="1" Background="{DynamicResource Line}" VerticalAlignment="Center" />
+                </Grid>
+                <ItemsControl Classes="cols2" ItemsSource="{Binding Rows}" Margin="-3,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IncidentRow">
+                      <Button Classes="flat press" Margin="3" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
+                              Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).OpenCardCommand}" CommandParameter="{Binding}">
+                        <Border Classes="row" Background="{DynamicResource Surface2}" VerticalAlignment="Stretch">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Classes="ii" Classes.open="{Binding IsOpen}" Classes.unk="{Binding IsUnknown}" Width="38" Height="38" CornerRadius="19" VerticalAlignment="Top">
+                              <Panel>
+                                <c:Icon Kind="Warning" Size="19" IsVisible="{Binding IsOpen}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <c:Icon Kind="Check" Size="19" IsVisible="{Binding IsClosed}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <c:Icon Kind="Help" Size="19" IsVisible="{Binding IsUnknown}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              </Panel>
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                              <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" LineHeight="17.5" />
+                              <c:FadeScroller FadeBrush="{DynamicResource Surface2}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <Border Classes="code" IsVisible="{Binding HasCode}">
+                                    <TextBlock Text="{Binding Code}" VerticalAlignment="Center" TextWrapping="NoWrap" LetterSpacing="0.6" />
+                                  </Border>
+                                  <Border Classes="chip sm" IsVisible="{Binding HasService}">
+                                    <TextBlock Text="{Binding Service}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                  </Border>
+                                  <Border Classes="chip sm warn" IsVisible="{Binding HasRepeats}">
+                                    <TextBlock Text="{Binding RepeatsText}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                  </Border>
+                                </StackPanel>
+                              </c:FadeScroller>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                              <TextBlock Text="{Binding Duration}" Classes="disp" FontSize="12.5" TextAlignment="Right" TextWrapping="NoWrap" />
+                              <TextBlock Text="{Binding Time}" Classes="mute" FontSize="11" FontWeight="SemiBold" TextAlignment="Right"
+                                         TextWrapping="NoWrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Spacing="6" Margin="0,34" MaxWidth="360">
+          <TextBlock Text="{Binding EmptyTitle}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding EmptyText}" Classes="mute" TextAlignment="Center" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </c:ScreenPage>
+
+    <!-- Лист: выбор сервера (на телефоне) -->
+    <c:Sheet IsVisible="{Binding IsServerSheetOpen}" CloseCommand="{Binding CloseServerSheetCommand}">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Сервер" FontSize="21" FontWeight="ExtraBold" />
+        <ItemsControl ItemsSource="{Binding ServerChoices}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:Choice">
+              <Button Classes="flat btn sm press" Margin="0,0,6,6" Content="{Binding Label}"
+                      Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).PickServerCommand}" CommandParameter="{Binding Key}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </c:Sheet>
+
+    <!-- Лист: карточка инцидента -->
+    <c:Sheet IsVisible="{Binding IsCardOpen}" CloseCommand="{Binding CloseCardCommand}">
+      <StackPanel DataContext="{Binding Card}" x:DataType="vm:IncidentSheet" Spacing="4">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="ExtraBold" LineHeight="22" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Classes="code big" IsVisible="{Binding HasCode}">
+                <TextBlock Text="{Binding Code}" VerticalAlignment="Center" TextWrapping="NoWrap" LetterSpacing="0.6" />
+              </Border>
+              <Border Classes="chip" Classes.ok="{Binding IsClosed}" Classes.bad="{Binding IsOpen}">
+                <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+              </Border>
+              <Border Classes="chip">
+                <TextBlock Text="{Binding Number}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+              </Border>
+            </StackPanel>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="flat sx press" Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).CloseCardCommand}"
+                  AutomationProperties.Name="Закрыть">
+            <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+          </Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8" Margin="0,12">
+          <Border Classes="m" Classes.bad="{Binding IsOpen}">
+            <StackPanel Spacing="7">
+              <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.8">
+                <c:Icon Kind="Clock" Size="15" />
+                <TextBlock Text="Длительность" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+              </StackPanel>
+              <TextBlock Text="{Binding Duration}" Classes="disp" FontSize="20" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="m">
+            <StackPanel Spacing="7">
+              <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.7">
+                <c:Icon Kind="Refresh" Size="15" />
+                <TextBlock Text="Повторы" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+              </StackPanel>
+              <TextBlock Text="{Binding Repeats}" Classes="disp" FontSize="20" TextWrapping="NoWrap" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="m">
+            <StackPanel Spacing="7">
+              <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.7">
+                <c:Icon Kind="Servers" Size="15" />
+                <TextBlock Text="Сервис" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+              </StackPanel>
+              <TextBlock Text="{Binding Service}" Classes="disp" FontSize="16" LineHeight="21" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <TextBlock Text="Ход событий" FontSize="15" FontWeight="ExtraBold" Margin="0,4,0,8" />
+        <ItemsControl ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TimelineStep">
+              <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                <Panel>
+                  <Border Width="2" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,12,0,0" CornerRadius="1"
+                          Background="{DynamicResource Surface4}" IsVisible="{Binding !IsLast}" />
+                  <Border Classes="sring" Classes.bad="{Binding IsBad}" Classes.mid="{Binding IsMid}" Classes.ok="{Binding IsOk}"
+                          Width="22" Height="22" CornerRadius="11" VerticalAlignment="Top" Margin="0,-1,0,0">
+                    <Border Classes="sdot" Width="14" Height="14" CornerRadius="7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="0,0,0,18">
+                  <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Detail}" Classes="mute" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </c:Sheet>
+  </Panel>
+</UserControl>

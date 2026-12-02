@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="PhoneProbe.Android/PhoneProbe.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="PhoneProbe.Desktop/PhoneProbe.Desktop.csproj" />
+  <Project Path="PhoneProbe/PhoneProbe.csproj" />
+</Solution>

@@ -1,0 +1,28 @@
+@startuml
+!include common.iuml
+
+node "Серверы spb, ams, prg, msk, sgp, dorm" as srv {
+  component "node_exporter" as ne
+}
+node "spb — центр мониторинга" as spb {
+  component "Prometheus" as prom
+  component "blackbox_exporter" as bb
+  component "Alertmanager" as am
+  component "веб-панель\npanel.deev.su" as panel
+}
+node "ams" as ams {
+  component "Telegram-бот\nуведомлений" as bot
+}
+cloud "Telegram" as tg
+actor "Владелец" as owner
+cloud "Сайты и сервисы" as sites
+ne --> prom : показатели
+bb --> sites : проверки
+prom --> bb : результаты проверок
+prom --> am : сработавшие правила
+bot --> am : опрос каждые 45 с
+bot --> tg
+tg --> owner : сообщение
+panel --> prom : запросы
+owner --> panel : браузер
+@enduml

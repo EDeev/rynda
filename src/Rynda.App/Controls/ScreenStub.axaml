@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Controls.ScreenStub">
+  <!-- Заглушка «экран в работе» (.stub макета): цветок с значком раздела. Свойство Kind — имя значка -->
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="0,60">
+    <Grid Width="140" Height="140" HorizontalAlignment="Center">
+      <Border Width="124" Height="124" CornerRadius="42" Background="{DynamicResource PrimaryContainer}"
+              RenderTransform="rotate(12deg)" />
+      <Border Width="124" Height="124" CornerRadius="42" Background="{DynamicResource PrimaryContainer}" Opacity="0.6"
+              RenderTransform="rotate(-12deg)" />
+      <c:Icon Name="Glyph" Size="56" HorizontalAlignment="Center" VerticalAlignment="Center"
+              TextElement.Foreground="{DynamicResource OnPrimaryContainer}" />
+    </Grid>
+    <TextBlock Text="Экран в работе" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center"
+               Foreground="{DynamicResource Text}" Margin="0,14,0,0" />
+    <TextBlock Text="Здесь скоро появится содержимое раздела." Classes="mute" FontSize="14.5" HorizontalAlignment="Center"
+               TextAlignment="Center" TextWrapping="Wrap" MaxWidth="300" />
+  </StackPanel>
+</UserControl>

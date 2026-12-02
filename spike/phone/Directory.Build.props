@@ -1,0 +1,8 @@
+<Project>
+  <!-- Пути Android SDK и JDK 17 — те, что поставил сам .NET (InstallAndroidDependencies). Здесь, а не в профиле оболочки:
+       сборка из VS Code и из терминала находит их одинаково, а системная Java (21 из Ubuntu) не мешает -->
+  <PropertyGroup>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(HOME)/Android/Sdk</AndroidSdkDirectory>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == ''">$(HOME)/Android/jdk</JavaSdkDirectory>
+  </PropertyGroup>
+</Project>

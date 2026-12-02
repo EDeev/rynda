@@ -1,0 +1,309 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Rynda.App.Controls">
+  <!-- Экраны «Серверы» и «Сервер» (docs/design/karman: .hero, .scard, .dhero, .m, .chart, .srvsw, .stp).
+       Градиенты карточек и значков зависят от темы, поэтому лежат здесь, а не в Colors.axaml -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="CardWarnBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Color="#FFE6B5" Offset="0" /><GradientStop Color="#F3E4D6" Offset="0.7" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="CardDownBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Color="#FFDAD3" Offset="0" /><GradientStop Color="#F3E4D6" Offset="0.75" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#EAD7C5" Offset="0" /><GradientStop Color="#F3E4D6" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroWarnBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#FFE6B5" Offset="0" /><GradientStop Color="#F3E4D6" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroDownBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#FFDAD3" Offset="0" /><GradientStop Color="#F3E4D6" Offset="1" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="TileIconBg" Color="#8CFFFFFF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="CardWarnBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Color="#4C3809" Offset="0" /><GradientStop Color="#2D221B" Offset="0.7" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="CardDownBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Color="#5A1F16" Offset="0" /><GradientStop Color="#2D221B" Offset="0.75" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#382B22" Offset="0" /><GradientStop Color="#2D221B" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroWarnBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#4C3809" Offset="0" /><GradientStop Color="#2D221B" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="DHeroDownBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#5A1F16" Offset="0" /><GradientStop Color="#2D221B" Offset="1" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="TileIconBg" Color="#38000000" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ===== Плитка-сводка (.hero) ===== -->
+  <Style Selector="Border.hero">
+    <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
+    <Setter Property="CornerRadius" Value="36,36,36,14" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="BoxShadow" Value="0 10 24 0 #478C3A0C" />
+    <Setter Property="TextElement.Foreground" Value="White" />
+    <Setter Property="MinHeight" Value="96" />
+  </Style>
+  <Style Selector="Border.hero.bad"><Setter Property="Background" Value="{StaticResource HeroBadBrush}" /></Style>
+  <Style Selector="Border.hero.off"><Setter Property="Background" Value="{StaticResource HeroOffBrush}" /></Style>
+  <Style Selector=".desktop Border.hero"><Setter Property="CornerRadius" Value="44,44,44,16" /></Style>
+  <Style Selector="Border.hero Border.seg">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="#E6FFFFFF" />
+  </Style>
+  <Style Selector="Border.hero Border.seg.x"><Setter Property="Background" Value="#4DFFFFFF" /></Style>
+
+  <!-- ===== Заголовок раздела на экране («Узлы», «Сервисы») ===== -->
+  <Style Selector="TextBlock.sec">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="-0.19" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+
+  <!-- Кнопки-карточки занимают всю ячейку, а не ширину содержимого -->
+  <Style Selector="Button.tile, Button.scard-btn">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- ===== Быстрые плитки (.tile): значок, число, подпись, стрелка ===== -->
+  <Style Selector="Border.tile-icon">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="Background" Value="{DynamicResource TileIconBg}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector=".desktop Border.tile-icon">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="Button.tile TextBlock.tv">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="LetterSpacing" Value="-0.52" />
+  </Style>
+  <Style Selector=".desktop Button.tile TextBlock.tv"><Setter Property="FontSize" Value="24" /></Style>
+  <Style Selector="Button.tile TextBlock.tl">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Opacity" Value="0.78" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Button.tile c|Icon.go">
+    <Setter Property="Opacity" Value="0.45" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector=".desktop Button.tile"><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="16,12" /></Style>
+
+  <!-- ===== Карточка сервера (.scard) ===== -->
+  <Style Selector="Border.scard">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="Padding" Value="18,18,18,16" />
+    <Setter Property="BoxShadow" Value="{StaticResource CardShadow}" />
+  </Style>
+  <Style Selector=".desktop Border.scard"><Setter Property="Padding" Value="16,16,16,14" /></Style>
+  <Style Selector="Border.scard.warn"><Setter Property="Background" Value="{DynamicResource CardWarnBrush}" /></Style>
+  <Style Selector="Border.scard.down"><Setter Property="Background" Value="{DynamicResource CardDownBrush}" /></Style>
+  <Style Selector="Border.code">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.code > TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LetterSpacing" Value="0.66" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.bl">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.bv">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector=".desktop TextBlock.bl, .desktop TextBlock.bv"><Setter Property="FontSize" Value="12" /></Style>
+  <Style Selector="Border.none">
+    <Setter Property="MinHeight" Value="76" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Background" Value="{DynamicResource BadTint}" />
+    <Setter Property="Padding" Value="14,0" />
+  </Style>
+  <Style Selector="Border.none > TextBlock">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource OnBadSoft}" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.scard-btn:pointerover Border.scard"><Setter Property="Opacity" Value="0.97" /></Style>
+  <Style Selector=".desktop Button.scard-btn">
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Easing="{StaticResource Spring}" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=".desktop Button.scard-btn:pointerover"><Setter Property="RenderTransform" Value="translateY(-3px)" /></Style>
+
+  <!-- ===== Чип с точкой состояния («в сети» и т.п., .stp) ===== -->
+  <Style Selector="Border.chip.stp > StackPanel > Ellipse">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource Ok}" />
+  </Style>
+  <Style Selector="Border.chip.stp.warn > StackPanel > Ellipse"><Setter Property="Fill" Value="{DynamicResource Warn}" /></Style>
+  <Style Selector="Border.chip.stp.bad > StackPanel > Ellipse"><Setter Property="Fill" Value="{DynamicResource Bad}" /></Style>
+  <Style Selector="Border.chip c|Icon"><Setter Property="Opacity" Value="0.7" /></Style>
+
+  <!-- ===== Переключатель серверов (.srvsw) ===== -->
+  <Style Selector="Button.srv">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.35" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="{StaticResource Spring}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.srv:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+  <Style Selector="Button.srv:pressed"><Setter Property="RenderTransform" Value="scale(0.9)" /></Style>
+  <Style Selector="Button.srv.on"><Setter Property="Background" Value="{DynamicResource Primary}" /><Setter Property="Foreground" Value="{DynamicResource OnPrimary}" /></Style>
+  <Style Selector="Button.srv TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="LetterSpacing" Value="0.52" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.srv Panel.sdot"><Setter Property="IsVisible" Value="False" /></Style>
+  <!-- Ободок точки — цвета фона чипа -->
+  <Style Selector="Button.srv Ellipse.ring"><Setter Property="Fill" Value="{DynamicResource Surface2}" /></Style>
+  <Style Selector="Button.srv:pointerover Ellipse.ring"><Setter Property="Fill" Value="{DynamicResource Surface3}" /></Style>
+  <Style Selector="Button.srv.on Ellipse.ring"><Setter Property="Fill" Value="{DynamicResource Primary}" /></Style>
+  <Style Selector="Button.srv Ellipse.dot.warn"><Setter Property="Fill" Value="{DynamicResource Warn}" /></Style>
+  <Style Selector="Button.srv Ellipse.dot.bad"><Setter Property="Fill" Value="{DynamicResource Bad}" /></Style>
+  <Style Selector="Button.srv.on Ellipse.dot.warn"><Setter Property="Fill" Value="{DynamicResource DotWarnOn}" /></Style>
+  <Style Selector="Button.srv.on Ellipse.dot.bad"><Setter Property="Fill" Value="{DynamicResource DotBadOn}" /></Style>
+
+  <!-- ===== Крупная плитка CPU (.dhero) ===== -->
+  <Style Selector="Border.dhero">
+    <Setter Property="CornerRadius" Value="40,40,40,14" />
+    <Setter Property="Background" Value="{DynamicResource DHeroBrush}" />
+    <Setter Property="Padding" Value="18" />
+  </Style>
+  <Style Selector="Border.dhero.warn"><Setter Property="Background" Value="{DynamicResource DHeroWarnBrush}" /></Style>
+  <Style Selector="Border.dhero.down"><Setter Property="Background" Value="{DynamicResource DHeroDownBrush}" /></Style>
+
+  <!-- ===== Плитка показателя (.m) ===== -->
+  <Style Selector="Border.metric">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="Padding" Value="15,13,15,14" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="Border.metric.warn">
+    <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+  </Style>
+  <Style Selector="Border.metric.bad">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+  <Style Selector="Border.metric TextBlock.ml">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.metric.warn TextBlock.ml, Border.metric.warn TextBlock.note">
+    <Setter Property="Foreground" Value="{DynamicResource OnWarnSoft}" />
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector="Border.metric.bad TextBlock.ml, Border.metric.bad TextBlock.note">
+    <Setter Property="Foreground" Value="{DynamicResource OnBadSoft}" />
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector="Border.metric TextBlock.mv">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="23" />
+    <Setter Property="LetterSpacing" Value="-0.69" />
+  </Style>
+  <Style Selector="Border.metric.muted TextBlock.mv"><Setter Property="Foreground" Value="{DynamicResource Mute}" /></Style>
+  <Style Selector="Border.metric TextBlock.mu">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Opacity" Value="0.55" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,0,3" />
+  </Style>
+  <Style Selector="Border.metric TextBlock.note">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+
+  <!-- ===== Карточка графика (.chart) ===== -->
+  <Style Selector="Border.chart">
+    <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="16,16,16,12" />
+  </Style>
+  <Style Selector="Border.chart.dim"><Setter Property="Opacity" Value="0.5" /></Style>
+  <Style Selector="Border.chart Ellipse.cd"><Setter Property="Fill" Value="{DynamicResource ChartCpu}" /></Style>
+  <Style Selector="Border.chart.ram Ellipse.cd"><Setter Property="Fill" Value="{DynamicResource ChartRam}" /></Style>
+  <Style Selector="Border.chart.disk Ellipse.cd"><Setter Property="Fill" Value="{DynamicResource ChartDisk}" /></Style>
+  <Style Selector="Border.chart.load Ellipse.cd"><Setter Property="Fill" Value="{DynamicResource ChartLoad}" /></Style>
+  <Style Selector="Border.chart TextBlock.cv">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="LetterSpacing" Value="-0.72" />
+    <Setter Property="Foreground" Value="{DynamicResource ChartCpu}" />
+  </Style>
+  <Style Selector="Border.chart.ram TextBlock.cv"><Setter Property="Foreground" Value="{DynamicResource ChartRam}" /></Style>
+  <Style Selector="Border.chart.disk TextBlock.cv"><Setter Property="Foreground" Value="{DynamicResource ChartDisk}" /></Style>
+  <Style Selector="Border.chart.load TextBlock.cv"><Setter Property="Foreground" Value="{DynamicResource ChartLoad}" /></Style>
+  <Style Selector="Border.chart TextBlock.cu">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="Foreground" Value="{DynamicResource ChartCpu}" />
+  </Style>
+  <Style Selector="Border.chart.ram TextBlock.cu"><Setter Property="Foreground" Value="{DynamicResource ChartRam}" /></Style>
+  <Style Selector="Border.chart.disk TextBlock.cu"><Setter Property="Foreground" Value="{DynamicResource ChartDisk}" /></Style>
+  <Style Selector="Border.chart.load TextBlock.cu"><Setter Property="Foreground" Value="{DynamicResource ChartLoad}" /></Style>
+</Styles>

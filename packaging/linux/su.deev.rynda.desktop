@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Rynda
+GenericName=Мониторинг серверов
+GenericName[en]=Server monitoring
+Comment=Состояние серверов, сервисов и сайтов, алерты и инциденты
+Comment[en]=Servers, services and sites status, alerts and incidents
+Exec=/opt/rynda/Rynda.Desktop
+Icon=su.deev.rynda
+Terminal=false
+Categories=System;Monitor;Network;
+Keywords=monitoring;servers;prometheus;alerts;мониторинг;серверы;алерты;
+StartupWMClass=Rynda.Desktop

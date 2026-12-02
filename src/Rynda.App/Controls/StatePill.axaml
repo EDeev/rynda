@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Rynda.App.Controls.StatePill">
+  <!-- Пилюля «В сети» / «Есть сбой» / «Нет связи» (.live макета). Состояние — свойство State -->
+  <Border Name="Pill" Classes="live" HorizontalAlignment="Left" VerticalAlignment="Center">
+    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+      <Ellipse Name="Dot" Classes="pulse" Width="8" Height="8" VerticalAlignment="Center" />
+      <TextBlock Name="Label" VerticalAlignment="Center" />
+    </StackPanel>
+  </Border>
+</UserControl>

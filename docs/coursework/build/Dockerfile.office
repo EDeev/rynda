@@ -1,0 +1,8 @@
+# LibreOffice без интерфейса — только чтобы посмотреть, как выглядит собранный .docx (перевод в PDF).
+# Liberation Serif — метрическая замена Times New Roman: строки и страницы ложатся так же.
+FROM debian:trixie-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-liberation fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
+ENTRYPOINT ["soffice", "--headless", "--norestore"]

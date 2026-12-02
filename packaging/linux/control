@@ -1,0 +1,14 @@
+Package: rynda
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: amd64
+Installed-Size: @SIZE@
+Depends: libc6, libfontconfig1, libfreetype6, libx11-6, libice6, libsm6, libicu78 | libicu76 | libicu74 | libicu72, libssl3t64 | libssl3
+Maintainer: Egor Deev <egordeev.ru@gmail.com>
+Homepage: https://lightearth.ru/rynda
+Description: Rynda — мониторинг собственной серверной инфраструктуры
+ Кроссплатформенное приложение для наблюдения за серверами, сервисами и сайтами:
+ состояние и графики, история доступности, сертификаты, алерты и инциденты,
+ уведомления, работа без сети. Данные — через собственный API поверх Prometheus.
+ Есть демо-режим без входа. Команда rynda — те же данные в терминале.

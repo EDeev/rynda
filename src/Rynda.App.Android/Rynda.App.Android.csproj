@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rynda для телефона (Android). Минимум — Android 8 (API 26): ниже нет каналов уведомлений, на которых стоят алерты -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ApplicationId>su.deev.rynda</ApplicationId>
+    <ApplicationTitle>Rynda</ApplicationTitle>
+    <!-- Номер сборки Android (versionCode) — из версии: 0.1.0 → 100, 1.2.3 → 10203. Постоянная «1» сделала бы все
+         сборки одной версией для Android, и установка новой поверх старой вела бы себя непредсказуемо -->
+    <ApplicationVersion Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^\d{1,2}\.\d{1,2}\.\d{1,2}$'))">$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse('$(Version)').Major), 10000)), $([MSBuild]::Multiply($([System.Version]::Parse('$(Version)').Minor), 100)))), $([System.Version]::Parse('$(Version)').Build)))</ApplicationVersion>
+    <!-- Версия не X.Y.Z (например, 0.2.0-beta) — формулу не считаем вовсе: Parse упал бы при загрузке проекта с невнятной
+         ошибкой MSBuild; понятную ошибку даёт цель CheckVersionForAndroid ниже -->
+    <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- Телефоны владельца — arm64; без остальных процессоров APK в разы меньше -->
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <!-- Формула versionCode выше верна только для версии X.Y.Z с числами до 99: иначе коды разных версий совпали бы
+       или пошли назад, и Android отказался бы ставить новую сборку поверх старой. Лучше понятная ошибка сборки -->
+  <Target Name="CheckVersionForAndroid" BeforeTargets="BeforeBuild">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^\d{1,2}\.\d{1,2}\.\d{1,2}$'))"
+           Text="Версия «$(Version)» не подходит для Android: нужна X.Y.Z, каждое число от 0 до 99 (versionCode = X*10000 + Y*100 + Z)" />
+  </Target>
+
+  <ItemGroup>
+    <AndroidResource Include="Icon.png">
+      <Link>Resources\drawable\Icon.png</Link>
+    </AndroidResource>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" />
+    <PackageReference Include="Xamarin.Firebase.Messaging" />
+    <ProjectReference Include="..\Rynda.App\Rynda.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <GoogleServicesJson Include="google-services.json" Condition="Exists('google-services.json')" />
+  </ItemGroup>
+</Project>

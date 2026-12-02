@@ -1,0 +1,44 @@
+using Avalonia;
+using Avalonia.Controls;
+using Rynda.App.Services;
+
+namespace Rynda.App.Controls;
+
+public partial class StatePill : UserControl
+{
+    public static readonly StyledProperty<ConnectionState> StateProperty =
+        AvaloniaProperty.Register<StatePill, ConnectionState>(nameof(State));
+
+    /* Демо-режим: вместо «В сети» — «Демо» */
+    public static readonly StyledProperty<bool> IsDemoProperty =
+        AvaloniaProperty.Register<StatePill, bool>(nameof(IsDemo));
+
+    public bool IsDemo { get => GetValue(IsDemoProperty); set => SetValue(IsDemoProperty, value); }
+
+    public StatePill()
+    {
+        InitializeComponent();
+        Apply();
+    }
+
+    public ConnectionState State { get => GetValue(StateProperty); set => SetValue(StateProperty, value); }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == StateProperty || change.Property == IsDemoProperty) Apply();
+    }
+
+    void Apply()
+    {
+        var pill = this.FindControl<Border>("Pill")!;
+        pill.Classes.Set("bad", State == ConnectionState.Problem);
+        pill.Classes.Set("off", State == ConnectionState.Offline);
+        this.FindControl<TextBlock>("Label")!.Text = IsDemo ? "Демо" : State switch
+        {
+            ConnectionState.Problem => "Есть сбой",
+            ConnectionState.Offline => "Нет связи",
+            _ => "В сети",
+        };
+    }
+}

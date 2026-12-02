@@ -1,0 +1,150 @@
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using Rynda.Api.Metrics;
+using Rynda.Core;
+
+namespace Rynda.Api.Catalog;
+
+internal static class CatalogStatusRegistration
+{
+    internal static IServiceCollection AddCatalogStatus(this IServiceCollection services)
+    {
+        services.AddSingleton<CatalogStatusService>();
+        services.AddHttpClient(CatalogStatusService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(6))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false
+            })
+            .RemoveAllLoggers();
+        return services;
+    }
+}
+
+internal sealed class CatalogStatusService(
+    IHttpClientFactory clients, IOptions<PrometheusOptions> options, IMemoryCache cache)
+{
+    internal const string HttpClientName = "catalog-http";
+    const string BlackboxQuery = "probe_success";
+    const string RemnawaveUrl = "https://remna.deev.su/";
+    const string RemnawaveQuery = "up{job=\"remnawave_msk\"}";
+    const string GameServerUrl = "https://mine.deev.su/";
+
+    readonly object cacheLock = new();
+
+    // A catalog edit may select an existing Blackbox label. Probes and named PromQL stay fixed.
+    internal static bool IsAllowed(string url, string kind, string target) => kind switch
+    {
+        "prom" => url == RemnawaveUrl && target == RemnawaveQuery,
+        "http" => url == GameServerUrl && target == GameServerUrl,
+        _ => false
+    };
+
+    internal async Task<IReadOnlyDictionary<Guid, CatalogStatus>> ReadAsync(
+        IEnumerable<(Guid Id, string CurrentUrl, string? CheckKind, string? CheckTarget)> entries,
+        CancellationToken ct)
+    {
+        var resolved = await Task.WhenAll(entries.Select(async entry =>
+            (entry.Id, Status: await ReadStatusAsync(entry.CurrentUrl, entry.CheckKind, entry.CheckTarget, ct))));
+        return resolved.ToDictionary(entry => entry.Id, entry => entry.Status);
+    }
+
+    async Task<CatalogStatus> ReadStatusAsync(string url, string? kind, string? target, CancellationToken ct)
+    {
+        if (kind == "bb" && target is not null)
+        {
+            var probes = await CachedAsync(kind, ReadBlackboxAsync, ct);
+            return probes.GetValueOrDefault(target, CatalogStatus.Unknown);
+        }
+
+        return kind switch
+        {
+            "prom" when target is not null && IsAllowed(url, kind, target) => await CachedAsync(kind, ReadNamedAsync, ct),
+            "http" when target is not null && IsAllowed(url, kind, target) => await CachedAsync(kind, ReadHttpAsync, ct),
+            _ => CatalogStatus.Unknown
+        };
+    }
+
+    Task<T> CachedAsync<T>(string kind, Func<Task<T>> read, CancellationToken ct)
+    {
+        var key = (nameof(CatalogStatusService), kind);
+        Lazy<Task<T>> result;
+        lock (cacheLock)
+        {
+            result = cache.GetOrCreate(key, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
+                return new Lazy<Task<T>>(read);
+            })!;
+        }
+
+        // Упавшее чтение не держим в кеше 30 секунд: следующий запрос попробует снова.
+        var task = result.Value;
+        task.ContinueWith(_ =>
+        {
+            lock (cacheLock)
+                if (cache.TryGetValue(key, out Lazy<Task<T>>? current) && ReferenceEquals(current, result)) cache.Remove(key);
+        }, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+        return task.WaitAsync(ct);
+    }
+
+    async Task<Dictionary<string, CatalogStatus>> ReadBlackboxAsync()
+    {
+        var rows = await QueryAsync(BlackboxQuery);
+        if (rows is null) return [];
+        return rows.Where(row => row.Labels.ContainsKey("instance"))
+            .GroupBy(row => row.Labels["instance"], StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, ReadSamples, StringComparer.Ordinal);
+    }
+
+    async Task<CatalogStatus> ReadNamedAsync()
+    {
+        var rows = await QueryAsync(RemnawaveQuery);
+        if (rows is null) return CatalogStatus.Unknown;
+        // Пустой успешный ответ для именованной проверки считается остановкой, как на панели.
+        return rows.Count == 0 ? CatalogStatus.Down : ReadSamples(rows);
+    }
+
+    static CatalogStatus ReadSamples(IEnumerable<PromSample> rows)
+    {
+        // Если цель попала в несколько заданий, рабочий ряд не скрывает ряд с подтверждённым сбоем.
+        var status = CatalogStatus.Unknown;
+        foreach (var row in rows)
+        {
+            if (row.Value == 0) return CatalogStatus.Down;
+            if (row.Value == 1) status = CatalogStatus.Ok;
+        }
+
+        return status;
+    }
+
+    async Task<IReadOnlyList<PromSample>?> QueryAsync(string query)
+    {
+        using var client = clients.CreateClient(MetricsService.HttpClientName);
+        var prometheus = new PrometheusClient(client, options);
+        try
+        {
+            return await prometheus.QueryAsync(query, CancellationToken.None);
+        }
+        catch (PrometheusUnavailableException)
+        {
+            return null;
+        }
+    }
+
+    async Task<CatalogStatus> ReadHttpAsync()
+    {
+        using var client = clients.CreateClient(HttpClientName);
+        try
+        {
+            using var response = await client.GetAsync(GameServerUrl, HttpCompletionOption.ResponseHeadersRead);
+            // Как на панели, отказ в доступе означает, что сайт отвечает. Запрос остаётся на разрешённом адресе.
+            return (int)response.StatusCode < 500 ? CatalogStatus.Ok : CatalogStatus.Down;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+            return CatalogStatus.Down;
+        }
+    }
+}

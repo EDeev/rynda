@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rynda.Api/Rynda.Api.csproj" />
+    <Project Path="src/Rynda.App.Android/Rynda.App.Android.csproj" />
+    <Project Path="src/Rynda.App.Desktop/Rynda.App.Desktop.csproj" />
+    <Project Path="src/Rynda.App/Rynda.App.csproj" />
+    <Project Path="src/Rynda.Cli/Rynda.Cli.csproj" />
+    <Project Path="src/Rynda.Client/Rynda.Client.csproj" />
+    <Project Path="src/Rynda.Core/Rynda.Core.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Rynda.Snap/Rynda.Snap.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rynda.Tests/Rynda.Tests.csproj" />
+  </Folder>
+</Solution>

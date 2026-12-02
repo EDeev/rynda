@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.ServiceDetailView"
+             x:DataType="vm:ServiceDetailViewModel">
+  <UserControl.Styles>
+    <!-- Компьютер: четыре плитки в ряд (шесть — по три); телефон: по две -->
+    <Style Selector="ItemsControl.tiles UniformGrid"><Setter Property="Columns" Value="4" /></Style>
+    <Style Selector="ItemsControl.tiles.n6 UniformGrid"><Setter Property="Columns" Value="3" /></Style>
+    <Style Selector=".phone ItemsControl.tiles UniformGrid"><Setter Property="Columns" Value="2" /></Style>
+    <Style Selector="Border.m">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Padding" Value="15,13,15,14" />
+      <Setter Property="Margin" Value="4" />
+    </Style>
+    <Style Selector="Border.m TextBlock.mv">
+      <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="-0.6" />
+      <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style Selector="Border.m.warn TextBlock.mv"><Setter Property="Foreground" Value="{DynamicResource Warn}" /></Style>
+    <Style Selector="Border.m.bad TextBlock.mv"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></Style>
+    <Style Selector="TextBlock.h4">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Border.iv">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Padding" Value="14,11" />
+    </Style>
+    <Style Selector="Border.iv Border.ib">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Background" Value="{DynamicResource UptimeBad}" />
+    </Style>
+    <Style Selector="Border.iv.deg Border.ib"><Setter Property="Background" Value="{DynamicResource UptimeWarn}" /></Style>
+  </UserControl.Styles>
+
+  <!-- Содержимое листа «Карточка сервиса» (кладётся в c:Sheet на экране «Сервисы и сайты») -->
+  <StackPanel Spacing="0">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel>
+          <TextBlock Text="{Binding Name}" FontSize="21" FontWeight="ExtraBold" LetterSpacing="-0.2" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Text}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+            <Border Classes="chip" IsVisible="{Binding ServerCode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Classes="disp" Text="{Binding ServerCode}" FontSize="11" VerticalAlignment="Center" />
+            </Border>
+            <Border Classes="chip" Classes.ok="{Binding StatusOk}" Classes.warn="{Binding StatusWarn}" Classes.bad="{Binding StatusBad}">
+              <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
+            </Border>
+            <Border Classes="chip" IsVisible="{Binding Tag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding Tag}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="flat sx press" Click="OnClose" AutomationProperties.Name="Закрыть">
+          <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+        </Button>
+      </Grid>
+
+      <!-- Плитки -->
+      <ItemsControl Classes="tiles" Classes.n6="{Binding HasSixTiles}" ItemsSource="{Binding Tiles}" Margin="-4,12,-4,8">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailTile">
+            <Border Classes="m" Classes.warn="{Binding Warn}" Classes.bad="{Binding Bad}" ToolTip.Tip="{Binding Hint}">
+              <StackPanel Spacing="7">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="{Binding Icon}" Size="15" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" />
+                  <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Mute}"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="mv" Text="{Binding Value}" FontSize="{Binding ValueSize}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,8">
+        <TextBlock Classes="h4" Text="Простой по дням" />
+        <TextBlock Grid.Column="1" Classes="meta" Text="30 дней, время московское" VerticalAlignment="Center" />
+      </Grid>
+      <c:DowntimeBars Large="True" Days="{Binding Days}" Labels="{Binding DayLabels}" HorizontalAlignment="Stretch" />
+      <Grid ColumnDefinitions="*,*,*" Margin="0,6,0,0">
+        <TextBlock Classes="meta" FontSize="10.5" Text="{Binding AxisStart}" />
+        <TextBlock Classes="meta" FontSize="10.5" Grid.Column="1" Text="{Binding AxisMiddle}" HorizontalAlignment="Center" />
+        <TextBlock Classes="meta" FontSize="10.5" Grid.Column="2" Text="сегодня" HorizontalAlignment="Right" />
+      </Grid>
+      <StackPanel Classes="legend" Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="норма" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="медленно" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="простой" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="нет данных" /></StackPanel>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,8">
+        <TextBlock Classes="h4" Text="Интервалы" />
+        <TextBlock Grid.Column="1" Classes="meta" Text="{Binding IntervalsCount}" VerticalAlignment="Center" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Intervals}" IsVisible="{Binding HasIntervals}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:IntervalRow">
+            <Border Classes="iv" Classes.deg="{Binding IsDegraded}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Classes="ib" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" />
+                  <TextBlock Classes="meta" FontWeight="Medium" Text="{Binding When}" TextWrapping="Wrap" />
+                  <TextBlock Classes="meta" FontWeight="Medium" Text="{Binding Rules}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Classes="disp" Text="{Binding Duration}" FontSize="13" TextAlignment="Right" HorizontalAlignment="Right" />
+                  <TextBlock Classes="meta" Text="{Binding Unit}" FontSize="10.5" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Classes="flat soft press" Content="{Binding ShowAllText}" IsVisible="{Binding CanShowAll}" Click="OnShowAll"
+              HorizontalAlignment="Center" Margin="0,12,0,0" />
+      <StackPanel IsVisible="{Binding !HasIntervals}" Margin="0,18" Spacing="4" HorizontalAlignment="Center">
+        <TextBlock Text="За 30 дней сбоев не было" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+        <TextBlock Classes="mute" Text="Сервис отвечал без перебоев." HorizontalAlignment="Center" />
+      </StackPanel>
+  </StackPanel>
+</UserControl>

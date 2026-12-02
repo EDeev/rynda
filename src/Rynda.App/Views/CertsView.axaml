@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.CertsView"
+             x:DataType="vm:CertsViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.tilec">
+      <Setter Property="MinHeight" Value="112" />
+      <Setter Property="Padding" Value="16,14" />
+      <Setter Property="Margin" Value="6" />
+    </Style>
+    <Style Selector="Border.tilec > StackPanel > Border.ti">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="19" />
+      <Setter Property="Background" Value="{DynamicResource OnCardChip}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="UniformGrid#Tiles"><Setter Property="Columns" Value="3" /></Style>
+    <Style Selector=".phone UniformGrid#Tiles"><Setter Property="Columns" Value="2" /></Style>
+    <Style Selector="Border.tilec.t3"><Setter Property="Background" Value="{DynamicResource SecondarySoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource OnSecondarySoft}" /></Style>
+    <Style Selector="Border.tilec.t3.hot"><Setter Property="Background" Value="{DynamicResource BadSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" /></Style>
+    <Style Selector="Border.crt Border.ci">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+    </Style>
+    <Style Selector="Border.crt.w Border.ci">
+      <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+    </Style>
+    <Style Selector="Border.crt.b Border.ci">
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+    </Style>
+  </UserControl.Styles>
+
+  <c:ScreenPage>
+    <StackPanel>
+      <Button Classes="flat back press in-page" Command="{Binding BackCommand}" AutomationProperties.Name="Назад" Margin="0,6,0,0">
+        <c:Icon Kind="Back" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+      <c:ScreenHeader Title="{Binding Title}" Subtitle="Предупреждаем, когда остаётся меньше 14 дней" />
+      <c:StatusBanner />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                 Classes="sub" TextWrapping="Wrap" Margin="0,4" />
+
+      <!-- Три плитки: на компьютере в ряд, на телефоне две и одна -->
+      <UniformGrid Name="Tiles" Margin="-6,8,-6,0">
+        <Border Classes="tilec" CornerRadius="28,10,28,28" Background="{DynamicResource OkSoft}" TextElement.Foreground="{DynamicResource OnOkSoft}">
+          <StackPanel>
+            <Border Classes="ti"><c:Icon Kind="Lock" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding NearestDays}" Classes="disp" FontSize="26" />
+              <TextBlock Text=" д" FontSize="13" Opacity="0.6" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+            </StackPanel>
+            <TextBlock Text="{Binding NearestHost}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Classes="tilec" CornerRadius="28,28,10,28" Background="{DynamicResource Surface3}">
+          <StackPanel>
+            <Border Classes="ti"><c:Icon Kind="Layers" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+            <TextBlock Text="{Binding Count}" Classes="disp" FontSize="26" />
+            <TextBlock Text="сертификатов на связи" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Classes="tilec t3" CornerRadius="10,28,28,28" Classes.hot="{Binding HasWarnings}">
+          <StackPanel>
+            <Border Classes="ti"><c:Icon Kind="Warning" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+            <TextBlock Text="{Binding WarningCount}" Classes="disp" FontSize="26" />
+            <TextBlock Text="{Binding WarningLabel}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <TextBlock Text="Полоска — сколько осталось из 90 дней" Classes="cap2" Margin="2,16,2,10" />
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CertRow">
+            <Border Classes="crt row" Classes.w="{Binding IsSoon}" Classes.b="{Binding IsWarning}" Margin="0,0,0,6" Padding="14,12">
+              <Grid ColumnDefinitions="34,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <Border Classes="ci" VerticalAlignment="Center">
+                  <Panel>
+                    <c:Icon Kind="Lock" Size="17" IsVisible="{Binding !IsWarning}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <c:Icon Kind="Warning" Size="17" IsVisible="{Binding IsWarning}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Host}" FontSize="14" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Until}" Classes="mute" FontSize="12" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Days}" Classes="disp" FontSize="17" />
+                  <TextBlock Text="&#160;д" FontSize="11" Opacity="0.6" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                </StackPanel>
+                <c:Meter Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Height="8" Value="{Binding Percent}" Level="{Binding Level}" Accent="Ok" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="Меньше 14 дней — пора продлевать" IsVisible="{Binding IsWarning}"
+                           Foreground="{DynamicResource Bad}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </c:ScreenPage>
+</UserControl>

@@ -1,0 +1,601 @@
+{
+  "origin": "live",
+  "at": "2026-12-02T07:06:18.8077992+00:00",
+  "offlineReason": null,
+  "data": {
+    "at": "2026-12-02T07:06:18.8077992+00:00",
+    "rules": [
+      {
+        "name": "TargetDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "Цель мониторинга не отвечает: упал экспортёр или весь узел",
+        "threshold": "up = 0",
+        "forSeconds": 300,
+        "hits30Days": 36
+      },
+      {
+        "name": "BlackboxProbeFailed",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "Сайт не открывается при проверке снаружи",
+        "threshold": "probe_success = 0",
+        "forSeconds": 300,
+        "hits30Days": 76
+      },
+      {
+        "name": "BlackboxSlowProbe",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Сайт отвечает дольше 6 секунд",
+        "threshold": "> 6 с",
+        "forSeconds": 600,
+        "hits30Days": 63
+      },
+      {
+        "name": "HttpBadStatus",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Сайт отдаёт ошибку сервера",
+        "threshold": "HTTP ≥ 500",
+        "forSeconds": 600,
+        "hits30Days": 15
+      },
+      {
+        "name": "CompileHubNoWorkers",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "CompileHub: нет живых воркеров — запуск кода не работает",
+        "threshold": "воркеров = 0",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "CompileHubQueueBacklog",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "CompileHub: очередь запусков не разбирается",
+        "threshold": "> 20 задач",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "CompileHubWorkerPaused",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "CompileHub: воркер стоит на паузе из-за температуры dorm",
+        "threshold": "пауза = 1",
+        "forSeconds": 900,
+        "hits30Days": 0
+      },
+      {
+        "name": "CompileHubInternalErrors",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "CompileHub: много запусков падает с внутренней ошибкой",
+        "threshold": "> 10 % запусков",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProjectBudget80",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: проект {{ $labels.project }} истратил {{ $value | humanizePercentage }} месячного бюджета",
+        "threshold": "(llmgw_project_month_spend_usd / llmgw_project_budget_usd >= 0.8 < 1) and llmgw_project_budget_usd > 0",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProjectBudgetExhausted",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: у проекта {{ $labels.project }} кончился бюджет месяца — запросы получают 429 (поднять: llmgw boost)",
+        "threshold": "(llmgw_project_month_spend_usd >= llmgw_project_budget_usd) and llmgw_project_budget_usd > 0",
+        "forSeconds": 60,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderKeyExpires7d",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: ключ {{ $labels.provider }} «{{ $labels.label }}» истекает через {{ $value | humanizeDuration }} — выпустить новый в консоли провайдера",
+        "threshold": "llmgw_provider_key_expiry_seconds < 7 * 86400 and llmgw_provider_key_expiry_seconds >= 3 * 86400",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderKeyExpires3d",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: ключ {{ $labels.provider }} «{{ $labels.label }}» истекает через {{ $value | humanizeDuration }}",
+        "threshold": "llmgw_provider_key_expiry_seconds < 3 * 86400 and llmgw_provider_key_expiry_seconds >= 86400",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderKeyExpires1d",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: ключ {{ $labels.provider }} «{{ $labels.label }}» истекает в течение суток",
+        "threshold": "llmgw_provider_key_expiry_seconds < 86400 and llmgw_provider_key_expiry_seconds >= 0",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderKeyExpired",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: ключ {{ $labels.provider }} «{{ $labels.label }}» истёк — убрать: llmgw key rm {{ $labels.provider }} -label {{ $labels.label }}",
+        "threshold": "llmgw_provider_key_expiry_seconds < 0",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderKeyRejected",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: {{ $labels.provider }} не принял ключ «{{ $labels.label }}» ({{ $labels.tail }}) — отозван или истёк",
+        "threshold": "llmgw_provider_key_invalid == 1",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwNoLiveProviderKey",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: у {{ $labels.provider }} нет действующего общего ключа — стоят все проекты без своего ключа",
+        "threshold": "llmgw_provider_keys_live == 0",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwBatchStuck",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: пакет проекта {{ $labels.project }} не учтён больше двух суток (ключ убран или пакет удалён у провайдера) — его оценка держит бюджет; журнал службы llmgw",
+        "threshold": "llmgw_batch_oldest_pending_seconds > 2 * 86400",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProjectKeyFallback",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: свой ключ {{ $labels.provider }} проекта {{ $labels.project }} истёк или не принят — проект работает общим ключом (кеш и расходы — в общем пространстве); llmgw key list",
+        "threshold": "(increase(llmgw_project_key_fallback_total[15m]) > 0) or (llmgw_project_key_fallback_total > 0 unless llmgw_project_key_fallback_total offset 15m)",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwFreeQuota80",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: бесплатный дневной лимит OpenAI «{{ $labels.group }}» израсходован на {{ $value | humanizePercentage }} (обнулится в 03:00 МСК)",
+        "threshold": "(llmgw_free_tokens_used / llmgw_free_tokens_limit >= 0.8) and llmgw_free_tokens_limit > 0",
+        "forSeconds": 300,
+        "hits30Days": 3
+      },
+      {
+        "name": "LlmgwFreeQuotaExhausted",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: бесплатный дневной лимит OpenAI «{{ $labels.group }}» исчерпан — псевдонимы «только бесплатно» отвечают 429 до 03:00 МСК",
+        "threshold": "(llmgw_free_tokens_used >= llmgw_free_tokens_limit) and llmgw_free_tokens_limit > 0",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwUpstreamErrors",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: {{ $labels.provider }} — {{ $value | humanizePercentage }} обращений с ошибкой за 10 минут",
+        "threshold": "(sum by (provider) (increase(llmgw_upstream_errors_total[10m])) / sum by (provider) (increase(llmgw_upstream_requests_total[10m])) > 0.5) and sum by (provider) (increase(llmgw_upstream_requests_total[10m])) >= 4",
+        "forSeconds": 0,
+        "hits30Days": 4
+      },
+      {
+        "name": "LlmgwRecordErrors",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: запросы не записываются в базу — расход не считается (журнал службы: journalctl -u llmgw)",
+        "threshold": "increase(llmgw_record_errors_total[10m]) > 0",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwUnknownPrice",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: запросы к {{ $labels.model }} без цены — расход не считается; задать: llmgw price set",
+        "threshold": "(sum by (model) (increase(llmgw_unknown_price_total[1h])) > 0) or (sum by (model) (llmgw_unknown_price_total) unless sum by (model) (llmgw_unknown_price_total offset 1h))",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwGatewayErrors",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: проект {{ $labels.project }} получает 5xx от шлюза на {{ $value | humanizePercentage }} запросов за 10 минут",
+        "threshold": "(sum by (project) (increase(llmgw_requests_total{result=\"5xx\"}[10m])) >= 3) and (sum by (project) (increase(llmgw_requests_total{result=\"5xx\"}[10m])) / sum by (project) (increase(llmgw_requests_total{result!=\"client_closed\"}[10m])) > 0.3)",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderMetricsMissing",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "ИИ-шлюз: пропали метрики ключей провайдера — алерты о сроках ключей слепы",
+        "threshold": "absent(llmgw_provider_keys_live{provider=\"anthropic\"}) or absent(llmgw_provider_keys_live{provider=\"openai\"})",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwAliasModelShutdownSoon",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: модель {{ $labels.model }} псевдонима {{ $labels.alias }} OpenAI отключит {{ $labels.date }} — смените модель на странице /ai",
+        "threshold": "(llmgw_alias_model_shutdown_ts - time()) < 30 * 86400",
+        "forSeconds": 0,
+        "hits30Days": 0
+      },
+      {
+        "name": "LlmgwProviderInfoFailing",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "ИИ-шлюз: сведения провайдеров не обновляются ({{ $value }} шт.) — ошибки на странице /ai, раздел «Провайдеры»",
+        "threshold": "llmgw_provider_info_failed > 0",
+        "forSeconds": 46800,
+        "hits30Days": 0
+      },
+      {
+        "name": "DiskSpaceLow",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Мало свободного места на /",
+        "threshold": "< 10 %",
+        "forSeconds": 900,
+        "hits30Days": 0
+      },
+      {
+        "name": "DiskSpaceCritical",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "Почти нет свободного места на /",
+        "threshold": "< 5 %",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "DiskWillFillIn24h",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "По тренду за 6 часов диск заполнится в течение суток",
+        "threshold": "прогноз < 0",
+        "forSeconds": 3600,
+        "hits30Days": 1
+      },
+      {
+        "name": "MemoryPressure",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Мало свободной памяти",
+        "threshold": "< 8 %",
+        "forSeconds": 900,
+        "hits30Days": 0
+      },
+      {
+        "name": "SwapNearlyFull",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Swap почти заполнен",
+        "threshold": "> 90 %",
+        "forSeconds": 900,
+        "hits30Days": 0
+      },
+      {
+        "name": "RemnawaveDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "Не отвечает бэкенд панели VPN (msk:3001)",
+        "threshold": "up = 0",
+        "forSeconds": 300,
+        "hits30Days": 3
+      },
+      {
+        "name": "PrometheusConfigReloadFailed",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Prometheus не смог перечитать конфиг",
+        "threshold": "reload = 0",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "WgEasyDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Не отвечают метрики wg-easy на ams",
+        "threshold": "up = 0",
+        "forSeconds": 600,
+        "hits30Days": 2
+      },
+      {
+        "name": "ServiceDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "На dorm остановился systemd-сервис",
+        "threshold": "active = 0",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "VibeCoderCabinetStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Кабинет VibeCoder на dorm не обновлялся больше 3 часов",
+        "threshold": "> 3 ч",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "ForgejoSyncStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Зеркалирование репозиториев (forgejo-sync на dorm) давно не проходило",
+        "threshold": "> 1 ч",
+        "forSeconds": 600,
+        "hits30Days": 1
+      },
+      {
+        "name": "DormThermalThrottle",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "dorm перегревается — включилось ограничение нагрузки",
+        "threshold": "уровень > 0",
+        "forSeconds": 120,
+        "hits30Days": 0
+      },
+      {
+        "name": "MospolytechMcpDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Не отвечает mospolytech-mcp на dorm — у Дэви нет данных Мосполитеха",
+        "threshold": "up = 0",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "MospolytechMcpTeacherIndexStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Индекс преподавателей mospolytech-mcp давно не обновлялся",
+        "threshold": "> 2 дней",
+        "forSeconds": 3600,
+        "hits30Days": 0
+      },
+      {
+        "name": "DaviModelSelectionStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Дэви давно не перевыбирал модель для чата",
+        "threshold": "> 3 ч",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "DaviSlowLLM",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Дэви отвечает медленно: вызовы модели дольше нормы",
+        "threshold": "медиана выше нормы",
+        "forSeconds": 1800,
+        "hits30Days": 1
+      },
+      {
+        "name": "SSLCertExpiringSoon",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "TLS-сертификат скоро истекает",
+        "threshold": "< 10 дней",
+        "forSeconds": 3600,
+        "hits30Days": 0
+      },
+      {
+        "name": "SSLCertExpired",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "TLS-сертификат истёк",
+        "threshold": "≤ 0",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "VpnBotDownloadLinkBroken",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Бот VPN: кнопка скачивания приложения в «Как подключиться» не открывается (файл Throne пропал из релиза или страница магазина недоступна)",
+        "threshold": "ссылка не открылась",
+        "forSeconds": 300,
+        "hits30Days": 16
+      },
+      {
+        "name": "VpnBotLinksCheckStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Проверка ссылок на скачивание в боте VPN давно не запускалась (vpn-bot-links-check на dorm)",
+        "threshold": "> 13 ч без прогона",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "VpnEntryDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "VPN: не работает главная кнопка подписки — «⚡ Основной» или «🔌 Запасной (Wi-Fi)», они есть у всех пользователей (если лежат все кнопки разом — вместо этого VpnAllEntriesDown)",
+        "threshold": "2 попытки без ответа",
+        "forSeconds": 600,
+        "hits30Days": 2
+      },
+      {
+        "name": "VpnEntryDownExtra",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "VPN: не работает дополнительная кнопка подписки — страны или служебные входы (уровни Extended и Admin)",
+        "threshold": "2 попытки без ответа",
+        "forSeconds": 900,
+        "hits30Days": 16
+      },
+      {
+        "name": "VpnAllEntriesDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "VPN: с dorm не работает ни одна кнопка, хотя интернет на dorm и проверка в порядке — похоже, VPN лёг целиком; причина — last-fail.txt на dorm",
+        "threshold": "0 кнопок из всех",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "VpnProbeBroken",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Проверка VPN с dorm не может работать — нет интернета на dorm или не запускается её Xray; о самом VPN не говорит",
+        "threshold": "0 кнопок, проверка сломана",
+        "forSeconds": 600,
+        "hits30Days": 7
+      },
+      {
+        "name": "VpnProbeStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "VPN: проверка кнопок на dorm перестала запускаться — состояние VPN неизвестно",
+        "threshold": "> 20 мин без прогона",
+        "forSeconds": 300,
+        "hits30Days": 0
+      },
+      {
+        "name": "VpnSubscriptionUnavailable",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "critical",
+        "description": "VPN: подписка не скачивается — новые пользователи не подключатся, у старых не обновятся настройки",
+        "threshold": "не скачалась",
+        "forSeconds": 1200,
+        "hits30Days": 2
+      },
+      {
+        "name": "YDiskBackupStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Бэкап Яндекс Диска на dorm давно не проходил успешно",
+        "threshold": "> 2 суток",
+        "forSeconds": 3600,
+        "hits30Days": 0
+      },
+      {
+        "name": "YDiskBackupFailed",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Бэкап Яндекс Диска на dorm: ошибка, пропуск из-за места или расхождения при сверке",
+        "threshold": "статус ≠ ok",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "YDiskScanFailed",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Скан Яндекс Диска на панели завершился ошибкой — на /ydisk старые данные",
+        "threshold": "ошибка > 10 мин",
+        "forSeconds": 600,
+        "hits30Days": 3
+      },
+      {
+        "name": "YDiskScanStale",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Скан Яндекс Диска на панели давно не проходил",
+        "threshold": "> 36 ч",
+        "forSeconds": 3600,
+        "hits30Days": 3
+      },
+      {
+        "name": "YDiskScanSkippedRows",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Скан Яндекс Диска пропустил файлов: {{ $value }} — их нет на /ydisk (журнал: journalctl -u panel | grep пропущена)",
+        "threshold": "panel_ydisk_scan_skipped > 0",
+        "forSeconds": 600,
+        "hits30Days": 0
+      },
+      {
+        "name": "FinanceBotDown",
+        "state": "inactive",
+        "health": "ok",
+        "severity": "warning",
+        "description": "Telegram-бот «Финансы» на dorm не отвечает",
+        "threshold": "> 10 мин",
+        "forSeconds": 600,
+        "hits30Days": 0
+      }
+    ],
+    "historyMissingMinutes": 0
+  }
+}

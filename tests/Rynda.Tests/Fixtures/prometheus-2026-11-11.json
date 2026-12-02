@@ -1,0 +1,2484 @@
+{
+ "_note": "Снимок ответов Prometheus на запросы PromQueries (11.11.2026), IP заменены адресами из документации (RFC 5737)",
+ "answers": {
+  "Up": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394422.995,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394422.995,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394422.995,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394422.995,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394422.995,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "Cpu": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394423.085,
+       "19.211111110635116"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.085,
+       "4.611111111007631"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.085,
+       "10.488888888826807"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.085,
+       "9.455555555533564"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.085,
+       "6.036111111105939"
+      ]
+     }
+    ]
+   }
+  },
+  "Ram": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394423.181,
+       "76.74598549147768"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.181,
+       "58.82484953585637"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.181,
+       "81.69731478380211"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.181,
+       "57.871579703519885"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.181,
+       "62.19636412388634"
+      ]
+     }
+    ]
+   }
+  },
+  "Disk": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394423.298,
+       "53.05459734301099"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.298,
+       "65.56485372324525"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.298,
+       "71.89778354912718"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.298,
+       "46.63488703881625"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.298,
+       "78.33640534621546"
+      ]
+     }
+    ]
+   }
+  },
+  "Load": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394423.386,
+       "0.27"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.386,
+       "0.01"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.386,
+       "0.25"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.386,
+       "0.15"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.386,
+       "0.11"
+      ]
+     }
+    ]
+   }
+  },
+  "Boot": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394423.467,
+       "1791469885"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.467,
+       "1792926537"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.467,
+       "1791461796"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.467,
+       "1793914163"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.467,
+       "1792557241"
+      ]
+     }
+    ]
+   }
+  },
+  "Swap": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394423.554,
+       "32.18281624914646"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394423.554,
+       "28.101974681805952"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394423.554,
+       "4.086116872898938"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.554,
+       "18.749627470792518"
+      ]
+     }
+    ]
+   }
+  },
+  "Temp": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394423.656,
+       "52.75"
+      ]
+     }
+    ]
+   }
+  },
+  "TempSensors": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394424.884,
+       "4"
+      ]
+     }
+    ]
+   }
+  },
+  "NodeTargets": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "localhost:9100",
+       "job": "node_spb",
+       "role": "node",
+       "server": "spb"
+      },
+      "value": [
+       1794394424.977,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.5:9100",
+       "job": "node_ams",
+       "role": "node",
+       "server": "ams"
+      },
+      "value": [
+       1794394424.977,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.6:9100",
+       "job": "node_dorm",
+       "role": "node",
+       "server": "dorm"
+      },
+      "value": [
+       1794394424.977,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:9100",
+       "job": "node_msk",
+       "role": "node",
+       "server": "msk"
+      },
+      "value": [
+       1794394424.977,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.3:9100",
+       "job": "node_prg",
+       "role": "node",
+       "server": "prg"
+      },
+      "value": [
+       1794394424.977,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "AllUp": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.6:9187",
+       "job": "postgresql_dorm",
+       "role": "postgresql",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "localhost:9100",
+       "job": "node_spb",
+       "role": "node",
+       "server": "spb"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.5:9100",
+       "job": "node_ams",
+       "role": "node",
+       "server": "ams"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "localhost:9090",
+       "job": "prometheus",
+       "role": "prometheus",
+       "server": "spb"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.6:9100",
+       "job": "node_dorm",
+       "role": "node",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:9100",
+       "job": "node_msk",
+       "role": "node",
+       "server": "msk"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:3001",
+       "job": "remnawave_msk",
+       "role": "remnawave",
+       "server": "msk"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://old.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://prgwg.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.1:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://fe0.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://git.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://tablo.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://ex-web.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://new-devs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://prometheus.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.3:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://panel.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://olcrtc.deev.su/admin",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.5:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://lang.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cdn.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://easy-access.new-devs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://wg.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.6:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://web-dev.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://remna.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.3:9100",
+       "job": "node_prg",
+       "role": "node",
+       "server": "prg"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mb.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://web-tech.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://davi.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cli.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://post.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mail.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "prgwg.deev.su",
+       "job": "wg-easy-prg",
+       "server": "prg"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://compilehub.ru/api/health",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://compilehub.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:9212",
+       "job": "compilehub_worker",
+       "role": "compilehub",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:9212",
+       "job": "compilehub_api",
+       "role": "compilehub",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "wg.deev.su",
+       "job": "wg-easy",
+       "server": "ams"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "git.deev.su:27182",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:8770",
+       "job": "panel",
+       "role": "app",
+       "server": "spb"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cdn.newdevs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mintruth.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cloud.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://quiz.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://lovelyalya.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.3:9180",
+       "job": "caddy_prg",
+       "role": "caddy",
+       "server": "prg"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.5:9180",
+       "job": "caddy_ams",
+       "role": "caddy",
+       "server": "ams"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:9180",
+       "job": "caddy_msk",
+       "role": "caddy",
+       "server": "msk"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:9212",
+       "job": "caddy_dorm",
+       "role": "caddy",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:9180",
+       "job": "caddy_spb",
+       "role": "caddy",
+       "server": "spb"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "127.0.0.1:9212",
+       "job": "finance_dorm",
+       "role": "finance",
+       "server": "dorm"
+      },
+      "value": [
+       1794394425.067,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "SshUp": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "instance": "198.51.100.1:31415"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "198.51.100.4:31415"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "198.51.100.3:31415"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "198.51.100.5:31415"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "198.51.100.6:31415"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "git.deev.su:27182"
+      },
+      "value": [
+       1794394425.156,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "SshTargets": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.1:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.4:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.3:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.5:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "198.51.100.6:31415",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "git.deev.su:27182",
+       "job": "blackbox_ssh"
+      },
+      "value": [
+       1794394425.261,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "SiteTargets": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://old.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://prgwg.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://fe0.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://git.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://tablo.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://ex-web.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://new-devs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://prometheus.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://panel.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://olcrtc.deev.su/admin",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://lang.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cdn.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://easy-access.new-devs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://wg.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://web-dev.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://remna.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mb.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://web-tech.deev.space/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://davi.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cli.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://post.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mail.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://compilehub.ru/api/health",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://compilehub.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cdn.newdevs.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://mintruth.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://cloud.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://quiz.deev.su/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "__name__": "up",
+       "instance": "https://lovelyalya.ru/",
+       "job": "blackbox_http"
+      },
+      "value": [
+       1794394425.358,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "SiteUp": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "instance": "https://old.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://prgwg.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://fe0.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://git.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://tablo.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://ex-web.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://new-devs.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://prometheus.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://panel.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://olcrtc.deev.su/admin"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lang.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.deev.space/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://deev.space/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://easy-access.new-devs.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://wg.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-dev.deev.space/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://remna.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mb.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-tech.deev.space/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://davi.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cli.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://post.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mail.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/api/health"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.newdevs.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mintruth.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cloud.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://quiz.deev.su/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lovelyalya.ru/"
+      },
+      "value": [
+       1794394425.478,
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  "SiteTime": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "instance": "https://old.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.040688531"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://prgwg.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.528632571"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://fe0.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.011015169"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://git.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.027787768"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://tablo.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.032902572"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://ex-web.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.014691524"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://new-devs.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.010836348"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://prometheus.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.019134467"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://panel.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.009079809"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://olcrtc.deev.su/admin"
+      },
+      "value": [
+       1794394425.683,
+       "0.175037446"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lang.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.022995663"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.deev.space/"
+      },
+      "value": [
+       1794394425.683,
+       "0.111711867"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://deev.space/"
+      },
+      "value": [
+       1794394425.683,
+       "0.051715634"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://easy-access.new-devs.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.022995167"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://wg.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.312343851"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-dev.deev.space/"
+      },
+      "value": [
+       1794394425.683,
+       "0.026239705"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://remna.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.08616288"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mb.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.589345212"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-tech.deev.space/"
+      },
+      "value": [
+       1794394425.683,
+       "0.109897629"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://davi.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.049400443"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cli.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.163183743"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://post.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.106964174"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mail.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.065838788"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/api/health"
+      },
+      "value": [
+       1794394425.683,
+       "0.035765272"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.023999479"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.newdevs.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.051139421"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mintruth.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.047396183"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cloud.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.028182043"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://quiz.deev.su/"
+      },
+      "value": [
+       1794394425.683,
+       "0.023621964"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lovelyalya.ru/"
+      },
+      "value": [
+       1794394425.683,
+       "0.009849715"
+      ]
+     }
+    ]
+   }
+  },
+  "CertExpiry": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "instance": "https://prgwg.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801750770"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://fe0.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768956"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://tablo.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768975"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://ex-web.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://new-devs.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768986"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://prometheus.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768956"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://panel.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://olcrtc.deev.su/admin"
+      },
+      "value": [
+       1794394425.78,
+       "1801750768"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.deev.space/"
+      },
+      "value": [
+       1794394425.78,
+       "1801751269"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://deev.space/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768955"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://wg.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801751264"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://remna.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1802011787"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-tech.deev.space/"
+      },
+      "value": [
+       1794394425.78,
+       "1801544358"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cli.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801750768"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cdn.newdevs.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1799696379"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mintruth.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1799698148"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://post.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768985"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://cloud.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://easy-access.new-devs.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768956"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://davi.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801769030"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://old.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://git.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mb.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768986"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://mail.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768976"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://compilehub.ru/api/health"
+      },
+      "value": [
+       1794394425.78,
+       "1801768966"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lang.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768957"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://web-dev.deev.space/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768976"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://quiz.deev.su/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768976"
+      ]
+     },
+     {
+      "metric": {
+       "instance": "https://lovelyalya.ru/"
+      },
+      "value": [
+       1794394425.78,
+       "1801768976"
+      ]
+     }
+    ]
+   }
+  },
+  "Cores": {
+   "status": "success",
+   "data": {
+    "resultType": "vector",
+    "result": [
+     {
+      "metric": {
+       "server": "spb"
+      },
+      "value": [
+       1794394422,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "ams"
+      },
+      "value": [
+       1794394422,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "prg"
+      },
+      "value": [
+       1794394422,
+       "2"
+      ]
+     },
+     {
+      "metric": {
+       "server": "msk"
+      },
+      "value": [
+       1794394422,
+       "1"
+      ]
+     },
+     {
+      "metric": {
+       "server": "dorm"
+      },
+      "value": [
+       1794394422,
+       "4"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

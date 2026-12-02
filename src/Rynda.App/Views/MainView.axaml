@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:views="using:Rynda.App.Views"
+             x:Class="Rynda.App.Views.MainView"
+             x:DataType="vm:MainViewModel">
+  <views:ShellView DataContext="{Binding Shell}" />
+</UserControl>

@@ -1,0 +1,33 @@
+@startuml
+!include common.iuml
+left to right direction
+package "Клиенты" {
+  node "Окно для компьютера\n(Avalonia: Linux, Windows)" as desk
+  node "Приложение для Android\n(Avalonia)" as droid
+  node "Командная строка\nrynda" as cli
+  database "Локальный кеш\nSQLite" as cache
+}
+node "spb — публичный узел" as spb {
+  component "Caddy\npanel.deev.su/rynda/api/" as caddy
+  component "Prometheus" as prom
+  component "Alertmanager" as am
+}
+node "dorm — домашний сервер" as dorm {
+  component "API Rynda\n(ASP.NET Core)" as api
+  database "PostgreSQL" as pg
+}
+cloud "Firebase Cloud\nMessaging" as fcm
+desk --> caddy : HTTPS
+droid --> caddy : HTTPS
+cli --> caddy : HTTPS
+desk ..> cache
+droid ..> cache
+cli ..> cache
+caddy --> api : WireGuard
+api --> pg : EF Core
+api --> prom : PromQL
+api --> am : алерты, заглушки
+api --> fcm : номер события
+fcm --> droid : push
+api ..> desk : SignalR
+@enduml

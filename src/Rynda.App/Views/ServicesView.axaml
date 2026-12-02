@@ -1,0 +1,222 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             xmlns:views="using:Rynda.App.Views"
+             x:Class="Rynda.App.Views.ServicesView"
+             x:DataType="vm:ServicesViewModel">
+  <UserControl.Styles>
+    <!-- Герой и плитки: на компьютере рядом, на телефоне друг под другом -->
+    <Style Selector="Grid.tiles4">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="14,0,0,0" />
+    </Style>
+    <Style Selector="Grid.tiles4 > Border.stat"><Setter Property="MinHeight" Value="0" /></Style>
+    <Style Selector=".phone Border.hero"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+    <Style Selector=".phone Grid.tiles4">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <Style Selector=".phone Grid.tiles4 > Border.stat"><Setter Property="MinHeight" Value="112" /></Style>
+    <!-- Узкое окно компьютера (класс narrow ставит код): герой на всю ширину, плитки под ним -->
+    <Style Selector=".desktop :is(UserControl).narrow Border.hero"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+    <Style Selector=".desktop :is(UserControl).narrow Grid.tiles4">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <Style Selector=".desktop :is(UserControl).narrow Grid.tiles4 > Border.stat"><Setter Property="MinHeight" Value="112" /></Style>
+    <Style Selector="StackPanel.legend">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Spacing" Value="12" />
+      <Setter Property="Margin" Value="0,10,16,2" />
+    </Style>
+    <Style Selector=".phone StackPanel.legend">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Spacing" Value="10" />
+      <Setter Property="Margin" Value="2,10,0,2" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <c:ScreenPage>
+      <StackPanel>
+        <c:ScreenHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+        <c:StatusBanner />
+
+        <StackPanel IsVisible="{Binding HasData}" Margin="0,12,0,0">
+          <!-- Герой и четыре плитки -->
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <Border Classes="hero" Classes.bad="{Binding HeroBad}" Classes.off="{Binding HeroOff}">
+              <Panel>
+                <Ellipse Width="170" Height="170" Fill="#1AFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-62,-52,0" />
+                <Border Width="120" Height="120" CornerRadius="38" Background="#12FFFFFF" RenderTransform="rotate(25deg)"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,-82" />
+                <!-- Компьютер: число сверху, подпись внизу -->
+                <Grid RowDefinitions="*,Auto" MinHeight="230" IsVisible="{Binding !Session.IsCompact}">
+                  <TextBlock Classes="disp" FontSize="76" FontWeight="Bold" LetterSpacing="-2.3" VerticalAlignment="Top">
+                    <Run Text="{Binding HeroValue}" /><Run Text="%" FontSize="38" Foreground="#A6FFFFFF" />
+                  </TextBlock>
+                  <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding HeroLabel}" FontSize="14" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding HeroSub}" FontSize="12.5" FontWeight="Medium" Opacity="0.8" />
+                  </StackPanel>
+                </Grid>
+                <!-- Телефон: цифра сверху, подпись под ней ровными строками -->
+                <StackPanel IsVisible="{Binding Session.IsCompact}" Spacing="6">
+                  <TextBlock Classes="disp" FontSize="48" FontWeight="Bold" LetterSpacing="-1.4">
+                    <Run Text="{Binding HeroValue}" /><Run Text="%" FontSize="26" Foreground="#A6FFFFFF" />
+                  </TextBlock>
+                  <StackPanel>
+                    <TextBlock Text="{Binding HeroLabel}" FontSize="13.5" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding HeroSub}" FontSize="13" FontWeight="Medium" Opacity="0.8" />
+                  </StackPanel>
+                </StackPanel>
+              </Panel>
+            </Border>
+
+            <Grid Classes="tiles4" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
+              <Border Classes="stat t1">
+                <StackPanel VerticalAlignment="Top">
+                  <Border Classes="si"><c:Icon Kind="Warning" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                  <c:UnitText Classes="unit" Value="{Binding FailuresText}" />
+                  <TextBlock Classes="sl" Text="сбоев за 30 дней" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat t2" Grid.Column="1">
+                <StackPanel>
+                  <Border Classes="si"><c:Icon Kind="Clock" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                  <c:UnitText Classes="unit" Value="{Binding DownText}" />
+                  <TextBlock Classes="sl" Text="что-то не работало" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat t3" Grid.Row="1">
+                <StackPanel>
+                  <Border Classes="si"><c:Icon Kind="Bolt" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                  <c:UnitText Classes="unit" Value="{Binding ResponseText}" />
+                  <TextBlock Classes="sl" Text="среднее время ответа сайтов" />
+                </StackPanel>
+              </Border>
+              <Border Classes="stat t4" Classes.hot="{Binding NowDownHot}" Grid.Row="1" Grid.Column="1">
+                <StackPanel>
+                  <Border Classes="si"><c:Icon Kind="WifiOff" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                  <c:UnitText Classes="unit" Value="{Binding NowDownText}" />
+                  <TextBlock Classes="sl" Text="сейчас не отвечает" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- Фильтры одной строкой: вид слева, сервер справа -->
+          <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" ColumnSpacing="10">
+            <Border HorizontalAlignment="Left" CornerRadius="999" ClipToBounds="True" Background="{DynamicResource Surface2}">
+              <c:FadeScroller FadeBrush="{DynamicResource Surface2}">
+                <ListBox Classes="seg" ItemsSource="{Binding Kinds}" SelectedIndex="{Binding KindIndex}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SegmentItem">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{Binding Title}" FontSize="12.5" />
+                        <TextBlock Text="{Binding Count}" FontSize="11" Opacity="0.55" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </c:FadeScroller>
+            </Border>
+            <Button Name="ServerChip" Grid.Column="1" Classes="flat srvchip press" Classes.on="{Binding ServerFiltered}"
+                    Click="OnServerChip" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Text="{Binding ServerLabel}" VerticalAlignment="Center" />
+                <c:Icon Kind="Chevron" Size="16" RenderTransform="rotate(90deg)" Opacity="0.65" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <!-- Легенда одной строкой -->
+          <StackPanel Classes="legend" Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="норма" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="медленно" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="простой" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="нет данных" /></StackPanel>
+          </StackPanel>
+
+          <!-- Список по группам -->
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ServiceGroup">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="4,18,4,8" ColumnSpacing="10">
+                    <TextBlock Classes="gh" Text="{Binding Title}" />
+                    <TextBlock Classes="gh n" Grid.Column="1" Text="{Binding Count}" />
+                    <TextBlock Classes="gh note" Grid.Column="2" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Border Grid.Column="3" Height="1" Background="{DynamicResource Line}" VerticalAlignment="Center" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ServiceRow">
+                        <Button Classes="flat srow press" Click="OnRow">
+                          <Grid ColumnDefinitions="12,*,Auto,Auto" RowDefinitions="Auto,Auto">
+                            <Panel Classes="sdot" Classes.bad="{Binding DotBad}" Classes.warn="{Binding DotWarn}"
+                                   Classes.off="{Binding DotOff}" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Center">
+                              <Ellipse Classes="r" Width="18" Height="18" />
+                              <Ellipse Classes="d" Width="10" Height="10" />
+                            </Panel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
+                              <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="meta" Text="{Binding Sub}" IsVisible="{Binding HasSub}" TextTrimming="CharacterEllipsis" />
+                              <StackPanel Orientation="Horizontal" IsVisible="{Binding IsSite}">
+                                <TextBlock Classes="meta" Text="{Binding Ms}" />
+                                <TextBlock Classes="meta" Text=" · сертификат " IsVisible="{Binding HasCert}" />
+                                <TextBlock Classes="meta" Classes.cw="{Binding CertWarn}" Classes.cb="{Binding CertBad}"
+                                           Text="{Binding Cert}" IsVisible="{Binding HasCert}" />
+                              </StackPanel>
+                            </StackPanel>
+                            <c:DowntimeBars Days="{Binding Days}" Labels="{Binding DayLabels}" />
+                            <TextBlock Classes="av" Classes.warn="{Binding AvailabilityWarn}" Classes.bad="{Binding AvailabilityBad}"
+                                       Grid.Column="3" Text="{Binding Availability}" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock IsVisible="{Binding IsEmpty}" Text="Здесь пусто. Под выбранные фильтры ничего не попало." Classes="mute"
+                     HorizontalAlignment="Center" Margin="0,40" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </c:ScreenPage>
+
+    <!-- Лист: карточка сервиса (компьютер — окно по центру, телефон — снизу) -->
+    <c:Sheet Classes="wide" IsVisible="{Binding IsDetailOpen}" CloseCommand="{Binding CloseDetailCommand}">
+      <views:ServiceDetailView DataContext="{Binding Detail}" />
+    </c:Sheet>
+
+    <!-- Телефон: выбор сервера листом снизу -->
+    <Panel IsVisible="{Binding IsServerSheetOpen}">
+      <Border Background="{DynamicResource Scrim}" PointerPressed="OnScrim" />
+      <Border VerticalAlignment="Bottom" Background="{DynamicResource Bg}" CornerRadius="28,28,0,0" Padding="18,10,18,22"
+              BoxShadow="0 -8 24 0 #33000000">
+        <StackPanel Spacing="10">
+          <Border Width="40" Height="5" CornerRadius="3" Background="{DynamicResource Surface4}" HorizontalAlignment="Center" />
+          <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,2">
+            <TextBlock Text="Сервер" Classes="h2" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="flat press" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Surface2}"
+                    HorizontalContentAlignment="Center" Click="OnCloseSheet" AutomationProperties.Name="Закрыть">
+              <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+            </Button>
+          </Grid>
+          <views:ServerPicker Name="SheetPicker" Options="{Binding ServerOptions}" />
+        </StackPanel>
+      </Border>
+    </Panel>
+  </Panel>
+</UserControl>

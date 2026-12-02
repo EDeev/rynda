@@ -1,0 +1,373 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.AlertsView"
+             x:DataType="vm:AlertsViewModel">
+  <UserControl.Styles>
+    <!-- Карточка алерта (.acard): критичный — мягкий красный, предупреждение — мягкий янтарный -->
+    <Style Selector="Border.acard">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="Margin" Value="6" />
+      <Setter Property="CornerRadius" Value="30,30,30,12" />
+    </Style>
+    <Style Selector="Border.acard.err">
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+    </Style>
+    <Style Selector="Border.acard.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+      <Setter Property="CornerRadius" Value="30,12,30,30" />
+    </Style>
+    <Style Selector="Border.acard.err Border.bi"><Setter Property="Background" Value="{DynamicResource Bad}" /></Style>
+    <Style Selector="Border.acard.err Border.bi c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource BadSoft}" /></Style>
+    <Style Selector="Border.acard.warn Border.bi"><Setter Property="Background" Value="{DynamicResource Warn}" /></Style>
+    <Style Selector="Border.acard.warn Border.bi c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource WarnSoft}" /></Style>
+    <Style Selector="Border.acard.err c|FadeScroller"><Setter Property="FadeBrush" Value="{DynamicResource BadSoft}" /></Style>
+    <Style Selector="Border.acard.warn c|FadeScroller"><Setter Property="FadeBrush" Value="{DynamicResource WarnSoft}" /></Style>
+    <Style Selector="Border.acard Border.chip"><Setter Property="Background" Value="{DynamicResource OnCardChip}" /></Style>
+    <Style Selector="Border.acard.err Border.chip"><Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" /></Style>
+    <Style Selector="Border.acard.warn Border.chip"><Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" /></Style>
+    <Style Selector="Border.acard Button.btn"><Setter Property="Background" Value="{DynamicResource OnCardBtn}" /></Style>
+    <Style Selector="Border.acard Button.btn.pri">
+      <Setter Property="Background" Value="{DynamicResource Text}" />
+      <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+    </Style>
+    <Style Selector="TextBlock.quiet"><Setter Property="Opacity" Value="0.5" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource UptimeWarn}" /></Style>
+    <Style Selector="Ellipse.dot.crit"><Setter Property="Fill" Value="{DynamicResource UptimeBad}" /></Style>
+    <Style Selector="Border.sev">
+      <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.sev.crit">
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <c:ScreenPage>
+      <StackPanel>
+        <c:ScreenHeader Title="{Binding Title}" Subtitle="{Binding Summary}" />
+        <c:StatusBanner />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Classes="sub" TextWrapping="Wrap" Margin="0,4" />
+
+        <!-- Вкладки: на компьютере по содержимому, на телефоне на всю ширину -->
+        <ListBox Classes="seg tabs" ItemsSource="{Binding Tabs}" SelectedIndex="{Binding TabIndex}" Margin="0,12,0,4">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SegItem">
+              <TextBlock Text="{Binding Label}" TextWrapping="NoWrap" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Border Classes="chip" Height="NaN" MinHeight="28" Padding="12,6" HorizontalAlignment="Left" Margin="0,8,0,0"
+                IsVisible="{Binding HasNotice}" Background="{DynamicResource PrimaryContainer}"
+                TextElement.Foreground="{DynamicResource OnPrimaryContainer}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="flat" Command="{Binding DismissNoticeCommand}" Padding="2" VerticalAlignment="Center"
+                    AutomationProperties.Name="Скрыть">
+              <c:Icon Kind="Close" Size="14" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- ===== Сейчас ===== -->
+        <StackPanel IsVisible="{Binding IsNowTab}">
+          <ItemsControl Classes="cols2" ItemsSource="{Binding Active}" IsVisible="{Binding !IsCalm}" Margin="-6,6,-6,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActiveAlert">
+                <Border Classes="acard" Classes.err="{Binding IsCritical}" Classes.warn="{Binding IsWarning}">
+                  <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <Border Classes="bi" Width="42" Height="42" CornerRadius="21" VerticalAlignment="Top">
+                        <c:Icon Kind="Warning" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Description}" FontSize="13" Opacity="0.9" TextWrapping="Wrap" LineHeight="18" />
+                        <c:FadeScroller Margin="0,4,0,0">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Classes="chip" IsVisible="{Binding HasServer}">
+                              <StackPanel Orientation="Horizontal" Spacing="5">
+                                <c:Icon Kind="Servers" Size="14" Opacity="0.7" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ServerCode}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip">
+                              <StackPanel Orientation="Horizontal" Spacing="5">
+                                <c:Icon Kind="Clock" Size="14" Opacity="0.7" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding SinceChip}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip">
+                              <TextBlock Text="{Binding Rule}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                            </Border>
+                          </StackPanel>
+                        </c:FadeScroller>
+                      </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                      <Button Classes="flat btn sm pri press" Click="OnMute">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <c:Icon Kind="BellOff" Size="18" />
+                          <TextBlock Text="Заглушить на…" TextWrapping="NoWrap" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="flat btn sm press" Command="{Binding $parent[UserControl].((vm:AlertsViewModel)DataContext).OpenServerCommand}"
+                              CommandParameter="{Binding}" IsVisible="{Binding HasServer}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <c:Icon Kind="Servers" Size="18" />
+                          <TextBlock Text="Открыть сервер" TextWrapping="NoWrap" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Всё тихо -->
+          <StackPanel IsVisible="{Binding IsCalm}" HorizontalAlignment="Center" Spacing="6" Margin="0,26,0,10" MaxWidth="520">
+            <Grid Width="150" Height="150" HorizontalAlignment="Center">
+              <Border Width="124" Height="124" CornerRadius="42" Background="{DynamicResource OkSoft}" RenderTransform="rotate(12deg)" />
+              <Border Width="124" Height="124" CornerRadius="42" Background="{DynamicResource OkSoft}" Opacity="0.6" RenderTransform="rotate(-12deg)" />
+              <c:Icon Kind="Check" Size="56" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      TextElement.Foreground="{DynamicResource OnOkSoft}" />
+            </Grid>
+            <TextBlock Text="Всё тихо" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center" Margin="0,16,0,0" />
+            <TextBlock Text="{Binding CalmText}" Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
+            <UniformGrid Columns="3" Margin="0,16,0,0">
+              <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="{Binding CalmRules}" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
+                  <TextBlock Text="правил" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="{Binding CalmTargets}" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
+                  <TextBlock Text="целей на связи" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                </StackPanel>
+              </Border>
+              <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="0" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
+                  <TextBlock Text="алертов" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <Border Classes="card" CornerRadius="24" Padding="12,12,14,12" Margin="0,8,0,0"
+                    IsVisible="{Binding LastEnded, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource OkSoft}" VerticalAlignment="Center">
+                  <c:Icon Kind="Check" Size="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          TextElement.Foreground="{DynamicResource OnOkSoft}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding LastEnded}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                  <TextBlock Text="{Binding LastEndedRule}" FontSize="12" Classes="mute" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ===== История ===== -->
+        <StackPanel IsVisible="{Binding IsHistoryTab}">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,4">
+            <ListBox Classes="seg" ItemsSource="{Binding Ranges}" SelectedIndex="{Binding HistoryRange}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ToggleSwitch Grid.Column="2" Classes="tgl" IsChecked="{Binding OnlyCritical}" Content="Только критичные" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding HistoryDays}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HistoryDay">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="4,18,4,8">
+                    <TextBlock Text="{Binding Header}" Classes="gh" TextWrapping="NoWrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="gh" Opacity="0.6" />
+                    <Border Grid.Column="2" Height="1" Background="{DynamicResource Line}" VerticalAlignment="Center" />
+                  </Grid>
+                  <ItemsControl Classes="cols2" ItemsSource="{Binding Rows}" Margin="-3,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:HistoryRow">
+                        <Border Classes="row" Margin="3">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Ellipse Classes="dot" Classes.crit="{Binding IsCritical}" Width="10" Height="10" VerticalAlignment="Top" Margin="0,5,0,0" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <TextBlock FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap">
+                                <Run Text="{Binding Title}" />
+                                <InlineUIContainer BaselineAlignment="Center">
+                                  <Border IsVisible="{Binding IsGrouped}" Background="{DynamicResource Surface4}" CornerRadius="9" Height="18"
+                                          Padding="7,0" Margin="6,0,0,0">
+                                    <TextBlock Text="{Binding CountText}" FontSize="11" FontWeight="ExtraBold" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                  </Border>
+                                </InlineUIContainer>
+                              </TextBlock>
+                              <TextBlock Text="{Binding Subtitle}" Classes="mute" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                              <TextBlock Text="{Binding Duration}" FontSize="12" FontWeight="Bold" TextAlignment="Right" TextWrapping="NoWrap" />
+                              <TextBlock Text="{Binding Time}" Classes="mute" FontSize="11" FontWeight="SemiBold" TextAlignment="Right" TextWrapping="NoWrap" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="flat btn sm press" Content="Показать ещё" Command="{Binding MoreHistoryCommand}" IsVisible="{Binding HistoryHasMore}"
+                  HorizontalAlignment="Center" Margin="0,12,0,4" />
+          <StackPanel IsVisible="{Binding HistoryIsEmpty}" HorizontalAlignment="Center" Spacing="6" Margin="0,30" MaxWidth="360">
+            <TextBlock Text="Критичных не было" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+            <TextBlock Text="За выбранный срок ничего не было. Выключите «Только критичные», чтобы увидеть предупреждения."
+                       Classes="mute" TextAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ===== Правила ===== -->
+        <StackPanel IsVisible="{Binding IsRulesTab}">
+          <TextBox Classes="txt find" Height="40" CornerRadius="20" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                   Text="{Binding RuleQuery, Mode=TwoWay}" PlaceholderText="Правило или описание" AutomationProperties.Name="Поиск правил">
+            <TextBox.InnerLeftContent>
+              <c:Icon Kind="Search" Size="18" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <TextBlock Text="Чаще всего срабатывали за 30 дней — сверху" Classes="cap2" Margin="4,10,4,8" />
+          <ItemsControl Classes="cols2" ItemsSource="{Binding Rules}" Margin="-3,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RuleRow">
+                <Border Classes="row" Margin="3" Padding="14,12">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="ExtraBold" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                        <Border Classes="sev" Classes.crit="{Binding IsCritical}">
+                          <TextBlock Text="{Binding Level}" FontSize="10.5" FontWeight="Bold" TextWrapping="NoWrap" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Description}" Classes="mute" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Condition}" Classes="mute" FontSize="11" FontWeight="SemiBold" FontFamily="monospace"
+                                 TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                      <TextBlock Text="{Binding Hits}" Classes="disp" FontSize="20" TextAlignment="Right" Classes.quiet="{Binding IsQuiet}" />
+                      <TextBlock Text="за 30 дней" Classes="mute" FontSize="10.5" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding RulesIsEmpty}" HorizontalAlignment="Center" Margin="0,30" Spacing="6">
+            <TextBlock Text="Правил не нашлось" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+            <TextBlock Text="Попробуйте другое слово." Classes="mute" HorizontalAlignment="Center" />
+          </StackPanel>
+          <Button Classes="flat btn sm press" Content="{Binding RulesMoreText}" Command="{Binding AllRulesCommand}" IsVisible="{Binding RulesHasMore}"
+                  HorizontalAlignment="Center" Margin="0,12,0,4" />
+        </StackPanel>
+
+        <!-- ===== Заглушки ===== -->
+        <StackPanel IsVisible="{Binding IsSilencesTab}">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,4">
+            <TextBlock Text="Действуют сейчас" Classes="cap2" VerticalAlignment="Center" Margin="4,0" IsVisible="{Binding !NoSilences}" />
+            <Button Grid.Column="1" Classes="flat btn sm tn press" Command="{Binding NewSilenceCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Kind="Plus" Size="18" />
+                <TextBlock Text="Новая заглушка" TextWrapping="NoWrap" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Silences}" IsVisible="{Binding !NoSilences}" Margin="0,6,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SilenceRow">
+                <Border Classes="row" Margin="0,0,0,6" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource PrimaryContainer}" VerticalAlignment="Center">
+                      <c:Icon Kind="BellOff" Size="19" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              TextElement.Foreground="{DynamicResource OnPrimaryContainer}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Subtitle}" Classes="mute" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="flat btn sm press" Content="Продлить" Click="OnExtend" />
+                      <Button Classes="flat btn sm press" Content="Снять" Click="OnRemove" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding NoSilences}" HorizontalAlignment="Center" Spacing="6" Margin="0,26,0,10" MaxWidth="360">
+            <Grid Width="130" Height="130" HorizontalAlignment="Center">
+              <Border Width="108" Height="108" CornerRadius="38" Background="{DynamicResource PrimaryContainer}" RenderTransform="rotate(12deg)" />
+              <Border Width="108" Height="108" CornerRadius="38" Background="{DynamicResource PrimaryContainer}" Opacity="0.6" RenderTransform="rotate(-12deg)" />
+              <c:Icon Kind="BellOff" Size="48" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      TextElement.Foreground="{DynamicResource OnPrimaryContainer}" />
+            </Grid>
+            <TextBlock Text="Заглушек нет" FontSize="22" FontWeight="ExtraBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
+            <TextBlock Text="Можно временно отключить уведомления по серверу или правилу — например, на время работ."
+                       Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </c:ScreenPage>
+
+    <!-- Лист «Новая заглушка» -->
+    <c:Sheet IsVisible="{Binding IsFormOpen}" CloseCommand="{Binding CloseFormCommand}">
+      <StackPanel DataContext="{Binding Form}" x:DataType="vm:SilenceForm" Spacing="6">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Новая заглушка" FontSize="21" FontWeight="ExtraBold" />
+            <TextBlock Text="Уведомления не придут, пока она действует. Алерты в списке останутся." Classes="sub" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="flat sx press" Command="{Binding CancelCommand}" AutomationProperties.Name="Закрыть">
+            <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+          </Button>
+        </Grid>
+        <TextBlock Text="Сервер" Classes="label" Margin="2,12,2,0" />
+        <ListBox Classes="choice" ItemsSource="{Binding Servers}" SelectedIndex="{Binding ServerIndex}">
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="Правило" Classes="label" Margin="2,8,2,0" />
+        <ComboBox Classes="sel" ItemsSource="{Binding Rules}" SelectedIndex="{Binding RuleIndex}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="На сколько" Classes="label" Margin="2,12,2,0" />
+        <ListBox Classes="choice" ItemsSource="{Binding Durations}" SelectedIndex="{Binding DurationIndex}">
+          <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="Причина" Classes="label" Margin="2,8,2,0" />
+        <TextBox Classes="txt" Text="{Binding Reason, Mode=TwoWay}" PlaceholderText="Например, обновление dorm" />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource Bad}" FontSize="12.5" FontWeight="SemiBold"
+                   TextWrapping="Wrap" Margin="2,4,2,0" />
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,14,0,0">
+          <Button Classes="flat btn pri press" Command="{Binding CreateCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="Check" Size="18" />
+              <TextBlock Text="Создать заглушку" TextWrapping="NoWrap" />
+            </StackPanel>
+          </Button>
+          <Button Classes="flat btn press" Content="Отмена" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </c:Sheet>
+  </Panel>
+</UserControl>

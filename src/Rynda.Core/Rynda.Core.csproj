@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Модель и правила Rynda (пороги, сводки, инциденты) — без интерфейса и сети: общее для окна, телефона, CLI и API -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+</Project>

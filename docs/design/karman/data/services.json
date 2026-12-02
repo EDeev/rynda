@@ -1,0 +1,543 @@
+{
+  "origin": "live",
+  "at": "2026-12-02T07:06:37.5498696+00:00",
+  "offlineReason": null,
+  "data": {
+    "at": "2026-12-02T07:06:37.5498696+00:00",
+    "services": [
+      {
+        "job": "compilehub_api",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "compilehub_api/dorm/07cc8f26",
+        "title": "CompileHub API · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "compilehub_worker",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "compilehub_worker/dorm/07cc8f26",
+        "title": "CompileHub, исполнитель · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "postgresql_dorm",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "postgresql_dorm/dorm/b5c34bb4",
+        "title": "PostgreSQL · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "prometheus",
+        "server": "spb",
+        "up": true,
+        "problems": [],
+        "id": "prometheus/spb/25223461",
+        "title": "Prometheus · Санкт-Петербург",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": null,
+        "up": true,
+        "problems": [],
+        "id": "ssh/-/5a6e0b6d",
+        "title": "SSH · git.deev.su",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "sgp",
+        "up": true,
+        "problems": [],
+        "id": "ssh/sgp/d4c9d322",
+        "title": "SSH · sgp",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "ams",
+        "up": true,
+        "problems": [],
+        "id": "ssh/ams/853e2643",
+        "title": "SSH · Амстердам",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "ssh/dorm/bb586382",
+        "title": "SSH · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "msk",
+        "up": true,
+        "problems": [],
+        "id": "ssh/msk/2def766f",
+        "title": "SSH · Москва",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "prg",
+        "up": true,
+        "problems": [],
+        "id": "ssh/prg/1794372c",
+        "title": "SSH · Прага",
+        "healthy": true
+      },
+      {
+        "job": "blackbox_ssh",
+        "server": "spb",
+        "up": true,
+        "problems": [],
+        "id": "ssh/spb/cabdd38c",
+        "title": "SSH · Санкт-Петербург",
+        "healthy": true
+      },
+      {
+        "job": "remnawave_msk",
+        "server": "msk",
+        "up": true,
+        "problems": [],
+        "id": "remnawave_msk/msk/399c88a7",
+        "title": "VPN-панель Remnawave · Москва",
+        "healthy": true
+      },
+      {
+        "job": "wg-easy-sgp",
+        "server": "sgp",
+        "up": true,
+        "problems": [],
+        "id": "wg-easy-sgp/sgp/934e6fa4",
+        "title": "WireGuard · sgp",
+        "healthy": true
+      },
+      {
+        "job": "wg-easy",
+        "server": "ams",
+        "up": true,
+        "problems": [],
+        "id": "wg-easy/ams/6a9adbce",
+        "title": "WireGuard · Амстердам",
+        "healthy": true
+      },
+      {
+        "job": "wg-easy-prg",
+        "server": "prg",
+        "up": true,
+        "problems": [],
+        "id": "wg-easy-prg/prg/01fde64a",
+        "title": "WireGuard · Прага",
+        "healthy": true
+      },
+      {
+        "job": "llmgw",
+        "server": "prg",
+        "up": true,
+        "problems": [],
+        "id": "llmgw/prg/97af1623",
+        "title": "llmgw · Прага",
+        "healthy": true
+      },
+      {
+        "job": "node_sgp",
+        "server": "sgp",
+        "up": true,
+        "problems": [],
+        "id": "node_sgp/sgp/2e027719",
+        "title": "Агент мониторинга · sgp",
+        "healthy": true
+      },
+      {
+        "job": "node_ams",
+        "server": "ams",
+        "up": true,
+        "problems": [],
+        "id": "node_ams/ams/209317ef",
+        "title": "Агент мониторинга · Амстердам",
+        "healthy": true
+      },
+      {
+        "job": "node_dorm",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "node_dorm/dorm/3ae9ac18",
+        "title": "Агент мониторинга · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "node_msk",
+        "server": "msk",
+        "up": true,
+        "problems": [],
+        "id": "node_msk/msk/9f0a0cd2",
+        "title": "Агент мониторинга · Москва",
+        "healthy": true
+      },
+      {
+        "job": "node_prg",
+        "server": "prg",
+        "up": true,
+        "problems": [],
+        "id": "node_prg/prg/d5f7e5aa",
+        "title": "Агент мониторинга · Прага",
+        "healthy": true
+      },
+      {
+        "job": "node_spb",
+        "server": "spb",
+        "up": true,
+        "problems": [],
+        "id": "node_spb/spb/60fd2bbf",
+        "title": "Агент мониторинга · Санкт-Петербург",
+        "healthy": true
+      },
+      {
+        "job": "caddy_sgp",
+        "server": "sgp",
+        "up": true,
+        "problems": [],
+        "id": "caddy_sgp/sgp/934e6fa4",
+        "title": "Веб-сервер Caddy · sgp",
+        "healthy": true
+      },
+      {
+        "job": "caddy_ams",
+        "server": "ams",
+        "up": true,
+        "problems": [],
+        "id": "caddy_ams/ams/1f949d13",
+        "title": "Веб-сервер Caddy · Амстердам",
+        "healthy": true
+      },
+      {
+        "job": "caddy_dorm",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "caddy_dorm/dorm/07cc8f26",
+        "title": "Веб-сервер Caddy · Домашний сервер",
+        "healthy": true
+      },
+      {
+        "job": "caddy_msk",
+        "server": "msk",
+        "up": true,
+        "problems": [],
+        "id": "caddy_msk/msk/5f17785d",
+        "title": "Веб-сервер Caddy · Москва",
+        "healthy": true
+      },
+      {
+        "job": "caddy_prg",
+        "server": "prg",
+        "up": true,
+        "problems": [],
+        "id": "caddy_prg/prg/a3a7577e",
+        "title": "Веб-сервер Caddy · Прага",
+        "healthy": true
+      },
+      {
+        "job": "caddy_spb",
+        "server": "spb",
+        "up": true,
+        "problems": [],
+        "id": "caddy_spb/spb/ba1d8d58",
+        "title": "Веб-сервер Caddy · Санкт-Петербург",
+        "healthy": true
+      },
+      {
+        "job": "panel",
+        "server": "spb",
+        "up": true,
+        "problems": [],
+        "id": "panel/spb/26523953",
+        "title": "Панель · Санкт-Петербург",
+        "healthy": true
+      },
+      {
+        "job": "finance_dorm",
+        "server": "dorm",
+        "up": true,
+        "problems": [],
+        "id": "finance_dorm/dorm/07cc8f26",
+        "title": "Финансы · Домашний сервер",
+        "healthy": true
+      }
+    ],
+    "sites": [
+      {
+        "up": true,
+        "responseMs": 117,
+        "certExpiresAt": "2027-02-04T14:27:49+00:00",
+        "problems": [],
+        "id": "https://cdn.deev.space/",
+        "title": "cdn.deev.space",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 46,
+        "certExpiresAt": "2027-01-11T19:39:39+00:00",
+        "problems": [],
+        "id": "https://cdn.newdevs.ru/",
+        "title": "cdn.newdevs.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 30,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://cloud.deev.su/",
+        "title": "cloud.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 26,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://compilehub.ru/",
+        "title": "compilehub.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 34,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://compilehub.ru/api/health",
+        "title": "compilehub.ru/api/health",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 77,
+        "certExpiresAt": "2027-02-04T19:23:50+00:00",
+        "problems": [],
+        "id": "https://davi.deev.su/",
+        "title": "davi.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 87,
+        "certExpiresAt": "2027-02-04T19:22:35+00:00",
+        "problems": [],
+        "id": "https://deev.space/",
+        "title": "deev.space",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 12,
+        "certExpiresAt": "2027-02-04T19:22:36+00:00",
+        "problems": [],
+        "id": "https://fe0.ru/",
+        "title": "fe0.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 32,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://git.deev.su/",
+        "title": "git.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 11,
+        "certExpiresAt": "2027-02-18T08:27:00+00:00",
+        "problems": [],
+        "id": "https://lightearth.ru/",
+        "title": "lightearth.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 29,
+        "certExpiresAt": "2027-02-18T08:27:00+00:00",
+        "problems": [],
+        "id": "https://lightearth.ru/mcp/mospolytech-mcp/health",
+        "title": "lightearth.ru/mcp/mospolytech-mcp/health",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 10,
+        "certExpiresAt": "2027-02-04T19:22:56+00:00",
+        "problems": [],
+        "id": "https://lovelyalya.ru/",
+        "title": "lovelyalya.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 25,
+        "certExpiresAt": "2027-02-04T19:22:56+00:00",
+        "problems": [],
+        "id": "https://lovelyalya.ru/api/health",
+        "title": "lovelyalya.ru/api/health",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 61,
+        "certExpiresAt": "2027-02-04T19:22:56+00:00",
+        "problems": [],
+        "id": "https://mail.deev.su/",
+        "title": "mail.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 504,
+        "certExpiresAt": "2027-02-04T19:23:06+00:00",
+        "problems": [],
+        "id": "https://mb.deev.su/",
+        "title": "mb.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 49,
+        "certExpiresAt": "2027-01-11T20:09:08+00:00",
+        "problems": [],
+        "id": "https://mintruth.su/",
+        "title": "mintruth.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 10,
+        "certExpiresAt": "2027-02-04T19:23:06+00:00",
+        "problems": [],
+        "id": "https://new-devs.ru/",
+        "title": "new-devs.ru",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 164,
+        "certExpiresAt": "2027-02-04T14:19:28+00:00",
+        "problems": [],
+        "id": "https://olcrtc.deev.su/admin",
+        "title": "olcrtc.deev.su/admin",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 47,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://old.deev.su/",
+        "title": "old.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 11,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://panel.deev.su/",
+        "title": "panel.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 28,
+        "certExpiresAt": "2027-02-04T19:22:46+00:00",
+        "problems": [],
+        "id": "https://panel.deev.su/rynda/api/health",
+        "title": "panel.deev.su/rynda/api/health",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 112,
+        "certExpiresAt": "2027-02-04T19:23:05+00:00",
+        "problems": [],
+        "id": "https://post.deev.su/",
+        "title": "post.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 490,
+        "certExpiresAt": "2027-02-04T14:19:30+00:00",
+        "problems": [],
+        "id": "https://prgwg.deev.su/",
+        "title": "prgwg.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 22,
+        "certExpiresAt": "2027-02-04T19:22:36+00:00",
+        "problems": [],
+        "id": "https://prometheus.deev.su/",
+        "title": "prometheus.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 34,
+        "certExpiresAt": "2027-02-04T19:22:56+00:00",
+        "problems": [],
+        "id": "https://quiz.deev.su/",
+        "title": "quiz.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 158,
+        "certExpiresAt": "2027-02-07T14:49:47+00:00",
+        "problems": [],
+        "id": "https://remna.deev.su/",
+        "title": "remna.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 1493,
+        "certExpiresAt": "2027-02-22T11:09:50+00:00",
+        "problems": [],
+        "id": "https://sgpwg.deev.su/",
+        "title": "sgpwg.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 41,
+        "certExpiresAt": "2027-02-04T19:22:55+00:00",
+        "problems": [],
+        "id": "https://tablo.deev.su/",
+        "title": "tablo.deev.su",
+        "healthy": true
+      },
+      {
+        "up": true,
+        "responseMs": 301,
+        "certExpiresAt": "2027-02-04T14:27:44+00:00",
+        "problems": [],
+        "id": "https://wg.deev.su/",
+        "title": "wg.deev.su",
+        "healthy": true
+      }
+    ]
+  }
+}

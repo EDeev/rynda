@@ -1,0 +1,15 @@
+{
+  // Отладка Avalonia на телефоне Android — DotNet Meteor (расширение nromanov.dotnet-meteor, ставит с собой DotRush):
+  // свой отладчик .NET, проект, конфигурация и устройство выбираются в строке состояния внизу окна.
+  // Mono Debug из документации Avalonia на Ubuntu 26.04 не работает: его адаптеру нужен полный Mono с netstandard,
+  // а в пакетах Ubuntu его нет (проверено 10.11.2026, spike/README.md).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Телефон: отладка (DotNet Meteor)",
+      "type": "dotnet-meteor.debugger",
+      "request": "launch",
+      "preLaunchTask": "meteor-build"
+    }
+  ]
+}

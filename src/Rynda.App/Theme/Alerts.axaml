@@ -1,0 +1,268 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Rynda.App.Controls">
+  <!-- Стили экранов «Алерты», «История», «Сертификаты», «Настройки» (общие для них): кнопки .btn, поля, выбор из вариантов,
+       тумблер в овале, лист, строки списков и группы настроек. Классы:
+         Button.btn (+ .sm .pri .tn .dng)          — кнопка макета (.btn)
+         TextBox.txt, ComboBox.sel                 — поле и список (.txt, .sel)
+         ListBox.choice                            — выбор из вариантов в строку с переносом (.fc)
+         ToggleSwitch.tgl                          — тумблер в овале с подписью (.tgl)
+         Border.row                                — строка списка (.ev, .rule, .sil, .crt)
+         TextBlock.gh                              — заголовок группы по дням
+         Border.sgrp + TextBlock.sgt               — группа настроек и её заголовок
+         c|Sheet                                   — лист (шаблон ниже) -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- cubic-bezier(.34,1.56,.64,1) макета — «пружина» (то же, что Spring в Controls.axaml) -->
+      <SplineEasing x:Key="Spring" X1="0.34" Y1="1.56" X2="0.64" Y2="1" />
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="OnCardChip" Color="#80FFFFFF" />
+          <SolidColorBrush x:Key="OnCardBtn" Color="#8CFFFFFF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="OnCardChip" Color="#26FFFFFF" />
+          <SolidColorBrush x:Key="OnCardBtn" Color="#2EFFFFFF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ===== Кнопка (.btn) ===== -->
+  <Style Selector="Button.btn">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="20,0" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.btn:pointerover"><Setter Property="Background" Value="{DynamicResource Surface4}" /></Style>
+  <Style Selector="Button.btn.sm">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Button.btn.pri, Button.btn.pri:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+  </Style>
+  <Style Selector="Button.btn.tn, Button.btn.tn:pointerover">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
+  <Style Selector="Button.btn.dng, Button.btn.dng:pointerover">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+  <Style Selector="Button.btn:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+
+  <!-- ===== Поля (.txt, .sel) ===== -->
+  <Style Selector="TextBox.txt">
+    <Setter Property="Height" Value="46" />
+    <Setter Property="CornerRadius" Value="23" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="TextBox.txt /template/ Border#PART_BorderElement, TextBox.txt:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Surface4}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+  <Style Selector="TextBox.txt:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+  </Style>
+  <Style Selector="TextBox.txt /template/ TextBlock#PART_Watermark"><Setter Property="Foreground" Value="{DynamicResource Mute}" /></Style>
+  <Style Selector="ComboBox.sel">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Height" Value="46" />
+    <Setter Property="CornerRadius" Value="23" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Surface4}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+
+  <!-- Сегменты и выбор из вариантов не прокручивают страницу к выбранному пункту (иначе экран с ними «уезжает» вниз) -->
+  <Style Selector="ListBox.seg, ListBox.choice"><Setter Property="AutoScrollToSelectedItem" Value="False" /></Style>
+
+  <!-- ===== Выбор из вариантов (.fc): чипы с обводкой, выбранный — мягкий акцент ===== -->
+  <Style Selector="ListBox.choice">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.choice > ListBoxItem">
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Fc" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Surface4}" BorderThickness="1.5"
+                CornerRadius="17" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.choice > ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
+  <Style Selector="ListBox.choice > ListBoxItem:selected /template/ Border#Fc"><Setter Property="BorderBrush" Value="Transparent" /></Style>
+
+  <!-- ===== Тумблер в овале (.tgl): мелкий трек и подпись ===== -->
+  <Style Selector="ToggleSwitch.tgl">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="8,0,13,0" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Oval" Height="34" CornerRadius="17" Background="{DynamicResource Surface2}" Padding="{TemplateBinding Padding}">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Name="Track" Width="34" Height="20" CornerRadius="10" Background="{DynamicResource Surface4}">
+              <Border.Transitions><Transitions><BrushTransition Property="Background" Duration="0:0:0.3" /></Transitions></Border.Transitions>
+              <Grid Name="PART_SwitchKnob" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0,0,0">
+                <Grid.Transitions>
+                  <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="{StaticResource Spring}" /></Transitions>
+                </Grid.Transitions>
+                <Grid Name="PART_MovingKnobs"><Ellipse Fill="White" /></Grid>
+              </Grid>
+            </Border>
+            <ContentPresenter Name="Label" Content="{TemplateBinding Content}" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}"
+                              FontWeight="{TemplateBinding FontWeight}" RecognizesAccessKey="False" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch.tgl /template/ ContentPresenter#Label"><Setter Property="Foreground" Value="{DynamicResource Mute}" /></Style>
+  <Style Selector="ToggleSwitch.tgl:checked /template/ ContentPresenter#Label"><Setter Property="Foreground" Value="{DynamicResource Text}" /></Style>
+  <Style Selector="ToggleSwitch.tgl:checked /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource Primary}" /></Style>
+  <Style Selector="ToggleSwitch.tgl:checked /template/ Grid#PART_SwitchKnob"><Setter Property="RenderTransform" Value="translateX(14px)" /></Style>
+
+  <!-- ===== Строки списков ===== -->
+  <Style Selector="Border.row">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Padding" Value="14,11" />
+  </Style>
+  <Style Selector="TextBlock.gh">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="0.65" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.cap2">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.nowrap"><Setter Property="TextWrapping" Value="NoWrap" /></Style>
+
+  <!-- Колонки: на компьютере в две (в узком окне в одну), на телефоне в одну (классы .phone и .desktop ставит оболочка) -->
+  <Style Selector=".desktop ItemsControl.cols2">
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="340" MaxColumns="2" /></ItemsPanelTemplate></Setter>
+  </Style>
+  <Style Selector=".phone ItemsControl.cols2">
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter>
+  </Style>
+
+  <!-- Вкладки: на компьютере по содержимому, на телефоне на всю ширину поровну -->
+  <Style Selector=".phone ListBox.seg.tabs">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></Setter>
+  </Style>
+  <Style Selector="ListBox.seg.tabs > ListBoxItem"><Setter Property="Padding" Value="16,7" /></Style>
+  <Style Selector=".phone ListBox.seg.tabs > ListBoxItem"><Setter Property="Padding" Value="0,7" /></Style>
+
+  <!-- ===== Группа настроек (.sgrp) ===== -->
+  <Style Selector="Border.sgrp">
+    <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="30,30,30,12" />
+    <Setter Property="Padding" Value="16,6" />
+  </Style>
+  <Style Selector="Border.sgrp.r"><Setter Property="CornerRadius" Value="30,12,30,30" /></Style>
+  <Style Selector="TextBlock.sgt">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="0.72" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="Margin" Value="4,14,4,6" />
+  </Style>
+
+  <!-- ===== Лист (.sheet) ===== -->
+  <Style Selector="c|Sheet">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Name="PART_Scrim" Background="{DynamicResource Scrim}" />
+          <Border Name="PART_Card" Background="{DynamicResource Bg}" CornerRadius="36" Padding="22,20" MaxWidth="480"
+                  VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" BoxShadow="0 20 50 0 #40000000">
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- Широкий лист (карточка сервиса): на компьютере окно до 680 px -->
+  <Style Selector=".desktop c|Sheet.wide /template/ Border#PART_Card">
+    <Setter Property="MaxWidth" Value="680" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector=".phone c|Sheet /template/ Border#PART_Card">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MaxWidth" Value="720" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="CornerRadius" Value="32,32,0,0" />
+    <Setter Property="MaxHeight" Value="640" />
+  </Style>
+  <Style Selector="Button.sx">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Button.sx:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+
+  <!-- Плитка в листе (.m): подпись и значение -->
+  <Style Selector="Border.m">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="CornerRadius" Value="26" />
+    <Setter Property="Padding" Value="15,13,15,14" />
+  </Style>
+  <Style Selector="Border.m.bad">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+</Styles>

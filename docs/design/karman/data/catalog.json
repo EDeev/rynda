@@ -1,0 +1,584 @@
+{
+  "origin": "live",
+  "at": "2026-12-01T20:27:47.1624342+00:00",
+  "offlineReason": null,
+  "data": {
+    "cursor": 39,
+    "groups": [
+      {
+        "id": "c49a33b3-22e3-59db-bcef-174c7fa2c26e",
+        "code": "providers",
+        "title": "Мои провайдеры",
+        "sort": 1,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.364443+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "245fd464-091f-50c0-a5aa-fdbceade23e6",
+        "code": "development",
+        "title": "Разработка",
+        "sort": 2,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.366383+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "952324d7-0afb-5249-af84-2e039abc4229",
+        "code": "monitoring",
+        "title": "Мониторинг",
+        "sort": 3,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.367779+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "0b39a288-0fb6-58ff-8835-0c0c1c998127",
+        "code": "vpn",
+        "title": "VPN подключения",
+        "sort": 4,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.368645+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "33c07b70-2621-5389-b671-7c585064d99d",
+        "code": "routers",
+        "title": "Роутеры",
+        "sort": 5,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.369499+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "code": "analytics",
+        "title": "Аналитика deev.space",
+        "sort": 6,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.370781+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "cf21e99e-fbe0-511f-8b6a-ecd221fe79f0",
+        "code": "mail",
+        "title": "Почта",
+        "sort": 7,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.371735+00:00",
+        "deletedAt": null
+      },
+      {
+        "id": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "code": "other",
+        "title": "Другие ресурсы",
+        "sort": 8,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.372598+00:00",
+        "deletedAt": null
+      }
+    ],
+    "items": [
+      {
+        "id": "27345882-9f20-5643-b4f9-0dc1fc5ea2c0",
+        "groupId": "c49a33b3-22e3-59db-bcef-174c7fa2c26e",
+        "title": "Timeweb",
+        "url": "https://timeweb.cloud/my/projects",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.374423+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "b4b07698-12b6-5eb9-9778-44dd2f7d20fa",
+        "groupId": "33c07b70-2621-5389-b671-7c585064d99d",
+        "title": "Роутер в Рязани",
+        "url": "https://198.51.100.7:8443/",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.391158+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "bc404ff1-fa8a-55b7-ae13-15082826ae37",
+        "groupId": "0b39a288-0fb6-58ff-8835-0c0c1c998127",
+        "title": "Remnawave",
+        "url": "https://remna.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "prom",
+          "target": "up{job=\"remnawave_msk\"}"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.385969+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "ce753df0-7228-5fdd-ab54-c2d269183aed",
+        "groupId": "245fd464-091f-50c0-a5aa-fdbceade23e6",
+        "title": "Forgejo",
+        "url": "https://git.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "bb",
+          "target": "https://git.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.379806+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "dfe31dc7-cdf6-5a76-9f16-39a02cdba7cb",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Облако",
+        "url": "https://cloud.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "bb",
+          "target": "https://cloud.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.402841+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "e18c04e6-35af-5955-b6ae-1b525b3c10b2",
+        "groupId": "cf21e99e-fbe0-511f-8b6a-ecd221fe79f0",
+        "title": "PostfixAdmin",
+        "url": "https://post.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "bb",
+          "target": "https://post.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.40047+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "e68a7499-a683-5c60-847d-9e40f11fd8e0",
+        "groupId": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "title": "Админка Django",
+        "url": "https://deev.space/admin/",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "bb",
+          "target": "https://deev.space/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.394028+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "ec8c2be5-f11c-5e3b-9397-1e0057435b30",
+        "groupId": "952324d7-0afb-5249-af84-2e039abc4229",
+        "title": "Prometheus",
+        "url": "https://prometheus.deev.su/targets",
+        "note": null,
+        "tags": [],
+        "sort": 1,
+        "check": {
+          "kind": "bb",
+          "target": "https://prometheus.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.383681+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "1f5676c6-b330-5b0a-b583-a9e2bded6ebf",
+        "groupId": "33c07b70-2621-5389-b671-7c585064d99d",
+        "title": "Роутер в Москве",
+        "url": "https://192.168.1.1/",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.392579+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "2ad60d1f-c366-5b60-a8f5-586ee22d41a9",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "КвизЛиз",
+        "url": "https://quiz.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": {
+          "kind": "bb",
+          "target": "https://quiz.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.40434+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "3f15f25a-dbcc-5aa8-b315-d3672c711eb3",
+        "groupId": "c49a33b3-22e3-59db-bcef-174c7fa2c26e",
+        "title": "Рег.ру",
+        "url": "https://cloud.reg.ru/panel/",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.377051+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "60e5326b-1b69-5fd4-b1f0-af2e0a0e7419",
+        "groupId": "245fd464-091f-50c0-a5aa-fdbceade23e6",
+        "title": "Davi Web",
+        "url": "https://davi.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": {
+          "kind": "bb",
+          "target": "https://davi.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.381346+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "ad055031-2424-501e-acd4-dd25240cf0f4",
+        "groupId": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "title": "Яндекс Метрика",
+        "url": "https://metrika.yandex.ru/list",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.39556+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "b68b6715-f109-5a65-98b2-69cc4af9b3cc",
+        "groupId": "952324d7-0afb-5249-af84-2e039abc4229",
+        "title": "Metabase",
+        "url": "https://mb.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": {
+          "kind": "bb",
+          "target": "https://mb.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.384945+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "b85135f2-d7ce-5213-9640-d8d324c4e5e0",
+        "groupId": "cf21e99e-fbe0-511f-8b6a-ecd221fe79f0",
+        "title": "Cypht",
+        "url": "https://mail.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": {
+          "kind": "bb",
+          "target": "https://mail.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.401438+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "c3059b8c-3136-578d-97a6-3278efa3738b",
+        "groupId": "0b39a288-0fb6-58ff-8835-0c0c1c998127",
+        "title": "WireGuard AMS",
+        "url": "https://wg.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 2,
+        "check": {
+          "kind": "bb",
+          "target": "https://wg.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.387371+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "104d8388-c13d-52d0-a3d7-e14637fbe978",
+        "groupId": "245fd464-091f-50c0-a5aa-fdbceade23e6",
+        "title": "Packages",
+        "url": "https://git.deev.su/EDeev/-/packages",
+        "note": null,
+        "tags": [],
+        "sort": 3,
+        "check": {
+          "kind": "bb",
+          "target": "https://git.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.382622+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "3b41f8c5-305d-5b89-b5e7-64999b511cb0",
+        "groupId": "c49a33b3-22e3-59db-bcef-174c7fa2c26e",
+        "title": "SmartApe",
+        "url": "https://cp.smartape.ru/billmgr?startform=vds",
+        "note": null,
+        "tags": [],
+        "sort": 3,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.378298+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "74433965-5815-5854-ad51-ec048998f8fa",
+        "groupId": "0b39a288-0fb6-58ff-8835-0c0c1c998127",
+        "title": "OlcRTC VPN",
+        "url": "https://olcrtc.deev.su/admin",
+        "note": null,
+        "tags": [],
+        "sort": 3,
+        "check": {
+          "kind": "bb",
+          "target": "https://olcrtc.deev.su/admin"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.388701+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "c653ee71-416b-52c6-a679-fe07d7899d97",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "AI-расписания",
+        "url": "https://tablo.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 3,
+        "check": {
+          "kind": "bb",
+          "target": "https://tablo.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.405667+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "d00b89cd-16e4-518f-b1e7-b7935d3aa63a",
+        "groupId": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "title": "Яндекс Вебмастер",
+        "url": "https://webmaster.yandex.ru/sites/",
+        "note": null,
+        "tags": [],
+        "sort": 3,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.397193+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "756dbf70-5877-56c3-836e-cf42562edd5f",
+        "groupId": "0b39a288-0fb6-58ff-8835-0c0c1c998127",
+        "title": "WireGuard PRG",
+        "url": "https://prgwg.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 4,
+        "check": {
+          "kind": "bb",
+          "target": "https://prgwg.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.389727+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "d609a916-bc2c-5b49-97fd-8879eb74c1d8",
+        "groupId": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "title": "Google Analytics",
+        "url": "https://analytics.google.com/",
+        "note": null,
+        "tags": [],
+        "sort": 4,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.398375+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "eea12cbe-0cda-5dfe-88d0-de5417c68c42",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Инструменты и утилиты",
+        "url": "https://fe0.ru/",
+        "note": null,
+        "tags": [],
+        "sort": 4,
+        "check": {
+          "kind": "bb",
+          "target": "https://fe0.ru/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.407039+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "3cff6d8b-e434-5072-a8bd-f87791fda510",
+        "groupId": "4000a7d4-906a-53aa-ba2b-a7bd9d2af0f3",
+        "title": "Google Search Console",
+        "url": "https://search.google.com/search-console",
+        "note": null,
+        "tags": [],
+        "sort": 5,
+        "check": null,
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.399426+00:00",
+        "deletedAt": null,
+        "status": null
+      },
+      {
+        "id": "a0092752-8a31-5d53-a323-8911c8623eaa",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "CompileHub",
+        "url": "https://compilehub.ru/",
+        "note": null,
+        "tags": [],
+        "sort": 5,
+        "check": {
+          "kind": "bb",
+          "target": "https://compilehub.ru/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.408173+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "eea5231a-f9c4-575a-af21-ef0e81b7dddc",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Игровой сервер",
+        "url": "https://mine.deev.su/",
+        "note": null,
+        "tags": [],
+        "sort": 6,
+        "check": {
+          "kind": "http",
+          "target": "https://mine.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.409656+00:00",
+        "deletedAt": null,
+        "status": "down"
+      },
+      {
+        "id": "d1fd4a3d-36b3-584d-9125-02f06d91a014",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "CDN Server",
+        "url": "https://cdn.deev.space/",
+        "note": null,
+        "tags": [],
+        "sort": 7,
+        "check": {
+          "kind": "bb",
+          "target": "https://cdn.deev.space/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.410917+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "e10f633e-283d-588d-a5ad-9d74da27a5b4",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Старый сайт deev.space",
+        "url": "https://old.deev.su",
+        "note": null,
+        "tags": [],
+        "sort": 8,
+        "check": {
+          "kind": "bb",
+          "target": "https://old.deev.su/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.412366+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "c3eeebce-cafb-5b4b-af75-780d4a3172df",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Light Earth",
+        "url": "https://lightearth.ru/",
+        "note": null,
+        "tags": [],
+        "sort": 9,
+        "check": {
+          "kind": "bb",
+          "target": "https://lightearth.ru/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.413549+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      },
+      {
+        "id": "628be27a-a08f-585d-a6e2-6bcd48e6c5a1",
+        "groupId": "e39c09ed-6f10-59af-b770-a4430b2dbace",
+        "title": "Сайт команды New-Devs",
+        "url": "https://new-devs.ru/",
+        "note": null,
+        "tags": [],
+        "sort": 10,
+        "check": {
+          "kind": "bb",
+          "target": "https://new-devs.ru/"
+        },
+        "version": 1,
+        "updatedAt": "2026-11-27T12:55:54.415069+00:00",
+        "deletedAt": null,
+        "status": "ok"
+      }
+    ]
+  }
+}

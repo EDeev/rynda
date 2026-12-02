@@ -1,0 +1,29 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Rynda.App"
+             x:Class="Rynda.App.App"
+             RequestedThemeVariant="Default">
+    <!-- "Default" — тема как в системе; Light и Dark ставятся из кода (App.ApplyTheme) -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Rynda.App/Theme/Colors.axaml" />
+                <ResourceInclude Source="avares://Rynda.App/Theme/Typography.axaml" />
+                <ResourceInclude Source="avares://Rynda.App/Theme/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Rynda.App/Theme/Controls.axaml" />
+        <StyleInclude Source="avares://Rynda.App/Theme/Services.axaml" />
+        <StyleInclude Source="avares://Rynda.App/Theme/Servers.axaml" />
+        <StyleInclude Source="avares://Rynda.App/Theme/Alerts.axaml" />
+    </Application.Styles>
+</Application>

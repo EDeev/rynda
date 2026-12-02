@@ -1,0 +1,6 @@
+<Project>
+  <!-- Пробные проекты спайка указывают версии пакетов сами (сравнивали разные версии) — общие версии решения им не нужны -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

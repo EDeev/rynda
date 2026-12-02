@@ -1,0 +1,79 @@
+@startuml
+!include common.iuml
+left to right direction
+hide circle
+entity devices {
+  id : uuid
+  name, platform
+  token_hash
+  fcm_token, push
+  created_at, last_seen_at, revoked_at
+}
+entity settings {
+  key
+  value : jsonb
+  version, updated_at
+}
+entity servers {
+  name
+  title, sort
+  hidden, needs_title
+}
+entity catalog_groups {
+  id : uuid
+  title, sort
+  version, change_seq
+  deleted_at
+}
+entity catalog_items {
+  id : uuid
+  group_id
+  title, url, note, tags
+  check_kind, check_target
+  version, change_seq, deleted_at
+}
+entity alert_events {
+  id
+  fingerprint, alert_name, status
+  server, service, severity, summary
+  starts_at, ends_at, labels
+}
+entity alert_notification_deliveries {
+  id
+  alert_event_id, device_id
+  next_attempt_at, attempts
+  delivered
+}
+entity observed_alerts {
+  fingerprint
+  alert_event_id
+  source_starts_at, last_observed_at
+}
+entity data_gaps {
+  id
+  started_at, ended_at, reason
+}
+entity incidents {
+  id
+  title, server, service
+  started_at, resolved_at, confirmed_at
+  merged_into_id, flaps
+}
+entity incident_events {
+  incident_id
+  alert_event_id
+}
+entity incident_occurrences {
+  source_event_id
+  incident_id
+  started_at, resolved_at, is_repeat
+}
+catalog_groups ||--o{ catalog_items
+alert_events ||--o{ alert_notification_deliveries
+devices |o--o{ alert_notification_deliveries
+alert_events ||--o| observed_alerts
+incidents ||--o{ incident_events
+alert_events ||--o{ incident_events
+incidents ||--o{ incident_occurrences
+incidents |o--o{ incidents
+@enduml

@@ -1,0 +1,73 @@
+@startuml
+!include common.iuml
+set separator none
+package "Rynda.Core" {
+  abstract class Target {
+    +Id : string
+    +Title : string
+    +{abstract} Problems : IReadOnlyList<string>
+    +Healthy : bool
+  }
+  class ServerStatus {
+    +Online : bool
+    +Cpu, Ram, Disk, Swap : double?
+    +Load1, TempC : double?
+    +BootTime : DateTimeOffset?
+    +Uptime(now) : TimeSpan?
+  }
+  class ServiceStatus {
+    +Job : string
+    +Server : string?
+    +Up : bool?
+  }
+  class SiteStatus {
+    +Up : bool?
+    +ResponseMs : double?
+    +CertExpiresAt : DateTimeOffset?
+    +CertDaysLeft(now) : double?
+  }
+  class Thresholds <<static>> {
+    +ForServer(s) : IReadOnlyList<string>
+    +ForSite(s, now) : IReadOnlyList<string>
+  }
+}
+package "Rynda.Client" {
+  interface IMetricsSource {
+    +ServersAsync()
+    +ServicesAsync()
+    +CertsAsync()
+    +SeriesAsync(server, metric, range)
+  }
+  class ApiMetricsSource
+  class CachingMetricsSource {
+    +ConnectionChanged : event
+  }
+  class "Fetched<T>" as Fetched {
+    +Value : T
+    +At : DateTimeOffset
+    +Origin : DataOrigin
+  }
+  class ApiClient
+  class ResponseCache
+  interface ITokenStore {
+    +Get() : string?
+    +Set(token)
+    +Clear()
+  }
+  class FileTokenStore
+}
+Target <|-- ServerStatus
+Target <|-- ServiceStatus
+Target <|-- SiteStatus
+ServerStatus ..> Thresholds
+SiteStatus ..> Thresholds
+IMetricsSource <|.. ApiMetricsSource
+IMetricsSource <|.. CachingMetricsSource
+CachingMetricsSource o-- IMetricsSource : живой источник
+CachingMetricsSource --> ResponseCache
+ApiMetricsSource --> ApiClient
+ApiClient --> ITokenStore
+ITokenStore <|.. FileTokenStore
+IMetricsSource ..> Fetched
+IMetricsSource ..> Target
+@enduml

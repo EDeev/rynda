@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PhoneProbe.Views.MainView">
+    <!-- Вкладки собираются в коде (MainView.axaml.cs): пробное приложение, разметка здесь не главное -->
+    <DockPanel>
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="8" TextWrapping="Wrap" FontSize="12" />
+        <TabControl x:Name="Tabs" />
+    </DockPanel>
+</UserControl>

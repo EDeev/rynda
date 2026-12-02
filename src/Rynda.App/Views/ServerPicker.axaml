@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.ServerPicker"
+             HorizontalAlignment="Stretch">
+  <!-- Список серверов для фильтра: «Все серверы», затем коды с названиями; выбранный отмечен. Лежит и в меню над списком
+       (компьютер), и в листе снизу (телефон) -->
+  <ItemsControl Name="List" HorizontalAlignment="Stretch">
+    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:ServerOption">
+        <Button Classes="flat mi press" HorizontalAlignment="Stretch" Classes.on="{Binding IsSelected}" Click="OnPick">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock Text="{Binding Title}" FontWeight="Bold" MinWidth="58" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Opacity="0.7"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <c:Icon Grid.Column="2" Kind="Check" Size="18" IsVisible="{Binding IsSelected}" />
+          </Grid>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

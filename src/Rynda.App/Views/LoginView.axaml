@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+  <!-- Вход на компьютере: логотип, пароль, «Войти». Если пароль временный — второй шаг со сменой -->
+  <Panel Background="{DynamicResource Bg}">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden">
+      <StackPanel Width="340" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20,40">
+        <Border Width="84" Height="84" CornerRadius="28" Background="{DynamicResource LogoTile}" HorizontalAlignment="Center"
+                BoxShadow="0 8 20 0 #2E8C3A0C">
+          <c:ArcMark Width="64" Height="64" IsPlaying="{Binding IsBusy}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource Text}" Margin="0,10,0,0" />
+        <TextBlock Text="{Binding Hint}" Classes="sub" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                   Margin="0,0,0,10" />
+        <Border Classes="banner off" IsVisible="{Binding HasNotice}" Margin="0,0,0,6">
+          <TextBlock Text="{Binding Notice}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+        <TextBlock Text="{Binding PasswordLabel}" Classes="label" Margin="12,0,0,-4" />
+        <TextBox Classes="field" Text="{Binding Password}" PasswordChar="●" AutomationProperties.Name="Пароль">
+          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
+        </TextBox>
+        <StackPanel Spacing="12" IsVisible="{Binding MustChange}">
+          <TextBlock Text="Новый пароль" Classes="label" Margin="12,0,0,-4" />
+          <TextBox Classes="field" Text="{Binding NewPassword}" PasswordChar="●" AutomationProperties.Name="Новый пароль">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+        </StackPanel>
+        <Border Classes="banner err" IsVisible="{Binding HasError}" Margin="0,4,0,0">
+          <TextBlock Text="{Binding Error}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+        <Button Classes="flat primary press" Content="{Binding Button}" Command="{Binding SubmitCommand}" Margin="0,6,0,0" />
+        <!-- Без пароля: приложение на встроенном снимке данных (для посетителей сайта, преподавателя) -->
+        <Button Classes="flat btn press" Content="Посмотреть демо" Command="{Binding DemoCommand}" IsVisible="{Binding !MustChange}"
+                HorizontalAlignment="Center" Margin="0,2,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+  </Panel>
+</UserControl>

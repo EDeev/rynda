@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rynda — макет интерфейса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mx-bg-70:rgba(255,248,243,0.7);--mx-err-12:rgba(182,58,42,0.12);--mx-err-25:rgba(182,58,42,0.25);--mx-pri-32:rgba(168,72,15,0.32);--mx-ter-25:rgba(42,122,88,0.25);--mx-ter-50:rgba(42,122,88,0.5);--mx-text-8:rgba(37,26,18,0.08);--mx-text-9:rgba(37,26,18,0.09);--mx-warn-25:rgba(154,98,0,0.25);
+  --page:#EADFD3; --page2:#F6EBDF;
+  --bg:#FFF8F3; --c1:#F9EEE5; --c2:#F3E4D6; --c3:#EAD7C5; --c4:#E0CAB4;
+  --pri:#A8480F; --on-pri:#fff; --pri-c:#FFDCC8; --on-pri-c:#3B1600;
+  --ter:#2A7A58; --ter-c:#CBEFDA; --on-ter-c:#00301D;
+  --sec-c:#EFE0C9; --on-sec-c:#3A2A10;
+  --err:#B63A2A; --err-c:#FFDAD3; --on-err-c:#410A03;
+  --warn:#9A6200; --warn-c:#FFE6B5; --on-warn-c:#3A2400;
+  --text:#251A12; --mute:#7C6A5B; --line:rgba(70,36,10,.11);
+  --c-cpu:#B4531A; --c-ram:#2A7A6B; --c-disk:#9A7410; --c-load:#6A58AC;
+  --hero1:#CC6320; --hero2:#8C3A0C; --shadow:0 1px 2px rgba(60,30,10,.08),0 8px 24px rgba(60,30,10,.08);
+  --spring:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.2,.9,.25,1);
+  --font:'Onest',system-ui,'Segoe UI',Roboto,sans-serif; --disp:'Unbounded','Onest',system-ui,sans-serif;
+}
+:root[data-theme=dark]{
+  --mx-bg-70:rgba(27,20,17,0.7);--mx-err-12:rgba(255,180,168,0.12);--mx-err-25:rgba(255,180,168,0.25);--mx-pri-32:rgba(255,182,138,0.32);--mx-ter-25:rgba(142,216,176,0.25);--mx-ter-50:rgba(142,216,176,0.5);--mx-text-8:rgba(246,233,222,0.08);--mx-text-9:rgba(246,233,222,0.09);--mx-warn-25:rgba(242,194,107,0.25);
+  --page:#0E0A08; --page2:#17100C;
+  --bg:#1B1411; --c1:#241B16; --c2:#2D221B; --c3:#382B22; --c4:#44352A;
+  --pri:#FFB68A; --on-pri:#4A1D00; --pri-c:#633010; --on-pri-c:#FFDCC8;
+  --ter:#8ED8B0; --ter-c:#1F4A37; --on-ter-c:#CBEFDA;
+  --sec-c:#4A3A26; --on-sec-c:#F0DDC0;
+  --err:#FFB4A8; --err-c:#5A1F16; --on-err-c:#FFDAD3;
+  --warn:#F2C26B; --warn-c:#4C3809; --on-warn-c:#FFE6B5;
+  --text:#F6E9DE; --mute:#B6A596; --line:rgba(255,225,200,.1);
+  --c-cpu:#FFB68A; --c-ram:#7FD3B8; --c-disk:#E7C35F; --c-load:#C5B6FF;
+  --hero1:#9A4713; --hero2:#5A230A; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:radial-gradient(900px 500px at 15% 0%,var(--page2),transparent 70%),radial-gradient(800px 500px at 100% 100%,var(--page2),transparent 70%),var(--page);color:var(--text);overflow-x:hidden;transition:background .4s}
+body{text-wrap:pretty}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- toolbar ---------- */
+.tb{height:48px;display:flex;align-items:center;gap:22px;padding:0 20px;background:var(--mx-bg-70);border-bottom:1px solid var(--line);position:relative;z-index:50;white-space:nowrap;overflow-x:auto}
+.tb .brand{font-family:var(--disp);font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;color:var(--pri)}
+.tb .grp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.seg{display:flex;background:var(--c2);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--mute);transition:all .3s var(--spring)}
+.seg button.on{background:var(--pri);color:var(--on-pri);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.seg button:not(.on):hover{background:var(--c3);color:var(--text)}
+
+/* ---------- stage ---------- */
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:12px 20px 0;transform-origin:top center}
+.devwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.phone{width:416px;height:826px;border-radius:56px;padding:13px;background:linear-gradient(145deg,#3a3430,#16120f);box-shadow:0 30px 60px rgba(40,20,5,.35),inset 0 0 0 2px #5a504a;position:relative}
+.phone .scr{width:390px;height:800px;border-radius:44px;overflow:hidden;position:relative;background:var(--bg);isolation:isolate;display:flex;flex-direction:column}
+.phone .cam{position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#0a0807;z-index:30;box-shadow:inset 0 0 0 2px #1d1815}
+.sbar{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 28px;font-size:13px;font-weight:600;position:relative;z-index:8;background:var(--bg)}
+.sbar .ico{display:flex;gap:6px;font-size:15px;align-items:center}
+.sbar .bat{width:22px;height:11px;border-radius:3px;border:1.6px solid currentColor;position:relative;opacity:.9}
+.sbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.win{width:1040px;height:700px;border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:0 30px 60px rgba(40,20,5,.3),0 0 0 1px var(--line);display:flex;flex-direction:column;align-self:center;margin-top:60px}
+.tbar{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:var(--c2);font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
+.tbar .l{display:flex;gap:8px;align-items:center;color:var(--pri)}
+.tbar .wb{display:flex;gap:8px}
+.tbar .wb i{width:22px;height:22px;border-radius:50%;background:var(--c4);display:block;position:relative}
+.tbar .wb i:last-child{background:var(--err-c)}
+.tbar .wb i::before{content:"";position:absolute;left:6px;right:6px;top:10px;height:2px;background:var(--mute);border-radius:1px}
+.tbar .wb i:nth-child(2)::before{top:6px;bottom:6px;height:auto;background:none;border:2px solid var(--mute);border-radius:2px}
+.tbar .wb i:last-child::before{background:var(--err);transform:rotate(45deg)}
+.tbar .wb i:last-child::after{content:"";position:absolute;left:6px;right:6px;top:10px;height:2px;background:var(--err);transform:rotate(-45deg)}
+.app{position:relative;flex:1;min-height:0;display:flex;overflow:hidden;background:var(--bg)}
+.phone .app{flex-direction:column}
+.main{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.win .scroll{scrollbar-width:thin;scrollbar-color:var(--c4) transparent}
+.scroll::-webkit-scrollbar{width:0}
+.win .scroll::-webkit-scrollbar{width:8px}.win .scroll::-webkit-scrollbar-thumb{background:var(--c4);border-radius:8px}
+.content{padding:6px 20px 28px;will-change:transform}
+.win .content{padding:10px 32px 36px}
+
+/* ---------- nav ---------- */
+.nav{display:flex;background:var(--c1);padding:10px 2px 14px;gap:0;position:relative;z-index:6;border-top:1px solid var(--line)}
+.nav button{flex:1;min-width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mute);position:relative}
+.nav .pill{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:22px;position:relative;transition:background .3s,color .3s}
+.nav .pill::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--pri-c);transform:scaleX(.3);opacity:0;transition:transform .45s var(--spring),opacity .2s}
+.nav .pill svg{position:relative}
+.nav button.on{color:var(--text)}
+.nav button.on .pill{color:var(--on-pri-c)}
+.nav button.on .pill::before{transform:scaleX(1);opacity:1}
+.nav button:active .pill{transform:scale(.9)}
+.nav .pill{transition:transform .4s var(--spring)}
+.badge{position:absolute;top:-4px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--err);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--c1);animation:pop .5s var(--spring)}
+:root[data-theme=dark] .badge{color:#4a0e06;background:#FFB4A8}
+.rail{width:88px;flex:none;background:var(--c1);display:flex;flex-direction:column;align-items:center;padding:18px 0 16px;gap:6px;border-right:1px solid var(--line)}
+.rail .fab{width:56px;height:56px;border-radius:18px;background:var(--pri-c);color:var(--on-pri-c);display:grid;place-items:center;font-size:24px;margin-bottom:14px;box-shadow:var(--shadow)}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);width:80px;padding:3px 0;position:relative}
+.rail .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:22px;position:relative;transition:transform .4s var(--spring)}
+.rail .pill::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--pri-c);transform:scaleX(.3);opacity:0;transition:transform .45s var(--spring),opacity .2s}
+.rail .pill svg{position:relative}
+.rail button.on{color:var(--text)}.rail button.on .pill{color:var(--on-pri-c)}
+.rail button.on .pill::before{transform:scaleX(1);opacity:1}
+.rail button:hover .pill::before{transform:scaleX(1);opacity:.5}
+.rail button.on:hover .pill::before{opacity:1}
+.rail button:active .pill{transform:scale(.9)}
+.rail .sp{flex:1}
+.rail .badge{right:12px;border-color:var(--c1)}
+
+/* ---------- headers ---------- */
+.abar{display:flex;align-items:center;gap:10px;padding:8px 20px 0;height:52px}
+.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--hero1),var(--hero2));display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 4px 10px rgba(140,58,12,.35)}
+.abar .nm{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.01em}
+.abar .sp{flex:1}
+.live{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:var(--ter-c);color:var(--on-ter-c);font-size:12px;font-weight:700}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ter);animation:pulse 2s infinite}
+:root[data-theme=dark] .live:not(.bad):not(.off) i{background:#8ED8B0}
+.live.bad{background:var(--warn-c);color:var(--on-warn-c)}.live.bad i{background:var(--warn)}
+.live.off{background:var(--c3);color:var(--mute)}.live.off i{background:var(--mute);animation:none}
+.h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px}
+.sub{font-size:13.5px;color:var(--mute);font-weight:500}
+.win .h1{font-size:30px;margin:0}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 14px}
+.dhead .r{display:flex;gap:10px;align-items:center}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--c2);display:grid;place-items:center;font-size:22px;transition:transform .45s var(--spring),background .2s}
+.ibtn:hover{background:var(--c3)}.ibtn:active{transform:scale(.88)}
+.ibtn.spin svg{animation:spin .9s var(--ease)}
+.press{transition:transform .5s var(--spring)}
+.press:active{transform:scale(.95);transition-duration:.1s}
+
+/* ---------- banners ---------- */
+.banner{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-radius:24px;margin:12px 0 4px}
+.banner .bi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.banner .bt{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.banner .bt b{display:block;font-size:14.5px;font-weight:700}
+.banner .bb{height:36px;padding:0 16px;border-radius:18px;font-size:13px;font-weight:700;flex:none}
+.banner.warn{background:var(--warn-c);color:var(--on-warn-c)}
+.banner.warn .bi{background:var(--warn);color:var(--warn-c)}
+.banner.warn .bb{background:var(--on-warn-c);color:var(--warn-c)}
+.banner.off{background:var(--c3);color:var(--text)}
+.banner.off .bi{background:var(--mute);color:var(--c3)}
+.banner.off .bb{background:var(--text);color:var(--bg)}
+.banner.err{background:var(--err-c);color:var(--on-err-c)}
+.banner.err .bi{background:var(--err);color:var(--err-c)}
+
+/* ---------- hero + tiles ---------- */
+.hero{border-radius:36px 36px 36px 14px;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;padding:18px 22px;position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;min-height:96px;box-shadow:0 10px 24px rgba(140,58,12,.28)}
+.hero::before{content:"";position:absolute;right:-30px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero::after{content:"";position:absolute;right:50px;bottom:-60px;width:120px;height:120px;border-radius:38px;transform:rotate(25deg);background:rgba(255,255,255,.07)}
+.hero.bad{background:linear-gradient(135deg,#C2491F,#7A2412)}
+.hero.off{background:linear-gradient(135deg,#7d6c5e,#4f4339)}
+.hero .big{font-family:var(--disp);font-weight:700;font-size:48px;line-height:1;letter-spacing:-.03em;position:relative}
+.hero .big small{font-size:26px;opacity:.65;font-weight:600}
+.hero .tx{font-size:14px;font-weight:600;line-height:1.3;position:relative;z-index:1}
+.hero .tx span{display:block;font-size:12.5px;font-weight:500;opacity:.8}
+.hero .dots{display:flex;gap:6px;margin-top:8px}
+.hero .dots i{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.9)}
+.hero .dots i.x{background:rgba(255,255,255,.3)}
+.win .hero{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:22px 26px;border-radius:44px 44px 44px 16px}
+.win .hero .big{font-size:76px}.win .hero .big small{font-size:38px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:28px;padding:14px 16px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden;min-height:112px}
+.tile .ti{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;margin-bottom:6px;background:rgba(255,255,255,.55);color:inherit}
+:root[data-theme=dark] .tile .ti{background:rgba(0,0,0,.22)}
+.tile .tv{font-family:var(--disp);font-weight:600;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.tile .tv small{font-size:14px;opacity:.6;font-weight:500}
+.tile .tl{font-size:12.5px;font-weight:600;opacity:.78}
+.tile .go{position:absolute;right:12px;top:12px;font-size:18px;opacity:.45}
+.t1{background:var(--pri-c);color:var(--on-pri-c);border-radius:28px 28px 28px 10px}
+.t2{background:var(--ter-c);color:var(--on-ter-c);border-radius:28px 10px 28px 28px}
+.t3{background:var(--sec-c);color:var(--on-sec-c);border-radius:10px 28px 28px 28px}
+.t4{background:var(--c3);color:var(--text);border-radius:28px 28px 10px 28px}
+.t3.hot{background:var(--err-c);color:var(--on-err-c)}
+.t2.warn{background:var(--warn-c);color:var(--on-warn-c)}
+.win .tiles{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.win .tile{min-height:0;padding:12px 16px}.win .tile .ti{width:32px;height:32px;margin-bottom:2px;font-size:17px}.win .tile .tv{font-size:24px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.bento .tiles{gap:14px}
+
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec h2{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
+.win .sec{margin:6px 0 12px}
+.sec .cnt{font-size:12.5px;font-weight:700;color:var(--mute)}
+
+/* ---------- server cards ---------- */
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 14px;margin:0 -20px;scroll-padding:0 20px;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y}
+.car::-webkit-scrollbar{display:none}
+.car.drag{scroll-snap-type:none;cursor:grabbing}
+.car .scard{flex:0 0 306px;scroll-snap-align:start}
+.dots{display:flex;justify-content:center;gap:6px;padding:2px 0 0}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--c4);transition:width .4s var(--spring),background .3s}
+.dots i.on{width:26px;background:var(--pri)}
+.scard{border-radius:36px;background:var(--c2);padding:18px 18px 16px;position:relative;text-align:left;display:flex;flex-direction:column;gap:12px;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);overflow:hidden}
+.scard:nth-child(3n+1){border-radius:40px 40px 40px 14px}.scard:nth-child(3n+2){border-radius:40px 14px 40px 40px}.scard:nth-child(3n){border-radius:14px 40px 40px 40px}
+.scard.bad{background:linear-gradient(180deg,var(--warn-c),var(--c2) 70%)}
+.scard.down{background:linear-gradient(180deg,var(--err-c),var(--c2) 75%)}
+.scard .top{display:flex;align-items:center;gap:10px}
+.code{font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.06em;height:26px;padding:0 11px;border-radius:13px;background:var(--pri);color:var(--on-pri);display:inline-flex;align-items:center}
+.scard .nm{font-size:16px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd{width:12px;height:12px;border-radius:50%;background:var(--ter);box-shadow:0 0 0 4px var(--mx-ter-25)}
+.sd.warn{background:var(--warn);box-shadow:0 0 0 4px var(--mx-warn-25)}
+.sd.bad{background:var(--err);box-shadow:0 0 0 4px var(--mx-err-25)}
+.sd.off{background:var(--mute);box-shadow:none}
+.scard .mid{display:flex;flex-direction:column;align-items:center;gap:10px}
+.scard .bars{display:flex;flex-direction:column;gap:9px;width:100%}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(135deg);overflow:visible}
+.ring .trk{fill:none;stroke:var(--c4);stroke-width:9;stroke-linecap:round;stroke-dasharray:75 100;opacity:.65}
+.ring .val{fill:none;stroke:var(--c-cpu);stroke-width:9;stroke-linecap:round;stroke-dasharray:0.001 100;transition:stroke-dasharray .9s var(--ease),stroke .4s}
+.ring .val[data-lvl=warn]{stroke:var(--warn)}.ring .val[data-lvl=bad]{stroke:var(--err)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6px}
+.ring .n{font-family:var(--disp);font-weight:700;font-size:38px;letter-spacing:-.04em;line-height:1}
+.ring .n small{font-size:17px;font-weight:600;opacity:.55;margin-left:1px;letter-spacing:0}
+.ring .l{font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}
+.bar{display:grid;grid-template-columns:62px 1fr 44px;align-items:center;gap:10px;font-size:12.5px;font-weight:600}
+.bar .lb{color:var(--mute)}.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar .tr{height:10px;border-radius:5px;background:var(--c4);overflow:hidden;position:relative;opacity:.9}
+.bar .tr i{display:block;height:100%;width:0;border-radius:5px;background:var(--c-ram);transition:width .9s var(--ease),background .4s}
+.bar.k-disk .tr i{background:var(--c-disk)}.bar.k-swap .tr i{background:var(--c-load)}
+.bar .tr i[data-lvl=warn]{background:var(--warn)}.bar .tr i[data-lvl=bad]{background:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 11px;border-radius:14px;background:var(--mx-text-8);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip svg{font-size:14px;opacity:.7}
+.chip.ok{background:var(--ter-c);color:var(--on-ter-c)}.chip.warn{background:var(--warn-c);color:var(--on-warn-c)}.chip.bad{background:var(--err-c);color:var(--on-err-c)}
+.scard .chips{margin-top:auto}.scard .none{flex:1;min-height:76px;border-radius:20px;background:var(--mx-err-12);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--on-err-c);text-align:center;padding:0 14px}
+.win .scard{padding:16px 16px 14px;gap:10px;cursor:pointer;transition:transform .5s var(--spring),box-shadow .3s}
+.win .scard:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(60,30,10,.16)}
+.win .scard .mid{flex-direction:row;gap:14px;align-items:center}
+.win .ring{width:104px;height:104px}.win .ring .n{font-size:26px}.win .ring .n small{font-size:13px}.win .ring .l{font-size:10.5px;margin-top:2px}
+.win .ring .val,.win .ring .trk{stroke-width:10}
+.win .bar{grid-template-columns:52px 1fr 38px;gap:8px;font-size:12px}
+.win .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.scard.dim{opacity:.75}
+
+.panel{background:var(--c1);border-radius:32px;padding:16px;border:1px solid var(--line)}
+.svc{display:flex;flex-wrap:wrap;gap:7px}
+.svc .p{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:15px;background:var(--c2);font-size:12px;font-weight:600;white-space:nowrap}
+.svc .p i{width:8px;height:8px;border-radius:50%;background:var(--ter)}
+.svc .p em{font-style:normal;opacity:.5;font-weight:600;font-size:11px}
+.phone .svc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.phone .svc .p{min-width:0;font-size:11.5px;padding:0 9px;gap:6px}.phone .svc .p i{flex:none}.phone .svc .p em{margin-left:auto;font-size:10px}.svc .p .n{overflow:hidden;text-overflow:ellipsis}
+.svc .p.down{background:var(--err-c);color:var(--on-err-c)}.svc .p.down i{background:var(--err)}
+.svc .p.stale i{background:var(--mute)}
+
+/* ---------- links ---------- */
+.search{display:flex;align-items:center;gap:10px;height:56px;border-radius:28px;background:var(--c2);padding:0 8px 0 20px;font-size:21px;color:var(--mute);margin:12px 0 10px;transition:box-shadow .3s,background .3s}
+.search:focus-within{background:var(--c1);box-shadow:0 0 0 2px var(--pri)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16px;font-weight:500;color:var(--text)}
+.search input::placeholder{color:var(--mute)}
+.search .clr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;opacity:0;pointer-events:none;transform:scale(.6);transition:all .35s var(--spring)}
+.search.has .clr{opacity:1;pointer-events:auto;transform:none;background:var(--c3)}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:0;padding:2px 20px 8px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.win .fchips{margin:0;padding:2px 0 8px;flex-wrap:wrap;overflow:visible}
+.fc{height:38px;padding:0 16px;border-radius:19px;border:1.5px solid var(--c4);font-size:13.5px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--text);transition:all .35s var(--spring);flex:none}
+.fc b{font-size:11.5px;opacity:.55;font-weight:700}
+.fc.on{background:var(--pri-c);border-color:transparent;color:var(--on-pri-c);padding:0 18px}
+.fc:active{transform:scale(.92)}
+.legend{display:flex;gap:14px;font-size:11.5px;font-weight:600;color:var(--mute);padding:2px 2px 6px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.st{width:10px;height:10px;border-radius:50%;background:var(--ter);flex:none;position:relative}
+.st.down{background:var(--err)}.st.nul{background:none;border:2px solid var(--mute);opacity:.7}
+.st.ok::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--ter);opacity:.2}
+.gh{display:flex;align-items:center;gap:10px;margin:18px 4px 8px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.gh::after{content:"";flex:1;height:1px;background:var(--line)}
+.gh b{font-weight:700;opacity:.6}
+.lrows{display:flex;flex-direction:column;gap:6px}
+.win .lrows{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lk{display:flex;align-items:center;gap:13px;padding:11px 12px 11px 11px;border-radius:24px;background:var(--c2);min-width:0}
+.lrows .lk:first-child{border-radius:28px 28px 24px 24px}.lrows .lk:last-child{border-radius:24px 24px 28px 28px}
+.win .lrows .lk{border-radius:26px!important}
+.lk .lf{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;background:hsl(var(--h) 60% 86%);color:hsl(var(--h) 65% 28%)}
+:root[data-theme=dark] .lk .lf{background:hsl(var(--h) 30% 26%);color:hsl(var(--h) 80% 84%)}
+.lk .lm{flex:1;min-width:0}
+.lk .lt{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:8px;align-items:center}
+.lk .ld{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;margin-top:1px}
+.lk .tg{display:inline-flex;gap:5px;margin-top:4px}.lk .tg span{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--mx-text-9)}
+.lk .ex{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--mute);flex:none;transition:all .35s var(--spring)}
+.lk:hover .ex{background:var(--pri-c);color:var(--on-pri-c);transform:scale(1.08)}
+.lk:hover{background:var(--c3)}
+mark{background:var(--mx-pri-32);color:inherit;font-weight:800;border-radius:3px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:34px 20px;color:var(--mute);font-size:14px}
+.empty h3{margin:10px 0 0;font-size:20px;color:var(--text)}
+
+/* ---------- stub ---------- */
+.stub{min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 36px;gap:8px;position:relative}
+.stub h2{font-size:26px;margin:18px 0 0;font-weight:800;letter-spacing:-.02em}
+.stub p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.5;max-width:300px}
+.blob{position:relative;width:170px;height:170px;display:grid;place-items:center;animation:float 5s ease-in-out infinite}
+.blob svg.flower{position:absolute;inset:0;width:100%;height:100%;animation:spin 40s linear infinite}
+.blob .ic{position:relative;font-size:64px;color:var(--on-pri-c)}
+.blob .sat{position:absolute;border-radius:50%;animation:float 4s ease-in-out infinite}
+.alist{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;margin-top:20px;text-align:left}
+.al{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:24px}
+.al b{display:block;font-size:14.5px}.al span{font-size:12.5px;opacity:.8}
+.al .bi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+
+/* ---------- detail ---------- */
+.detail{position:absolute;inset:0;background:var(--bg);z-index:12;display:none}
+.win .detail{left:88px}
+.dhd{display:flex;align-items:center;gap:12px;padding:8px 20px 4px}
+.win .dhd{padding:12px 32px 4px}
+.back{height:44px;padding:0 18px 0 12px;border-radius:22px;background:var(--c2);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.back svg{font-size:22px}
+.srvsw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 20px 4px;margin:0}
+.srvsw::-webkit-scrollbar{display:none}
+.win .srvsw{margin:0;padding:0;overflow:visible}
+.srvsw button{height:34px;padding:0 13px;border-radius:17px;font-family:var(--disp);font-weight:600;font-size:10.5px;letter-spacing:.05em;background:var(--c2);color:var(--mute);transition:all .35s var(--spring);position:relative;flex:none;--chipbg:var(--c2);display:inline-flex;align-items:center}
+.srvsw button.on{background:var(--pri);color:var(--on-pri);--chipbg:var(--pri)}
+.srvsw button:active{transform:scale(.9)}
+.srvsw button.x::before,.srvsw button.w::before{content:"";width:8px;height:8px;border-radius:50%;margin-right:7px;flex:none;box-shadow:0 0 0 2px var(--chipbg)}
+.srvsw button.x::before{background:var(--err)}.srvsw button.w::before{background:var(--warn)}
+.srvsw button.on.x::before{background:var(--dot-bad-on)}.srvsw button.on.w::before{background:var(--dot-warn-on)}
+.dtitle{padding:6px 0 0}
+.dtitle .h1{font-size:30px;margin:8px 0 6px}
+.dtop{display:grid;gap:12px;margin-top:12px}
+.win .dtop{grid-template-columns:292px 1fr;gap:14px}
+.dhero{border-radius:40px 40px 40px 14px;background:linear-gradient(145deg,var(--c3),var(--c2));padding:18px;display:flex;align-items:center;gap:16px}
+.dhero.bad{background:linear-gradient(145deg,var(--warn-c),var(--c2))}.dhero.down{background:linear-gradient(145deg,var(--err-c),var(--c2))}
+.dhero .ring{width:132px;height:132px}.dhero .ring .n{font-size:32px}
+.dhero .info{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.dhero .info .a{font-size:13px;color:var(--mute);font-weight:600}.dhero .info .b{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.win .dhero{flex-direction:column;justify-content:center;text-align:center;padding:20px 18px}
+.win .dhero .ring{width:150px;height:150px}.win .dhero .info{align-items:center;flex:none}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.win .mt{grid-template-columns:repeat(3,1fr);gap:12px}
+.m{border-radius:26px;background:var(--c2);padding:13px 15px 14px;display:flex;flex-direction:column;gap:4px;min-height:92px;justify-content:space-between}
+.m:nth-child(1){border-radius:26px 26px 26px 10px}.m:nth-child(2){border-radius:26px 26px 10px 26px}
+.m .ml{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute)}.m .ml svg{font-size:15px}
+.m .mv{font-family:var(--disp);font-weight:600;font-size:23px;letter-spacing:-.03em}.m .mv small{font-size:12px;opacity:.55;font-weight:500;letter-spacing:0}
+.m .bar{display:block}.m .tr{height:8px}
+.m.warn{background:var(--warn-c);color:var(--on-warn-c)}.m.bad{background:var(--err-c);color:var(--on-err-c)}
+.m.warn .ml,.m.bad .ml{color:inherit;opacity:.8}
+.pbar{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px;gap:10px}
+.pbar h2{margin:0;font-size:19px;font-weight:800}
+.win .pbar{margin:22px 0 12px}
+.pnote{font-size:12px;color:var(--mute);font-weight:600;margin:-4px 2px 10px}
+.charts{display:grid;gap:12px}
+.win .charts{grid-template-columns:1fr 1fr;gap:14px}
+.chart{border-radius:30px;background:var(--c1);border:1px solid var(--line);padding:16px 16px 12px;user-select:none;-webkit-user-select:none}
+.chart:nth-child(odd){border-radius:30px 30px 30px 12px}.chart:nth-child(even){border-radius:30px 12px 30px 30px}
+.chh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cht{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.cht i{width:10px;height:10px;border-radius:5px;background:var(--cc)}
+.chs{font-size:11.5px;color:var(--mute);font-weight:600;margin-top:2px}
+.chv{font-family:var(--disp);font-weight:600;font-size:24px;letter-spacing:-.03em;color:var(--cc);text-align:right;line-height:1}
+.chv small{font-size:12px;opacity:.7;font-weight:500}
+.plot{display:flex;gap:8px;margin-top:12px}
+.py{display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--mute);height:118px;text-align:right;min-width:26px;font-variant-numeric:tabular-nums}
+.pa{position:relative;flex:1;height:118px;touch-action:pan-y;cursor:crosshair}
+.pa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pa .gl{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+.pa .ln{fill:none;stroke:var(--cc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len,2000);stroke-dashoffset:var(--len,2000);animation:draw 1.1s var(--ease) .15s forwards}
+.pa .ar{opacity:0;animation:fadein .8s ease .5s forwards}
+.pa .cr{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--cc);opacity:0;transition:opacity .2s;pointer-events:none}
+.pa .dt{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--bg);border:3px solid var(--cc);opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pa .tp{position:absolute;top:-8px;transform:translate(-50%,-100%);background:var(--text);color:var(--bg);border-radius:12px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3}
+.pa .tp small{display:block;font-size:10.5px;font-weight:500;opacity:.7}
+.pa.hov .cr,.pa.hov .dt,.pa.hov .tp{opacity:1}
+.px{display:flex;justify-content:space-between;margin:6px 0 0 34px;font-size:10.5px;font-weight:600;color:var(--mute)}
+.chart.dead{opacity:.5;filter:saturate(.3)}
+.dnote{margin-top:12px;border-radius:20px;padding:10px 14px;font-size:13px;font-weight:600}
+
+/* ---------- sheet / toast / ptr ---------- */
+.scrim{position:absolute;inset:0;background:rgba(20,10,4,.45);z-index:20;opacity:0;transition:opacity .3s;display:none}
+.sheet{position:absolute;z-index:21;background:var(--bg);display:none}
+.phone .sheet{left:0;right:0;bottom:0;border-radius:36px 36px 0 0;padding:10px 20px 24px;max-height:78%;transform:translateY(100%);transition:transform .55s var(--spring)}
+.win .sheet{left:50%;top:50%;width:480px;border-radius:36px;padding:22px 24px;max-height:80%;transform:translate(-50%,-40%) scale(.9);opacity:0;transition:transform .5s var(--spring),opacity .25s}
+.scrim.on{opacity:1}.phone .sheet.on{transform:none}.win .sheet.on{transform:translate(-50%,-50%);opacity:1}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--c4);margin:0 auto 12px}.win .sheet .grab{display:none}
+.sheet h3{font-size:22px;margin:4px 0 12px;font-weight:800}
+.sheet .sl{overflow-y:auto;max-height:520px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.cr-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:20px;background:var(--c2);font-size:13.5px;font-weight:600}
+.cr-row .d{font-family:var(--disp);font-weight:600;font-size:14px;margin-left:auto;white-space:nowrap}
+.cr-row span.u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cr-row.w{background:var(--warn-c);color:var(--on-warn-c)}
+.toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,30px) scale(.9);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:13.5px;font-weight:700;z-index:25;opacity:0;pointer-events:none;transition:all .5s var(--spring);white-space:nowrap;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.phone .toast{bottom:96px}
+.ptr{position:absolute;left:50%;top:0;margin-left:-26px;width:52px;height:52px;border-radius:50%;background:var(--pri-c);color:var(--on-pri-c);display:grid;place-items:center;font-size:26px;z-index:4;box-shadow:var(--shadow);transform:translateY(-70px);pointer-events:none}
+.ptr svg{transform-origin:50% 8%}
+.ptr.ring-it svg{animation:ring .8s ease-in-out infinite}
+.is-off .content > :not(.banner){opacity:.72;filter:saturate(.55)}
+
+/* ---------- animations ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--mx-ter-50)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadein{to{opacity:1}}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(22deg)}35%{transform:rotate(-20deg)}55%{transform:rotate(14deg)}75%{transform:rotate(-8deg)}}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.shake{animation:shake .5s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}.pa .ln{stroke-dashoffset:0}.pa .ar{opacity:1}}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}html.still .pa .ln{stroke-dashoffset:0}html.still .pa .ar{opacity:1}html.still .ring .val{transition:none}
+
+/* =====================================================================
+   ВТОРАЯ ВЕРСИЯ: добавки
+   ===================================================================== */
+:root{--dot-bad-on:#FF9C8C;--dot-warn-on:#FFD36B}
+:root[data-theme=dark]{--dot-bad-on:#B3261E;--dot-warn-on:#8A5A00}
+:root{--u-ok:#3E9C86;--u-warn:#DE9A1E;--u-bad:#D9566B;--u-nul:#D6C8BA}
+:root[data-theme=dark]{--u-ok:#5CC2A6;--u-warn:#F2C26B;--u-bad:#FF8CA0;--u-nul:#4B3E34}
+
+/* плавные значения */
+.ring .val{transition:stroke-dasharray .75s var(--ease),stroke .4s}
+.bar .tr i{transition:width .75s var(--ease),background .4s}
+.nr .rise,.detail.mph .rise{animation:none}
+
+/* ---------- общий переход карточки в экран ---------- */
+.mbg{position:absolute;z-index:11;pointer-events:none}
+.mclone{position:absolute;z-index:11;pointer-events:none;margin:0!important;transform:none!important;animation:none!important}
+.detail .scroll{background:transparent}
+
+/* ---------- плотные плитки показателей ---------- */
+.m{min-height:0;justify-content:center;gap:7px;padding:13px 15px 14px}
+.m .bar{margin-top:1px}
+.m .sub{margin:0}
+.win .mt{grid-template-columns:1fr 1fr}
+.mt.odd .m:last-child{grid-column:1/-1}
+.m:nth-child(n){border-radius:26px}
+.m:nth-child(1){border-radius:26px 26px 26px 10px}.m:nth-child(2){border-radius:26px 26px 10px 26px}
+
+/* ---------- тип «часто повторяется» ---------- */
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 8px;border-radius:8px;background:var(--c3);border-bottom:2px solid var(--c4);font-family:var(--font);font-weight:700;font-size:12px;color:var(--text)}
+.cap2{font-size:12px;color:var(--mute);font-weight:600}
+
+/* ---------- диаграмма простоя ---------- */
+.dbars{display:flex;gap:2px;height:24px;align-items:stretch;min-width:0}
+.dbars i{flex:1;min-width:0;border-radius:3px;background:var(--u-ok)}
+.dbars i.w{background:var(--u-warn)}.dbars i.b{background:var(--u-bad)}.dbars i.n{background:var(--u-nul)}
+.dbars.lg{height:92px;gap:3px;position:relative;touch-action:pan-y}
+.dbars.lg i{border-radius:6px;cursor:pointer;transition:transform .3s var(--spring),opacity .2s}
+.dbars.lg:hover i{opacity:.55}.dbars.lg i:hover,.dbars.lg i.hv{opacity:1;transform:scaleY(1.06)}
+.dax{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--mute);margin-top:6px}
+.dtip{position:absolute;top:-8px;transform:translate(-50%,-100%);background:var(--text);color:var(--bg);border-radius:12px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:3;line-height:1.35}
+.dtip small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+.dtip.on{opacity:1}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--mute);padding:2px 2px 8px}
+.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd i{width:12px;height:12px;border-radius:4px;background:var(--u-ok)}
+.lgd i.w{background:var(--u-warn)}.lgd i.b{background:var(--u-bad)}.lgd i.n{background:var(--u-nul)}
+
+/* ---------- строки сервисов ---------- */
+.srows{display:flex;flex-direction:column;gap:6px}
+.sr{display:grid;width:100%;text-align:left;background:var(--c2);border-radius:24px;padding:12px 14px;column-gap:12px;row-gap:8px;align-items:center;min-width:0;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d n a" ". b b";transition:background .2s,transform .5s var(--spring)}
+.sr:hover{background:var(--c3)}
+.srows .sr:first-child{border-radius:28px 28px 24px 24px}.srows .sr:last-child{border-radius:24px 24px 28px 28px}.srows .sr:only-child{border-radius:28px}
+.sr .sdot{grid-area:d;width:10px;height:10px;border-radius:50%;background:var(--u-ok);position:relative;display:block}
+.sr .sdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:inherit;opacity:.2}
+.sr .sdot.bad{background:var(--u-bad)}.sr .sdot.warn{background:var(--u-warn)}.sr .sdot.off{background:var(--u-nul)}.sr .sdot.off::after{display:none}
+.sr .sn{grid-area:n;min-width:0;display:flex;align-items:baseline;gap:8px}
+.sr .sn b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .sn em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .dbars{grid-area:b}
+.sr .sa{grid-area:a;font-family:var(--disp);font-weight:600;font-size:12.5px;letter-spacing:-.02em;white-space:nowrap}
+.sr .sa.w{color:var(--warn)}.sr .sa.b{color:var(--err)}
+.win .sr{grid-template-columns:12px minmax(0,1fr) 272px 76px;grid-template-areas:"d n b a";padding:11px 16px;column-gap:16px}
+.sr .sa{text-align:right}
+.win .sr .sa{width:76px}
+.sr .sm2{font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap;margin-top:1px}
+.sr .sm2 .cw{color:var(--warn)}.sr .sm2 .cb{color:var(--err)}
+
+.stiles .tile{min-height:0}
+.win .stiles .tile{padding:12px 16px}
+.hero .hs{font-size:12.5px;font-weight:500;opacity:.8;position:relative}
+.scs{width:100%;text-align:left;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:32px 32px 32px 12px;background:var(--c1)}
+.scs-t{display:flex;align-items:center;gap:12px}
+.scs-t .ti{width:42px;height:42px;border-radius:50%;background:var(--ter-c);color:var(--on-ter-c);display:grid;place-items:center;font-size:21px;flex:none}
+.scs-t div{flex:1;min-width:0}
+.scs-t b{display:block;font-size:16px;font-weight:800}.scs-t span.s{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-top:1px}
+.scs-t .go{font-size:20px;color:var(--mute);flex:none}
+.scs:hover .go{color:var(--pri)}
+
+/* ---------- листы ---------- */
+.sheet{flex-direction:column;overflow:hidden}
+.sheet .sb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c4) transparent;padding-bottom:4px}
+.sheet .sh-h{display:flex;align-items:flex-start;gap:12px;margin:2px 0 12px}
+.sheet .sh-h h3{margin:0;flex:1;min-width:0;font-size:21px;line-height:1.15}
+.sheet .sh-h .sub{margin-top:4px}
+.sx2{width:38px;height:38px;border-radius:50%;background:var(--c2);display:grid;place-items:center;font-size:18px;flex:none;transition:transform .4s var(--spring),background .2s}
+.sx2:hover{background:var(--c3)}.sx2:active{transform:scale(.88)}
+.phone .sheet.tall{max-height:90%}
+.win .sheet.wide{width:620px;max-height:88%}
+.sheet .tiles2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sheet .tiles2 .m{min-height:0}
+.sheet .tiles2 .m .mv{font-size:20px}
+.sheet .tiles2.c3{grid-template-columns:1fr 1fr 1fr}
+.sheet .tiles2.c3 .m{padding:11px 12px}.sheet .tiles2.c3 .m .mv{font-size:17px}
+.win .sheet .tiles2{grid-template-columns:repeat(4,1fr)}
+.win .sheet .tiles2.c3{grid-template-columns:repeat(3,1fr)}
+.iv{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:20px;background:var(--c2)}
+.iv .ib{width:10px;align-self:stretch;border-radius:5px;background:var(--u-bad);flex:none;min-height:34px}
+.iv.w .ib{background:var(--u-warn)}
+.iv .im{flex:1;min-width:0}
+.iv .it{font-size:13.5px;font-weight:700}
+.iv .id{font-size:12px;color:var(--mute);font-weight:500;margin-top:2px;line-height:1.35}
+.iv .idur{font-family:var(--disp);font-weight:600;font-size:13px;white-space:nowrap;text-align:right}
+.iv .idur small{display:block;font-family:var(--font);font-size:10.5px;font-weight:600;color:var(--mute);margin-top:2px}
+.ivs{display:flex;flex-direction:column;gap:6px}
+.sheet h4{font-size:15px;font-weight:800;margin:16px 0 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sheet h4 span{font-size:12px;color:var(--mute);font-weight:600}
+.btn{height:44px;padding:0 20px;border-radius:22px;background:var(--c3);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .5s var(--spring),background .2s;white-space:nowrap}
+.btn:hover{background:var(--c4)}.btn:active{transform:scale(.94);transition-duration:.1s}
+.btn svg{font-size:18px}
+.btn.pri{background:var(--pri);color:var(--on-pri)}.btn.pri:hover{background:var(--pri)}
+.btn.tn{background:var(--pri-c);color:var(--on-pri-c)}
+.btn.sm{height:36px;padding:0 14px;font-size:13px;border-radius:18px}
+.btn.dng{background:var(--err-c);color:var(--on-err-c)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- алерты ---------- */
+.tabs{margin:12px 0 4px}
+.tabs .hsw{display:block;width:100%}
+.tabs .seg{width:100%}.tabs .seg button{flex:1 0 auto;padding:7px 10px;font-size:12.5px;white-space:nowrap}
+.win .tabs .hsw{display:inline-block;width:auto}.win .tabs .seg{width:auto;display:inline-flex}.win .tabs .seg button{flex:none;padding:7px 18px}
+.acard{border-radius:30px 30px 30px 12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.acard .at{display:flex;gap:12px;align-items:flex-start}
+.acard .bi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none}
+.acard .am{flex:1;min-width:0}
+.acard .am b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.acard .am .ad{font-size:13px;line-height:1.4;margin-top:4px;opacity:.9}
+.acard .am .hsw{margin-top:8px}
+.acard .am .as{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.acard .chip{background:rgba(255,255,255,.5);color:inherit}
+:root[data-theme=dark] .acard .chip{background:rgba(0,0,0,.25)}
+.acard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.acard.err{background:var(--err-c);color:var(--on-err-c);--fade:var(--err-c)}.acard.err .bi{background:var(--err);color:var(--err-c)}
+.acard.warn{background:var(--warn-c);color:var(--on-warn-c);border-radius:30px 12px 30px 30px;--fade:var(--warn-c)}.acard.warn .bi{background:var(--warn);color:var(--warn-c)}
+.acard .btn{background:rgba(255,255,255,.55);color:inherit}.acard .btn.pri{background:var(--text);color:var(--bg)}
+:root[data-theme=dark] .acard .btn{background:rgba(0,0,0,.25)}
+:root[data-theme=dark] .acard .btn.pri{background:var(--text)}
+.alist2{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.win .alist2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.calm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 24px 10px;color:var(--mute);font-size:14px;line-height:1.5}
+.calm h2{margin:18px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.calm p{margin:0;max-width:320px}
+.calm .blob{width:150px;height:150px}.calm .blob .ic{font-size:56px}
+.calm .blob svg.flower{position:absolute;inset:0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0;width:100%;max-width:520px}
+.facts div{border-radius:22px;background:var(--c2);padding:10px 8px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.facts b{font-family:var(--disp);font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.03em}.facts span{font-size:11px;font-weight:600}
+.lastal{margin-top:14px;width:100%;max-width:520px;text-align:left;border-radius:24px;background:var(--c1);border:1px solid var(--line);padding:12px 14px;display:flex;gap:12px;align-items:center}
+.lastal .bi{width:36px;height:36px;border-radius:50%;background:var(--ter-c);color:var(--on-ter-c);display:grid;place-items:center;font-size:18px;flex:none}
+.lastal b{display:block;font-size:13.5px}.lastal span{font-size:12px;color:var(--mute);font-weight:500;line-height:1.35;display:block}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.ctl .seg{flex:none}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:22px;background:var(--c2)}
+.ev .ed{width:10px;height:10px;border-radius:50%;background:var(--u-warn);margin-top:5px;flex:none}
+.ev.crit .ed{background:var(--u-bad)}
+.ev .em{flex:1;min-width:0}
+.ev .et{font-size:13.5px;font-weight:700;line-height:1.3}
+.ev .eo{font-size:12px;color:var(--mute);font-weight:600;margin-top:2px;line-height:1.35}
+.ev .ew{text-align:right;font-size:12px;font-weight:700;white-space:nowrap}
+.ev .ew small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.ev .x{display:inline-block;padding:0 7px;height:18px;line-height:18px;border-radius:9px;background:var(--c4);font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px}
+.evs{display:flex;flex-direction:column;gap:6px}
+.win .evs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.more{display:flex;justify-content:center;margin:12px 0 4px}
+.rule{padding:12px 14px;border-radius:22px;background:var(--c2);display:flex;gap:12px;align-items:flex-start}
+.rule .rm{flex:1;min-width:0}
+.rule .rn{font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rule .rd{font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.4;font-weight:500}
+.rule .rt{font-size:11px;font-weight:600;color:var(--mute);margin-top:5px;font-family:ui-monospace,Menlo,Consolas,monospace;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rule .rh{text-align:right;flex:none}
+.rule .rh b{font-family:var(--disp);font-size:20px;font-weight:600;letter-spacing:-.03em;display:block;line-height:1}
+.rule .rh span{font-size:10.5px;font-weight:600;color:var(--mute)}
+.rule.z .rh b{color:var(--mute);opacity:.6}
+.sv{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--warn-c);color:var(--on-warn-c);font-family:var(--font)}
+.sv.c{background:var(--err-c);color:var(--on-err-c)}
+.rules{display:flex;flex-direction:column;gap:6px}
+.win .rules{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sil{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--c2)}
+.sil .sm{flex:1;min-width:0}.sil b{display:block;font-size:14px}.sil span{font-size:12px;color:var(--mute);font-weight:600}
+.sf-l{font-size:12px;font-weight:700;color:var(--mute);margin:14px 2px 6px}
+.sf-c{display:flex;gap:6px;flex-wrap:wrap}
+.sf-c .fc{height:34px;padding:0 14px;font-size:13px}.sf-c .fc.on{padding:0 16px}
+.sel{width:100%;height:46px;border-radius:23px;background:var(--c2);border:1.5px solid var(--c4);padding:0 16px;font:inherit;font-weight:600;font-size:14px;color:var(--text);outline:0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 22px) 20px,calc(100% - 16px) 20px;background-size:6px 6px;background-repeat:no-repeat}
+.sel:focus{border-color:var(--pri)}
+.sel option{background:var(--bg);color:var(--text)}
+.txt{width:100%;height:46px;border-radius:23px;background:var(--c2);border:1.5px solid var(--c4);padding:0 16px;font:inherit;font-weight:500;font-size:14px;color:var(--text);outline:0}
+.txt:focus{border-color:var(--pri)}
+.txt::placeholder{color:var(--mute)}
+
+/* ---------- история ---------- */
+.inc{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:24px;background:var(--c2);width:100%;text-align:left}
+.inc:hover{background:var(--c3)}
+.inc .ii{width:38px;height:38px;border-radius:50%;background:var(--ter-c);color:var(--on-ter-c);display:grid;place-items:center;font-size:19px;flex:none}
+.inc.open .ii{background:var(--err-c);color:var(--on-err-c)}
+.inc .im{flex:1;min-width:0}
+.inc .it{font-size:13.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.inc .io{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.inc .io .chip{height:24px;font-size:11.5px;padding:0 9px}
+.inc .iw{text-align:right;flex:none;font-family:var(--disp);font-weight:600;font-size:12.5px;white-space:nowrap}
+.inc .iw small{display:block;font-family:var(--font);font-size:11px;font-weight:600;color:var(--mute);margin-top:3px}
+.incs{display:flex;flex-direction:column;gap:6px}
+.win .incs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tline{position:relative;margin:6px 0 0;padding-left:30px}
+.tline::before{content:"";position:absolute;left:11px;top:10px;bottom:14px;width:2px;background:var(--c4);border-radius:1px}
+.te{position:relative;padding:0 0 18px}
+.te:last-child{padding-bottom:0}
+.te::before{content:"";position:absolute;left:-26px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--err);box-shadow:0 0 0 4px var(--err-c)}
+.te.ok::before{background:var(--ter);box-shadow:0 0 0 4px var(--ter-c)}
+.te.md::before{background:var(--warn);box-shadow:0 0 0 4px var(--warn-c)}
+.te.nn::before{background:var(--mute);box-shadow:0 0 0 4px var(--c3)}
+.te b{display:block;font-size:14px;font-weight:800}
+.te span{font-size:12.5px;color:var(--mute);font-weight:600}
+
+/* ---------- сертификаты ---------- */
+.crt{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:12px;row-gap:8px;padding:12px 14px;border-radius:22px;background:var(--c2);align-items:center}
+.crt .ci{width:34px;height:34px;border-radius:50%;background:var(--ter-c);color:var(--on-ter-c);display:grid;place-items:center;font-size:17px;grid-row:1}
+.crt.w .ci{background:var(--warn-c);color:var(--on-warn-c)}.crt.b .ci{background:var(--err-c);color:var(--on-err-c)}
+.crt .cm{min-width:0}
+.crt .cm b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crt .cm span{font-size:12px;color:var(--mute);font-weight:600}
+.crt .cd{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+.crt .cd small{font-size:11px;opacity:.6;font-weight:500}
+.crt .cbar{grid-column:2/4;height:8px;border-radius:4px;background:var(--c4);overflow:hidden}
+.crt .cbar i{display:block;height:100%;border-radius:4px;background:var(--ter)}
+.crt.w .cbar i{background:var(--warn)}.crt.b .cbar i{background:var(--err)}
+.crt .cwarn{grid-column:2/4;font-size:12px;font-weight:700;color:var(--err)}
+.crts{display:flex;flex-direction:column;gap:6px}
+.win .crts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ---------- настройки ---------- */
+.sgrp{background:var(--c1);border:1px solid var(--line);border-radius:30px;padding:6px 16px;margin:0 0 12px}
+.sgrp:nth-of-type(odd){border-radius:30px 30px 30px 12px}.sgrp:nth-of-type(even){border-radius:30px 12px 30px 30px}
+.sgt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 4px 6px}
+.win .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
+.win .scol{min-width:0}
+.srow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);min-height:56px}
+.srow:last-child{border-bottom:0}
+.srow .sl2{flex:1;min-width:0}
+.srow .sl2 b{display:block;font-size:14.5px;font-weight:700}
+.srow .sl2 span{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px;line-height:1.35}
+.srow .seg{flex:none}
+.srow .seg button{padding:5px 11px}
+.sw{width:52px;height:30px;border-radius:15px;background:var(--c4);position:relative;flex:none;transition:background .3s}
+.sw i{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .45s var(--spring),background .3s,width .3s var(--spring)}
+.sw:active i{width:28px}
+.sw.on{background:var(--pri)}.sw.on i{transform:translateX(22px);background:var(--on-pri)}.sw.on:active i{transform:translateX(16px)}
+.tm{height:38px;border-radius:19px;background:var(--c2);border:1.5px solid var(--c4);padding:0 10px;font:inherit;font-weight:700;font-size:14px;color:var(--text);outline:0;width:92px;text-align:center}
+.tm:focus{border-color:var(--pri)}
+.tm:disabled{opacity:.45}
+.conn{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:14px;background:var(--ter-c);color:var(--on-ter-c);font-size:12px;font-weight:700;white-space:nowrap}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--ter)}
+:root[data-theme=dark] .conn:not(.off) i{background:#8ED8B0}
+.conn.off{background:var(--c3);color:var(--mute)}.conn.off i{background:var(--mute)}
+.dev{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dev:last-child{border-bottom:0}
+.dev .di{width:42px;height:42px;border-radius:14px;background:var(--c3);display:grid;place-items:center;font-size:21px;flex:none}
+.dev.me .di{background:var(--pri-c);color:var(--on-pri-c)}
+.dev .dm{flex:1;min-width:0}.dev .dm b{display:block;font-size:14.5px;font-weight:700}.dev .dm span{font-size:12.5px;color:var(--mute);font-weight:500}
+.kb{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600}
+.kb:last-child{border-bottom:0}
+.kb .kk{display:flex;gap:4px;min-width:92px}
+.kb span.t{flex:1;color:var(--text)}
+.kb2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.about{display:flex;gap:14px;align-items:center;padding:14px 0}
+.about .logo{width:54px;height:54px;border-radius:18px;font-size:27px}
+.about b{display:block;font-size:16px;font-weight:800}.about span{font-size:12.5px;color:var(--mute);font-weight:500;line-height:1.4}
+.cli{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;background:var(--c3);border-radius:10px;padding:4px 9px;white-space:nowrap;display:inline-block}
+.cl-r{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cl-r:last-child{border-bottom:0}
+.cl-r .cli{min-width:150px}
+.cl-r span.t{font-size:13px;color:var(--mute);font-weight:500;line-height:1.4;padding-top:3px}
+.tbhelp{height:26px;padding:0 10px;border-radius:13px;background:var(--c3);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--text);margin-right:12px;transition:transform .4s var(--spring),background .2s}
+.tbhelp:hover{background:var(--c4)}.tbhelp:active{transform:scale(.92)}
+.tbar .rr{display:flex;align-items:center}
+.phone .hide-p,.win .hide-w{display:none}
+.hdr2{padding-top:2px}
+.sub2{font-size:13px;color:var(--mute);font-weight:500;margin-top:4px}
+.t4.hotx{background:var(--err-c);color:var(--on-err-c)}
+.sheet .tiles2.n6{grid-template-columns:1fr 1fr}
+.win .sheet .tiles2.n6{grid-template-columns:repeat(3,1fr)}
+.sheet .tiles2 .m .mv{white-space:nowrap}
+.acard .btn.sm{padding:0 12px}
+.srow.stk{flex-wrap:wrap}.phone .srow.stk .seg{width:100%}.phone .srow.stk .seg button{flex:1}
+.phone .stiles.c3 .tile:last-child{grid-column:1/-1}
+.sheet .sb{overflow-x:hidden}
+.sheet .tiles2 .m{min-width:0}
+
+.scard .mid{flex:1;justify-content:center}.win .scard .mid{flex:0 0 auto}
+.sr .sn{flex-direction:column;align-items:flex-start;gap:1px}.sr .sn b,.sr .sn em{max-width:100%}
+.sgrp .kb2{grid-template-columns:1fr}.sgrp .kb .kk{min-width:72px}
+.win .rules,.win .evs,.win .incs,.win .crts,.win .alist2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rule .rt{max-width:100%}
+
+/* ---------- v3 ---------- */
+button.logo{padding:0;flex:none}
+.logo svg,.rail .fab svg{transform-origin:50% 12%}
+.logo.spin svg,.rail .fab.spin svg{animation:ring .8s ease-in-out}
+.rail .fab{cursor:pointer}
+.rail .fab:hover{filter:brightness(.97)}
+.dtitle .h1.trow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trow .tt{min-width:0}
+.trow .sd{flex:none;margin:0 4px 0 2px}
+.stp{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:14px;background:var(--ter-c);color:var(--on-ter-c);font-family:var(--font);font-size:12px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.stp i{width:8px;height:8px;border-radius:50%;background:var(--ter)}
+.stp.warn{background:var(--warn-c);color:var(--on-warn-c)}.stp.warn i{background:var(--warn)}
+.stp.bad{background:var(--err-c);color:var(--on-err-c)}.stp.bad i{background:var(--err)}
+:root[data-theme=dark] .stp:not(.warn):not(.bad) i{background:#8ED8B0}
+.frow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.ksg{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ksg::-webkit-scrollbar{display:none}
+.ksg button{flex:none;white-space:nowrap;padding:7px 14px;font-size:12.5px}
+.ksg button b{font-size:11px;opacity:.55;margin-left:3px}
+.ksg button.on b{opacity:.85}
+.ksw{flex:0 1 auto;min-width:0;--fade:var(--c2)}
+.phone .ksw{flex:1 1 0}
+.srvwrap{position:relative;flex:none;margin-left:auto}
+.srvwrap.l .pop{left:0;right:auto}
+.srvchip{height:34px;padding:0 10px 0 13px;border-radius:17px;border:1.5px solid var(--c4);font-size:12.5px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;transition:all .3s var(--spring)}
+.srvchip svg{font-size:16px;opacity:.65}
+.srvchip.on{background:var(--pri-c);border-color:transparent;color:var(--on-pri-c)}
+.pop{position:absolute;right:0;top:40px;z-index:30;min-width:250px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;animation:rise .25s var(--ease)}
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:14px;font-size:13px}
+.mi b{font-weight:700;min-width:58px}.mi span{color:var(--mute);font-size:12.5px;font-weight:600}
+.mi svg{margin-left:auto;opacity:0;font-size:18px}
+.mi:hover{background:var(--c2)}
+.mi.on{background:var(--pri-c);color:var(--on-pri-c)}.mi.on span{color:inherit;opacity:.8}.mi.on svg{opacity:1}
+.phone .mi{padding:13px 14px;font-size:14.5px}
+.lgd.one{flex-wrap:nowrap;gap:12px;font-size:11px;padding:10px 2px 6px;white-space:nowrap;overflow:hidden}
+.win .lgd.one{justify-content:flex-end;padding-right:16px}
+.lgd.one i{width:10px;height:10px;border-radius:3px}
+.phone .lgd.one{gap:10px;font-size:10.5px}
+.sheet .tiles2 .ml{white-space:nowrap}
+.sheet .tiles2 .m{justify-content:flex-start}
+.ctl.one{flex-wrap:nowrap;justify-content:space-between;gap:10px}
+.ctl.one .seg button{padding:6px 13px}
+.tgl{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 8px;border-radius:17px;background:var(--c2);font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap;flex:none;transition:all .3s var(--spring)}
+.tgl .trk{width:34px;height:20px;border-radius:10px;background:var(--c4);position:relative;transition:background .3s}
+.tgl .trk i{position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
+.tgl.on{color:var(--text)}.tgl.on .trk{background:var(--pri)}.tgl.on .trk i{transform:translateX(14px)}
+.win .fchips.fstretch .fc{flex:1 1 auto;justify-content:center;text-align:center}
+.hctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.hctl .srvwrap{margin-left:0}
+.hctl .tgl{margin-left:auto}
+.phone .hctl{gap:6px}
+.phone .hctl .seg button{padding:6px 7px;font-size:12px}
+.phone .hctl .srvchip{padding:0 4px 0 9px;font-size:12px;height:32px;gap:1px}
+.phone .hctl .tgl{padding:0 2px 0 0;gap:6px;font-size:12px;height:32px;background:none}
+.phone .hctl .tgl .trk{width:30px;height:18px}.phone .hctl .tgl .trk i{width:12px;height:12px}.phone .hctl .tgl.on .trk i{transform:translateX(12px)}
+.sheet .tiles2.c2f,.win .sheet .tiles2.c2f{grid-template-columns:1fr 1fr}
+.sheet .tiles2 .m.wide{grid-column:1/-1}
+.sheet .tiles2 .m .mv.svn{font-size:16px;line-height:1.3;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.sheet .sh-h h3,.inc .it{overflow-wrap:normal;word-break:normal;hyphens:manual;text-wrap:balance}
+.win .sheet .tiles2.n4{grid-template-columns:1fr 1fr}
+
+/* ---------- v4: горизонтальные прокрутки с затуханием края (накладка, без mask-image) ---------- */
+:root{--fade:var(--bg)}
+.hsw{position:relative;min-width:0}
+.hsw.pill{border-radius:999px;overflow:hidden}
+.hsw .hs{scrollbar-width:none}.hsw .hs::-webkit-scrollbar{display:none}
+.hsw .fd{position:absolute;top:0;bottom:0;width:28px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}
+.hsw .fd.l{left:0;background:linear-gradient(90deg,var(--fade),rgba(0,0,0,0))}
+.hsw .fd.r{right:0;background:linear-gradient(270deg,var(--fade),rgba(0,0,0,0))}
+.hsw.cl .fd.l,.hsw.cr .fd.r{opacity:1}
+.phone .hsw.bleed{margin:0 -20px}
+.phone .hsw.bleed .fd{width:24px}
+.phone .hsw.bleed > .fchips{margin:0}
+.win .hsw.swc{margin-left:auto}
+.win .hsw.bleed .fd{display:none}
+html.still .hsw .fd{transition:none!important}
+
+/* ---------- v4: настройки ---------- */
+.tmr{display:flex;align-items:center;gap:8px;flex:none}
+.tmr .tm{width:96px;padding:0 8px}
+.tmr .dash{color:var(--mute);font-weight:700}
+.srow.wr{flex-wrap:wrap}.srow.wr .sl2{flex:0 0 auto}.srow.wr .tmr{margin-left:auto}
+.srow.stk.full .seg{width:100%}.srow.stk.full .seg button{flex:1}
+.win .srow.stk.full{flex-wrap:wrap}
+.num,.tv,.mv,.big,.ring .n,.bar .v,.sa,.rh b,.iw,.ew,.idur,.cd,.chv,.facts b,.crt .cd{white-space:nowrap}
+
+/* ---------- v4: масштаб интерфейса (рамки устройств остаются на месте) ---------- */
+:root{--z:1}
+html.zbig .phone .nav button{font-size:10px}
+html.zbig .phone .inc{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:12px;row-gap:4px}
+html.zbig .phone .inc .ii{grid-row:1/3}
+html.zbig .phone .inc .iw{grid-column:2;display:flex;gap:8px;align-items:baseline;text-align:left}
+html.zbig .phone .inc .iw small{display:inline;margin:0}
+html.zbig .phone .dhero .ring{width:104px;height:104px}
+html.zbig .phone .dhero .ring .n{font-size:26px}
+html.zbig .win .scard .nm{white-space:normal;overflow:visible;line-height:1.2}
+html.zbig .lk .lt{white-space:normal}
+html.zbig .sr .sn b{white-space:normal;overflow:visible}
+html.zbig .sheet .tiles2 .ml{white-space:normal}
+.dtop{grid-template-columns:minmax(0,1fr)}.win .dtop{grid-template-columns:292px minmax(0,1fr)}
+.mt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.win .mt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ctl.one{flex-wrap:wrap}
+.lgd.one{flex-wrap:wrap;overflow:visible;row-gap:4px}.lgd.one span{white-space:nowrap}
+.sheet .tiles2 .m .mv{white-space:normal}
+.phone .dtitle .h1.trow{flex-wrap:nowrap}
+.app,.sheet,.toast{zoom:var(--z)}
+.inc .io{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;align-items:center}.inc .io>*{flex:none;white-space:nowrap}.inc .io .chip{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+
+/* версия 5 */
+.search.sm{height:40px;border-radius:20px;font-size:14.5px;padding:0 6px 0 14px;gap:8px}
+.search.sm svg{width:17px;height:17px}
+.hctl,.frow{position:relative;z-index:20}
+.about span.logo{color:#fff}
+.phone .hctl{flex-wrap:nowrap;gap:5px}
+.phone .hctl .seg button{padding:6px 6px}
+.phone .hctl .tgl{background:var(--c2);padding:0 9px 0 5px;gap:5px;height:32px;border-radius:16px}
+.phone .hero.stack{flex-direction:column;align-items:flex-start;gap:6px;padding:18px 22px 16px}
+.phone .hero.stack .tx{font-size:13.5px}
+.phone .hero.stack .tx span{display:inline;font-size:13.5px;font-weight:500}.phone .hero.stack .tx span::before{content:" · "}
+</style>
+</head>
+<body>
+<div class="tb" id="tb">
+  <div class="brand" id="brand"></div>
+  <div class="grp">Экран <div class="seg" data-k="screen">
+    <button data-v="servers">Серверы</button><button data-v="server">Сервер</button><button data-v="services">Сервисы</button><button data-v="links">Сайты</button><button data-v="alerts">Алерты</button><button data-v="history">История</button><button data-v="certs">Сертификаты</button><button data-v="settings">Настройки</button></div></div>
+  <div class="grp">Состояние <div class="seg" data-k="state">
+    <button data-v="ok">Норма</button><button data-v="bad">Есть сбой</button><button data-v="offline">Без сети</button></div></div>
+  <div class="grp">Тема <div class="seg" data-k="theme"><button data-v="light">Светлая</button><button data-v="dark">Тёмная</button></div></div>
+</div>
+<div class="stage" id="stage">
+  <div class="devwrap"><div class="phone" id="phone"><i class="cam"></i><div class="scr" id="pscr"></div></div><div class="cap">Телефон · Android</div></div>
+  <div class="devwrap"><div class="win" id="win"></div><div class="cap">Ноутбук · Linux</div></div>
+</div>
+
+<script>
+'use strict';
+/* неразрывные пробелы: число и единица или следующее слово, короткий предлог и следующее слово, тире не в начале строки */
+const NB_TAG = /(\d(?:<\/span><small>|<\/span>|<small>)) (?=%|°|\p{L})/gu;
+const NB_NUM = /(\d) (?=%|°|\p{L})/gu;
+const NB_PREP = /(^|\s)(в|во|с|со|к|ко|о|об|у|и|а|на|по|до|за|от|из|не|ни|но|для|при|над|под) (?=[^\s<])/giu;
+const nb = h => h.replace(NB_TAG, '$1\u00A0').split(/(<[^>]*>)/).map((p, i) => i % 2 ? p : p.replace(NB_NUM, '$1\u00A0').replace(NB_PREP, '$1$2\u00A0').replace(/ —/g, '\u00A0—')).join('');
+{ const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(Element.prototype, 'innerHTML', {configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, typeof v === 'string' ? nb(v) : v); }}); }
+const P = new URLSearchParams(location.search);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STILL = P.has('still');
+const SYSDARK = matchMedia('(prefers-color-scheme: dark)');
+const S = {
+  screen: 'servers', ov: null, state: P.get('state') || 'ok', themePref: P.get('theme') || 'light', theme: 'light',
+  sid: P.get('sid') || P.get('server') || 'dorm', period: P.get('period') || '24h', group: 'all', q: P.get('q') || '',
+  atab: P.get('atab') || 'now', ahist: +(P.get('ahist') || 7), asev: P.get('asev') || 'crit', rq: '', rall: false, hlim: 30, silences: [], sf: null,
+  skind: P.get('skind') || 'all', ssrv: P.get('ssrv') || 'all', hper: +(P.get('hper') || 720), hsrv: P.get('hsrv') || 'all', honly: P.has('honly'),
+  svc: P.get('svc') || null, inc: P.get('inc') ? +P.get('inc') : null, ivAll: false, boot: null,
+  cfg: {n_down: true, n_site: true, n_cert: true, n_disk: true, n_slow: false, quiet: true, qfrom: '23:00', qto: '07:00', silent: true,
+        api: 'https://panel.deev.su/rynda/api', int: '30', cache: '2,4\u00A0МБ', scale: P.get('scale') || '100'},
+  devs: {phone: true, win: true, cli: true}
+};
+{
+  const sc = P.get('screen') || 'servers';
+  if (sc === 'server') { S.ov = 'server'; }
+  else if (sc === 'services') S.ov = 'services';
+  else if (sc === 'service') { S.ov = 'services'; S.boot = 'service'; }
+  else if (sc === 'certs') S.ov = 'certs';
+  else if (sc === 'incident') { S.screen = 'history'; S.boot = 'incident'; }
+  else S.screen = ['servers', 'links', 'alerts', 'history', 'settings'].includes(sc) ? sc : 'servers';
+}
+function resolveTheme() { S.theme = S.themePref === 'system' ? (SYSDARK.matches ? 'dark' : 'light') : S.themePref; }
+resolveTheme();
+
+const CODE = {spb:'SPB', ams:'AMS', prg:'PRG', msk:'MSK', dorm:'DORM', sgp:'SGP'};
+const ORDER = ['spb', 'ams', 'prg', 'msk', 'dorm', 'sgp'];
+const FIX = {sgp:'Сингапур'};
+const OFFLINE_AT = '23:27';
+let BASE = null, CAT = null, HIST = null, RULES = {}, INC = [], CERTS = [], SJ = null, LIVE = {}, SER = {}, retry = 15, retrying = false;
+let NOW = 0, D0 = 0, DAYS = [];
+const DEV = [];
+
+/* ---------- utils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d = 0) => v == null ? '—' : v.toLocaleString('ru-RU', {minimumFractionDigits: d, maximumFractionDigits: d});
+const msk = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit'});
+const mskD = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'short'});
+const mskDL = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'long'});
+const mskDY = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'short', year:'numeric'});
+const nowT = () => msk.format(new Date());
+const lvl = v => v == null ? '' : v >= 90 ? 'bad' : v >= 78 ? 'warn' : 'ok';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const mskDay = t => Math.floor((t + 10800000) / 864e5) * 864e5 - 10800000;
+const fDT = t => `${mskD.format(t).replace('.', '')}, ${msk.format(t)}`;
+const fP = v => v >= 99.995 ? '100\u00A0%' : fmt(v, 2) + '\u00A0%';
+function fDur(m) {
+  m = Math.round(m); if (m < 1) return '< 1\u00A0мин'; if (m < 60) return m + '\u00A0мин';
+  const h = Math.floor(m / 60), mm = m % 60; if (h < 24) return h + '\u00A0ч' + (mm ? ' ' + mm + '\u00A0мин' : '');
+  const d = Math.floor(h / 24), hh = h % 24; return d + '\u00A0д' + (hh ? ' ' + hh + '\u00A0ч' : '');
+}
+const dSmall = s => s.replace(/(\d+)[ \u00A0](\S+)/g, '$1<small>\u00A0$2</small>');
+function dayLabel(d0) {
+  const t = mskDay(NOW); if (d0 === t) return 'Сегодня, ' + mskDL.format(d0); if (d0 === t - 864e5) return 'Вчера, ' + mskDL.format(d0); return mskDL.format(d0);
+}
+function range(s, e, open) {
+  const same = mskDay(s) === mskDay(e);
+  return `${fDT(s)} — ${open ? 'сейчас' : same ? msk.format(e) : fDT(e)}`;
+}
+const ICONS = {
+  dns:'<rect x="3" y="4" width="18" height="7" rx="2.5"/><rect x="3" y="13" width="18" height="7" rx="2.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  bell:'<path d="M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21.5h4"/>',
+  bellz:'<path d="M6 17v-6a6 6 0 0 1 9-5.2M18 11v6l1.5 2H8"/><path d="M10 21.5h4M3 3l18 18"/>',
+  hist:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/>',
+  tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  wifioff:'<path d="M3 3l18 18M8.5 8.8A12 12 0 0 0 2 13M5.5 12.5A8 8 0 0 1 10 10.3M16 10.5a8 8 0 0 1 2.5 2M13.5 17.5l-1.5 1.5-1.5-1.5a2.1 2.1 0 0 1 3 0z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  temp:'<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  mem:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7V4M11 7V4M15 7V4M7 20v-3M11 20v-3M15 20v-3"/>',
+  disk:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/>',
+  laptop:'<rect x="4.5" y="5" width="15" height="10.5" rx="2"/><path d="M2.5 19h19"/>',
+  term:'<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17h.01"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  server:'<rect x="3" y="4" width="18" height="7" rx="2.5"/><rect x="3" y="13" width="18" height="7" rx="2.5"/><path d="M7 7.5h.01M7 16.5h.01"/>'
+};
+const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24"${s ? ` style="font-size:${s}px"` : ''}>${ICONS[n]}</svg>`;
+const srvName = id => FIX[id] || BASE.servers.find(s => s.id === id)?.title || id;
+
+/* ---------- сервисы и сайты: сопоставление событий ---------- */
+const SYNTH_START = Date.parse('2026-12-01T20:27:00Z');   /* 23:27 по Москве */
+const DISK_START = Date.parse('2026-12-02T05:40:00Z');    /* 08:40 по Москве */
+const DOWNR = new Set(['TargetDown', 'BlackboxProbeFailed', 'HttpBadStatus', 'WgEasyDown']);
+const isDown = e => DOWNR.has(e.rule) || e.severity === 'critical' || /Down$/.test(e.rule);
+const RDESC = {
+  LlmgwFreeQuota80: 'ИИ-шлюз: бесплатный дневной лимит OpenAI израсходован больше чем на 80 % (обнулится в 03:00 МСК)',
+  LlmgwUpstreamErrors: 'ИИ-шлюз: больше половины обращений к провайдеру за 10 минут завершились ошибкой'
+};
+function ruleDesc(n) {
+  if (RDESC[n]) return RDESC[n];
+  const r = RULES[n]; if (!r) return n;
+  return r.description.replace(/«\{\{[^}]*\}\}»/g, '').replace(/\{\{[^}]*\}\}/g, '…').replace(/\s{2,}/g, ' ').replace(/ ,/g, ',');
+}
+let ITEMS = [], BYKEY = {}, BYHOST = {};
+const hostOf = u => { try { const x = new URL(u); return x.host + (x.pathname.length > 1 ? x.pathname.replace(/\/$/, '') : ''); } catch { return u; } };
+function buildItems() {
+  ITEMS = []; BYKEY = {}; BYHOST = {};
+  SJ.services.forEach(x => {
+    const server = x.server || 'dorm', [nm] = x.title.split(' · ');
+    const key = x.job === 'blackbox_ssh' ? 'blackbox_ssh:' + (x.server || 'git') : x.job;
+    const it = {key, kind: 'svc', name: x.server ? nm : x.title, sub: '', server, group: server, up: x.up};
+    ITEMS.push(it); BYKEY[key] = it;
+  });
+  SJ.sites.forEach(x => {
+    const h = hostOf(x.id), it = {key: h, kind: 'site', name: x.title, sub: '', server: null, group: 'sites', up: x.up, ms: x.responseMs, cert: x.certExpiresAt ? (Date.parse(x.certExpiresAt) - NOW) / 864e5 : null, url: x.id};
+    ITEMS.push(it); BYKEY[h] = it; BYHOST[h] = h;
+  });
+}
+const WGMAP = {'wg.deev.su': 'wg-easy', 'prgwg.deev.su': 'wg-easy-prg', 'sgpwg.deev.su': 'wg-easy-sgp'};
+function mapEvent(e) {
+  const r = e.rule, t = e.target;
+  if (['VpnEntryDown', 'VpnEntryDownExtra', 'VpnSubscriptionUnavailable'].includes(r)) return 'remnawave_msk';
+  if (r === 'VpnProbeBroken') return 'other:vpnprobe';
+  if (r === 'VpnBotDownloadLinkBroken') return 'other:botlinks';
+  if (r.startsWith('Davi')) return 'davi.deev.su';
+  if (r.startsWith('Llmgw')) return 'llmgw';
+  if (r.startsWith('YDisk')) return 'panel';
+  if ((r === 'TargetDown' || r === 'WgEasyDown') && WGMAP[t]) return WGMAP[t];
+  let m;
+  if ((m = t.match(/^(\w+):31415 \(SSH\)$/))) return 'blackbox_ssh:' + m[1];
+  if ((m = t.match(/^(\w+):9100$/))) return 'node_' + m[1];
+  if ((m = t.match(/^(\w+):9180$/))) return 'caddy_' + m[1];
+  if (t === 'dorm:9187') return 'postgresql_dorm';
+  if (t === 'dorm:443') return 'caddy_dorm';
+  if (t === 'msk:3001') return 'remnawave_msk';
+  if (t === 'git.deev.su:27182') return 'blackbox_ssh:git';
+  if (t === '127.0.0.1:9212') return 'finance_dorm';
+  if (t === '10.0.0.3:8320') return 'llmgw';
+  if (BYHOST[t]) return t;
+  return 'other:' + t;
+}
+const OTHER = {
+  'other:vpnprobe': ['Проверка VPN с dorm', 'сама проверка, не VPN'],
+  'other:botlinks': ['Ссылки скачивания в боте VPN', 'кнопки «Как подключиться»']
+};
+function merge(list) {
+  const a = list.map(e => ({s: Math.max(e.s, D0), e: Math.max(e.e2, e.s + 60000), open: !!e.open, rules: new Set([e.rule])})).filter(x => x.e > D0).sort((x, y) => x.s - y.s);
+  const out = [];
+  a.forEach(x => { const l = out[out.length - 1];
+    if (l && x.s <= l.e) { l.e = Math.max(l.e, x.e); l.open = l.open || x.open; x.rules.forEach(r => l.rules.add(r)); } else out.push(x); });
+  return out;
+}
+const ovl = (ivs, a, b) => ivs.reduce((s, x) => s + Math.max(0, Math.min(x.e, b) - Math.max(x.s, a)), 0) / 60000;
+const CACHE = {};
+const SVC = () => { const b = S.state === 'bad'; return CACHE[b] || (CACHE[b] = computeSvc(b)); };
+function computeSvc(bad) {
+  const items = ITEMS.map(i => ({...i, ev: []})), by = Object.fromEntries(items.map(i => [i.key, i]));
+  const evs = HIST.events.map(e => ({...e, s: Date.parse(e.start), e2: e.open ? NOW : Date.parse(e.end)}));
+  if (bad) evs.push({rule: 'BlackboxProbeFailed', target: 'sgp:31415 (SSH)', severity: 'critical', s: SYNTH_START, e2: NOW, open: true, synth: true},
+                    {rule: 'TargetDown', target: 'sgp:9100', severity: 'critical', s: SYNTH_START, e2: NOW, open: true, synth: true});
+  evs.forEach(e => {
+    const k = e.k = mapEvent(e);
+    if (!by[k]) { const o = OTHER[k] || [k.slice(6), 'нет в текущем списке']; by[k] = {key: k, kind: 'other', name: o[0], sub: o[1], server: null, group: 'other', ev: []}; items.push(by[k]); }
+    by[k].ev.push(e);
+  });
+  const winMin = (NOW - D0) / 60000;
+  items.forEach(it => {
+    const down = merge(it.ev.filter(isDown)), deg = merge(it.ev.filter(e => !isDown(e)));
+    it.days = DAYS.map(d0 => { const d1 = d0 + 864e5, dm = ovl(down, d0, d1), gm = ovl(deg, d0, d1);
+      return {d0, down: dm, deg: gm, n: it.ev.filter(e => e.s >= d0 && e.s < d1).length, c: dm >= 20 ? 'b' : (dm > 0 || gm > 0) ? 'w' : ''}; });
+    it.downMin = down.reduce((s, x) => s + (x.e - x.s) / 60000, 0);
+    it.av = 100 * (1 - it.downMin / winMin);
+    it.nowDown = down.some(x => x.open); it.nowDeg = deg.some(x => x.open);
+    it.stale = bad && it.server === 'sgp' && !it.nowDown;
+    if (it.stale) it.days[DAYS.length - 1].c = 'n';
+    it.ivs = [...down.map(x => ({...x, kind: 'down'})), ...deg.map(x => ({...x, kind: 'deg'}))].sort((a, b) => b.s - a.s);
+    it.failN = down.length;
+    const closed = down.filter(x => !x.open);
+    it.mttr = closed.length ? closed.reduce((s, x) => s + (x.e - x.s) / 60000, 0) / closed.length : null;
+    it.last = down.length ? Math.max(...down.map(x => x.s)) : null;
+    it.prob = down.length > 0;
+    it.downIv = down;
+  });
+  // Сводка — только по нынешним сервисам и сайтам: снятые с мониторинга («Прочее») не тянут доступность вниз.
+  const cur = items.filter(i => i.kind !== 'other'), sites = cur.filter(i => i.kind === 'site');
+  // Простой — время, когда не работало хоть что-то: интервалы объединяются, а не складываются.
+  const wall = merge(cur.flatMap(i => i.downIv.map(x => ({...x, s: x.s, e2: x.e}))));
+  const sum = {
+    n: cur.length, av: cur.reduce((s, i) => s + i.av, 0) / cur.length, fails: cur.reduce((s, i) => s + i.failN, 0),
+    down: wall.reduce((s, x) => s + (x.e - x.s) / 60000, 0), ms: sites.reduce((s, i) => s + i.ms, 0) / sites.length,
+    now: cur.filter(i => i.nowDown).length
+  };
+  return {items, sum, by};
+}
+const activeAlerts = () => S.state === 'bad' ? [
+  {id: 'a1', rule: 'TargetDown', sev: 'critical', title: 'Сингапур не отвечает', server: 'sgp', since: SYNTH_START, key: 'node_sgp',
+   extra: 'SSH и агент мониторинга на sgp молчат с ' + OFFLINE_AT + '.'},
+  {id: 'a2', rule: 'DiskSpaceLow', sev: 'warning', title: 'Диск заполнен на 91 %', server: 'dorm', since: DISK_START, key: 'node_dorm',
+   extra: 'Раздел /srv: осталось около 9 %, порог — 10 %.'}] : [];
+const alertsList = activeAlerts;
+
+/* ---------- data layer ---------- */
+function curServers() {
+  return BASE.servers.map(s => {
+    const l = LIVE[s.id] || {};
+    let o = {...s, ...l, title: FIX[s.id] || s.title};
+    if (S.state === 'bad') {
+      if (s.id === 'sgp') o = {...o, online:false, cpu:null, ram:null, disk:null, swap:null, load1:null, tempC:null, problems:['Не отвечает'], healthy:false};
+      if (s.id === 'dorm') { o.disk = 91; o.problems = ['Диск заполнен на 91 %']; o.healthy = false; }
+    }
+    return o;
+  });
+}
+function summary() {
+  const sv = curServers(), C = SVC(), svcs = C.items.filter(i => i.kind === 'svc'), sites = C.items.filter(i => i.kind === 'site');
+  const cert = Math.min(...CERTS.map(c => c.daysLeft));
+  return {on: sv.filter(s => s.online).length, tot: sv.length, up: svcs.filter(i => !i.nowDown).length, st: svcs.length,
+          sup: sites.filter(i => !i.nowDown).length, sst: sites.length, cert: Math.round(cert), al: activeAlerts().length, links: CAT.items.length};
+}
+function uptime(boot) {
+  const ms = Date.now() - new Date(boot).getTime(), h = ms / 36e5;
+  return h >= 48 ? Math.floor(h / 24) + ' д' : Math.max(1, Math.floor(h)) + ' ч';
+}
+function initLive() {
+  BASE.servers.forEach(s => LIVE[s.id] = {cpu:s.cpu, ram:s.ram, disk:s.disk, swap:s.swap, load1:s.load1, tempC:s.tempC});
+}
+/* мягкий шум: стремится к базовому значению, без скачков */
+function perturb() {
+  BASE.servers.forEach(s => {
+    const l = LIVE[s.id]; if (s.cpu == null) return;
+    l.cpu = clamp(l.cpu + rnd(-1.5, 1.5) + (s.cpu - l.cpu) * .25, .8, 96);
+    l.ram = clamp(l.ram + rnd(-.3, .3) + (s.ram - l.ram) * .3, 5, 97);
+    if (l.load1 != null) l.load1 = Math.max(0, +(l.load1 + rnd(-.03, .03) + (s.load1 - l.load1) * .3).toFixed(2));
+    if (l.tempC != null) l.tempC = clamp(l.tempC + rnd(-.6, .6) + (s.tempC - l.tempC) * .3, 40, 70);
+  });
+}
+
+/* ---------- animated bindings: глобальный кеш последних значений ---------- */
+const VC = new Map(), VCP = new Map();
+let vcT = 0;
+function vcSet(key, v) { VCP.set(key, v); if (!vcT) vcT = setTimeout(() => { VCP.forEach((x, k) => VC.set(k, x)); VCP.clear(); vcT = 0; }, 0); }
+function setNum(el, v, d, key) {
+  if (v == null) { cancelAnimationFrame(el._r); el.textContent = '—'; el._shown = null; return; }
+  let from = el._shown;
+  if (from == null) from = VC.has(key) ? VC.get(key) : 0;
+  vcSet(key, v); cancelAnimationFrame(el._r);
+  if (RM || STILL || from === v) { el._shown = v; el.textContent = fmt(v, d); return; }
+  if (el._shown == null) el.textContent = fmt(from, d);
+  const t0 = performance.now(), dur = 700, f0 = from;
+  const step = () => { const p = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el._shown = f0 + (v - f0) * e; el.textContent = fmt(el._shown, d);
+    if (p < 1) el._r = requestAnimationFrame(step); else { el._shown = v; } };
+  el._shown = f0; el._r = requestAnimationFrame(step);
+}
+function setLevel(el, v, key, t) {
+  const to = v == null ? 0 : v, prop = t === 'ring' ? 'strokeDasharray' : 'width', f = x => t === 'ring' ? `${Math.max(.001, x * .75)} 100` : x + '%';
+  el.dataset.lvl = lvl(v);
+  if (el._lv == null) {
+    const from = VC.has(key) ? VC.get(key) : 0;
+    if (!STILL && from !== to) { el.style.transition = 'none'; el.style[prop] = f(from); void el.getBoundingClientRect(); el.style.transition = ''; }
+  }
+  el.style[prop] = f(to); el._lv = to;
+  if (v != null) vcSet(key, v);
+}
+function sync(root) {
+  const M = Object.fromEntries(curServers().map(s => [s.id, s]));
+  root.querySelectorAll('[data-b]').forEach(el => {
+    const key = el.dataset.b, [k, id] = key.split('|'), v = M[id]?.[k], t = el.dataset.t;
+    if (t === 'num') setNum(el, v, +(el.dataset.d || 0), key); else setLevel(el, v, key, t);
+  });
+}
+
+/* ---------- builders ---------- */
+const ring = (id, k = 'cpu', label = 'процессор', size) => `<div class="ring"${size ? ` style="width:${size}px;height:${size}px"` : ''}><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42" pathLength="100"/><circle class="val" cx="50" cy="50" r="42" pathLength="100" data-b="${k}|${id}" data-t="ring"/></svg><div class="c"><div class="n"><span data-b="${k}|${id}" data-t="num">0</span><small>%</small></div><div class="l">${label}</div></div></div>`;
+const barRow = (id, k, lb) => `<div class="bar k-${k}"><span class="lb">${lb}</span><div class="tr"><i data-b="${k}|${id}" data-t="bar"></i></div><span class="v"><span data-b="${k}|${id}" data-t="num">0</span> %</span></div>`;
+function statusOf(s) { return !s.online ? 'bad' : s.problems.length ? 'warn' : 'ok'; }
+function problemChip(s) {
+  if (!s.online) return `<span class="chip bad">${ic('warn')}Не отвечает</span>`;
+  if (s.problems.length) return `<span class="chip warn">${ic('warn')}${esc(s.problems[0])}</span>`;
+  return `<span class="chip ok">${ic('check')}Всё в порядке</span>`;
+}
+function serverCard(s, i) {
+  const st = statusOf(s), cls = !s.online ? 'down' : s.problems.length ? 'bad' : '';
+  const body = s.online ? `<div class="mid">${ring(s.id)}<div class="bars">${barRow(s.id, 'ram', 'Память')}${barRow(s.id, 'disk', 'Диск')}${s.swap != null ? barRow(s.id, 'swap', 'Подкачка') : ''}</div></div>`
+    : `<div class="none">Показателей нет: сервер не отвечает с ${OFFLINE_AT}</div>`;
+  const chips = s.online ? `<span class="chip">${ic('clock')}${uptime(s.bootTime)}</span><span class="chip">${ic('bolt')}<span data-b="load1|${s.id}" data-t="num" data-d="2">0</span></span>${s.tempC != null ? `<span class="chip">${ic('temp')}<span data-b="tempC|${s.id}" data-t="num">0</span>°C</span>` : ''}` : '';
+  return `<button class="scard press rise ${cls}" style="--i:${i}" data-act="open" data-id="${s.id}" data-card="${s.id}"><div class="top"><span class="code">${CODE[s.id]}</span><span class="nm">${esc(s.title)}</span><span class="sd ${st === 'ok' ? '' : st}"></span></div>${body}<div class="chips">${chips}${problemChip(s)}</div></button>`;
+}
+function incWeek() { const from = NOW - 7 * 864e5; return incList().filter(x => x.open || (x.e ?? x.s) >= from || x.s >= from).length; }
+function tiles(sm, start = 0) {
+  const certWarn = sm.cert < 14;
+  const wn = incWeek(), pl = wn % 10 === 1 && wn !== 11 ? 'инцидент' : (wn % 10 >= 2 && wn % 10 <= 4 && (wn < 10 || wn > 20)) ? 'инцидента' : 'инцидентов';
+  return `<button class="tile t1 press rise" style="--i:${start}" data-act="nav" data-v="history" data-tile="history"><span class="ti">${ic('hist')}</span><span class="tv">${wn}</span><span class="tl">${pl} за неделю</span><span class="go">${ic('chev')}</span></button>
+  <button class="tile t2 ${certWarn ? 'warn' : ''} press rise" style="--i:${start + 1}" data-act="ov" data-v="certs" data-tile="certs"><span class="ti">${ic('lock')}</span><span class="tv">${sm.cert}<small> д</small></span><span class="tl">до ближайшего сертификата</span><span class="go">${ic('chev')}</span></button>
+  <button class="tile t3 ${sm.al ? 'hot' : ''} press rise" style="--i:${start + 2}" data-act="nav" data-v="alerts"><span class="ti">${ic('bell')}</span><span class="tv">${sm.al}</span><span class="tl">${sm.al ? (sm.al === 1 ? 'активный алерт' : 'активных алерта') : 'активных алертов'}</span><span class="go">${ic('chev')}</span></button>
+  <button class="tile t4 press rise" style="--i:${start + 3}" data-act="nav" data-v="links"><span class="ti">${ic('globe')}</span><span class="tv">${sm.links}</span><span class="tl">сайтов и админок</span><span class="go">${ic('chev')}</span></button>`;
+}
+function banner(sm, ph) {
+  if (S.state === 'bad' && ph) return `<div class="banner warn rise"><span class="bi">${ic('warn')}</span><div class="bt"><b>Есть сбой · 2 алерта</b>Сингапур молчит, диск на 91 %</div><button class="bb press" data-act="nav" data-v="alerts">Алерты</button></div>`;
+  if (S.state === 'bad') return `<div class="banner warn rise"><span class="bi">${ic('warn')}</span><div class="bt"><b>Есть сбой · ${sm.al} активных алерта</b>Сингапур не отвечает, на домашнем сервере диск заполнен на 91 %</div><button class="bb press" data-act="nav" data-v="alerts">Алерты</button></div>`;
+  if (S.state === 'offline') return `<div class="banner off rise"><span class="bi">${ic('wifioff')}</span><div class="bt"><b>Нет связи с API</b>Сохранённые данные от ${OFFLINE_AT} · <span data-retry>${retryText()}</span></div><button class="bb press" data-act="retry">Повторить</button></div>`;
+  return '';
+}
+const retryText = () => retrying ? 'подключаюсь…' : `повтор через ${retry} с`;
+function liveChip() {
+  if (S.state === 'bad') return `<span class="live bad"><i></i>Есть сбой</span>`;
+  if (S.state === 'offline') return `<span class="live off"><i></i>Нет сети</span>`;
+  return `<span class="live"><i></i>В сети</span>`;
+}
+const updText = () => S.state === 'offline' ? `данные от ${OFFLINE_AT}` : `обновлено в ${nowT()}`;
+const updSpan = () => `<span data-upd>${updText()}</span>`;
+const aHead = (dv) => dv.kind === 'phone' ? `<div class="abar"><button class="logo press" data-act="refresh" title="Обновить">${ic('bell')}</button><span class="nm">Rynda</span><span class="sp"></span>${liveChip()}</div>` : '';
+
+function svcCard() {
+  const C = SVC(), sm = C.sum, off = S.state === 'offline', now = C.items.filter(i => i.nowDown);
+  const chips = now.length ? now.map(i => `<span class="chip bad">${ic('warn')}${esc(i.name)}${i.server ? ' · ' + CODE[i.server] : ''}</span>`).join('')
+    : `<span class="chip ok">${ic('check')}Все отвечают</span><span class="chip">${sm.fails} ${sm.fails % 10 === 1 && sm.fails !== 11 ? 'сбой' : 'сбоев'} за 30 дней</span><span class="chip">${ic('clock')}ответ сайтов ${Math.round(sm.ms)} мс</span>`;
+  return `<button class="panel scs press rise" style="--i:8" data-act="ov" data-v="services" data-tile="services2"><div class="scs-t"><span class="ti">${ic('layers')}</span><div><b>Сервисы и сайты</b><span class="s">${off ? 'сохранённые данные' : now.length ? `не отвечает: ${now.length}` : `${sm.n} из ${sm.n} отвечают`} · за 30 дней ${fP(sm.av)}</span></div><span class="go">${ic('chev')}</span></div><div class="chips">${chips}</div></button>`;
+}
+
+function viewServers(dv) {
+  const sm = summary(), sv = curServers(), phone = dv.kind === 'phone';
+  const heroCls = S.state === 'bad' ? 'bad' : S.state === 'offline' ? 'off' : '';
+  const heroSub = S.state === 'bad' ? 'Нужно внимание: два замечания' : S.state === 'offline' ? 'По последним данным' : 'Всё спокойно';
+  const hero = `<div class="hero ${heroCls} rise" style="--i:1"><div class="big"><span>${sm.on}</span><small>/${sm.tot}</small></div><div class="tx">серверов в сети<span>${heroSub}</span><div class="dots">${sv.map(s => `<i class="${s.online ? '' : 'x'}"></i>`).join('')}</div></div></div>`;
+  const head = phone
+    ? `<div class="abar"><button class="logo press" data-act="refresh" title="Обновить">${ic('bell')}</button><span class="nm">Rynda</span><span class="sp"></span>${liveChip()}</div>
+       <div class="content"><div class="h1 rise">Серверы</div><div class="sub rise" style="--i:1">${updSpan()}</div>${banner(sm, true)}<div style="height:14px"></div>${hero}`
+    : `<div class="content"><div class="dhead"><div><div class="h1">Серверы</div><div class="sub">${updSpan()} · данные обновляются сами</div></div><div class="r">${liveChip()}</div></div>${banner(sm)}<div style="height:12px"></div>`;
+  let html = head;
+  if (phone) {
+    html += `<div class="sec"><h2>Узлы</h2><span class="cnt" id="cnt">1 из ${sv.length}</span></div>
+      <div class="car" id="car">${sv.map((s, i) => serverCard(s, i + 2)).join('')}</div><div class="dots" id="dots">${sv.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <div class="sec"><h2>Быстрый доступ</h2></div><div class="tiles">${tiles(sm, 3)}</div>
+      <div class="sec" id="svc-sec"><h2>Сервисы</h2></div>${svcCard()}</div>`;
+  } else {
+    html += `<div class="bento"><div style="display:flex">${hero.replace('class="hero', 'style="flex:1" class="hero')}</div><div class="tiles">${tiles(sm, 2)}</div></div>
+      <div class="grid">${sv.map((s, i) => serverCard(s, i + 4)).join('')}</div>
+      <div class="sec" id="svc-sec" style="margin-top:24px"><h2>Сервисы</h2></div>${svcCard()}</div>`;
+  }
+  return html;
+}
+
+/* links */
+const HUES = [24, 160, 205, 268, 340, 45, 120, 300];
+function hl(text, q) {
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function flower(sz, fill) {
+  let d = ''; const n = 8, R = 44, a = 5.5;
+  for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2, r = R + a * Math.cos(n * t); d += (i ? 'L' : 'M') + (50 + r * Math.cos(t)).toFixed(2) + ' ' + (50 + r * Math.sin(t)).toFixed(2); }
+  return `<svg class="flower" viewBox="0 0 100 100"><path d="${d}Z" fill="${fill}"/></svg>`;
+}
+function linkList() {
+  const q = S.q.trim(), ql = q.toLowerCase(), G = CAT.groups, gi = Object.fromEntries(G.map((g, i) => [g.id, i]));
+  const items = CAT.items.filter(it => (S.group === 'all' || it.groupId === S.group) &&
+    (!ql || (it.title + ' ' + it.url + ' ' + it.tags.join(' ') + ' ' + (it.note || '') + ' ' + G[gi[it.groupId]].title).toLowerCase().includes(ql)));
+  if (!items.length) return `<div class="empty rise"><div class="blob" style="width:120px;height:120px">${flower(120, 'var(--c3)')}<span class="ic" style="font-size:44px;color:var(--mute)">${ic('search')}</span></div><h3>Ничего не нашлось</h3>По запросу «${esc(q)}» ссылок нет. Попробуйте часть названия или домена.</div>`;
+  const off = S.state === 'offline'; let n = 0;
+  const row = it => {
+    const h = HUES[gi[it.groupId]], d = hostOf(it.url), st = off ? 'nul' : it.status === 'ok' ? 'ok' : it.status === 'down' ? 'down' : 'nul';
+    const tt = off ? 'нет связи' : it.status === 'ok' ? 'открывается' : it.status === 'down' ? 'не отвечает' : 'не проверяется';
+    return `<a class="lk press rise" style="--i:${Math.min(n++, 10)};--h:${h}" href="${esc(it.url)}" target="_blank" rel="noopener"><span class="lf">${esc(it.title.trim()[0].toUpperCase())}</span><div class="lm"><div class="lt">${hl(it.title, q)}</div><div class="ld">${hl(d, q)}</div>${it.tags.length ? `<div class="tg">${it.tags.map(t => `<span>${hl(t, q)}</span>`).join('')}</div>` : ''}</div><span class="st ${st}" title="${tt}"></span><span class="ex">${ic('ext')}</span></a>`;
+  };
+  const byG = G.map(g => ({g, its: items.filter(i => i.groupId === g.id).sort((a, b) => a.sort - b.sort)})).filter(x => x.its.length);
+  return byG.map(x => `${S.group === 'all' ? `<div class="gh">${esc(x.g.title)} <b>${x.its.length}</b></div>` : ''}<div class="lrows">${x.its.map(row).join('')}</div>`).join('');
+}
+function viewLinks(dv) {
+  const phone = dv.kind === 'phone', sm = summary();
+  const cnt = g => CAT.items.filter(i => g === 'all' || i.groupId === g).length;
+  const chips = [{id:'all', title:'Все'}, ...CAT.groups].map(g => `<button class="fc press ${S.group === g.id ? 'on' : ''}" data-act="chip" data-id="${g.id}">${esc(g.title)} <b>${cnt(g.id)}</b></button>`).join('');
+  const head = phone ? `${aHead(dv)}<div class="content"><div class="h1 rise">Сайты и админки</div><div class="sub rise" style="--i:1">${CAT.items.length} ссылки · 8 групп</div>${banner(sm, true)}`
+    : `<div class="content"><div class="dhead"><div><div class="h1">Сайты и админки</div><div class="sub">${CAT.items.length} ссылки в ${CAT.groups.length} группах</div></div><div class="r">${liveChip()}</div></div>${banner(sm)}`;
+  return head + `<label class="search rise ${S.q ? 'has' : ''}" style="--i:1">${ic('search')}<input type="search" placeholder="Название, адрес или метка" value="${esc(S.q)}" data-in="q" autocomplete="off"><button class="clr" data-act="clrq" type="button">${ic('x')}</button></label>
+    <div class="hsw bleed rise" style="--i:2"><div class="fchips fstretch hs">${chips}</div><i class="fd l"></i><i class="fd r"></i></div>
+    <div class="legend"><span><i class="st ok"></i>открывается</span><span><i class="st down"></i>не отвечает</span><span><i class="st nul"></i>не проверяется</span></div>
+    <div id="lres">${linkList()}</div></div>`;
+}
+
+/* ---------- экран «Сервисы и сайты» ---------- */
+function filteredItems() {
+  const C = SVC();
+  return C.items.filter(i => {
+    if (S.skind === 'svc' && i.kind !== 'svc') return false;
+    if (S.skind === 'site' && i.kind !== 'site') return false;
+    if (S.skind === 'prob' && !i.prob) return false;
+    if (S.ssrv !== 'all' && i.server !== S.ssrv) return false;
+    return true;
+  });
+}
+function dotOf(i) { return i.nowDown ? 'bad' : i.stale ? 'off' : i.nowDeg ? 'warn' : ''; }
+function svcRow(i) {
+  const cd = i.cert == null ? null : Math.round(i.cert), cc = cd == null ? '' : cd < 14 ? 'cb' : cd < 30 ? 'cw' : '';
+  const meta = i.kind === 'site' ? `<span class="sm2">${i.ms} мс${cd != null ? ` · сертификат <span class="${cc}">${cd} д</span>` : ''}</span>` : '';
+  return `<button class="sr press" data-act="svc" data-k="${esc(i.key)}"><i class="sdot ${dotOf(i)}"></i><div class="sn"><b>${esc(i.name)}</b>${i.sub ? `<em>${esc(i.sub)}</em>` : ''}${meta}</div><div class="dbars">${i.days.map(d => `<i class="${d.c}"></i>`).join('')}</div><span class="sa ${i.av < 95 ? 'b' : i.av < 99.5 ? 'w' : ''}">${fP(i.av)}</span></button>`;
+}
+function svcList() {
+  const items = filteredItems();
+  if (!items.length) return `<div class="empty rise"><div class="blob" style="width:120px;height:120px">${flower(120, 'var(--c3)')}<span class="ic" style="font-size:44px;color:var(--ter)">${ic('check')}</span></div><h3>Здесь пусто</h3>Под выбранные фильтры ничего не попало.</div>`;
+  const sorter = (a, b) => (b.nowDown - a.nowDown) || a.name.localeCompare(b.name, 'ru');
+  const groups = [...ORDER.map(c => [c, CODE[c] + ' · ' + srvName(c)]), ['sites', 'Сайты'], ['other', 'Прочее']];
+  const note = {other: 'проверки и цели, которых нет в текущем списке'};
+  return groups.map(([g, t]) => { const its = items.filter(i => i.group === g).sort(sorter); if (!its.length) return '';
+    return `<div class="gh">${esc(t)} <b>${its.length}</b>${note[g] ? `<span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.8">${note[g]}</span>` : ''}</div><div class="srows">${its.map(svcRow).join('')}</div>`; }).join('');
+}
+function viewServices(dv) {
+  const phone = dv.kind === 'phone', C = SVC(), sm = C.sum, off = S.state === 'offline';
+  const cnt = f => C.items.filter(f).length;
+  const kinds = [['all', 'Все', C.items.length], ['svc', 'Сервисы', cnt(i => i.kind === 'svc')], ['site', 'Сайты', cnt(i => i.kind === 'site')], ['prob', 'С проблемами', cnt(i => i.prob)]];
+  const kch = kinds.map(([k, t, n]) => `<button data-act="skind" data-v="${k}" class="${S.skind === k ? 'on' : ''}">${t} <b>${n}</b></button>`).join('');
+  const srvLbl = S.ssrv === 'all' ? 'все' : CODE[S.ssrv];
+  const heroCls = off ? 'off' : sm.now ? 'bad' : '';
+  const hero = `<div class="hero stack ${heroCls} rise" style="--i:1"><div class="big"><span>${fmt(sm.av, 2)}</span><small>%</small></div><div class="tx">доступность за 30 дней<span>по ${sm.n} сервисам и сайтам</span></div></div>`;
+  const tl = (cls, ico, v, l, i) => `<div class="tile ${cls} rise" style="--i:${i}"><span class="ti">${ic(ico)}</span><span class="tv">${v}</span><span class="tl">${l}</span></div>`;
+  const tl4 = [
+    tl('t1', 'warn', sm.fails, 'сбоев за 30 дней', 2),
+    tl('t2', 'clock', dSmall(fDur(sm.down)), 'что-то не работало', 3),
+    tl('t3', 'bolt', `${Math.round(sm.ms)}<small> мс</small>`, 'среднее время ответа сайтов', 4),
+    tl(`t4 ${sm.now ? 'hotx' : ''}`, 'wifioff', sm.now, sm.now ? 'не отвечает сейчас' : 'сейчас не отвечает', 5)].join('');
+  const head = phone ? `<div class="dhd"><button class="back press" data-act="back">${ic('back')}Назад</button><span style="flex:1"></span>${liveChip()}</div>` : `<div class="dhd"><button class="back press" data-act="back">${ic('back')}Назад</button><span style="flex:1"></span>${liveChip()}</div>`;
+  const body = phone ? `${hero}<div class="tiles stiles" style="margin-top:12px">${tl4}</div>`
+    : `<div class="bento" style="margin-bottom:14px"><div style="display:flex">${hero.replace('class="hero', 'style="flex:1" class="hero')}</div><div class="tiles stiles">${tl4}</div></div>`;
+  return `<div class="scroll">${head}<div class="content ${off ? 'is-off' : ''}" style="padding-top:6px"><div class="dtitle"><div class="h1 rise">Сервисы и сайты</div><div class="sub rise" style="--i:1">${cnt(i => i.kind === 'svc')} сервисов и ${cnt(i => i.kind === 'site')} сайтов · ${off ? 'данные от ' + OFFLINE_AT : 'история за 30 дней'}</div></div>
+    ${off ? banner(summary()) : ''}<div style="height:12px"></div>${body}
+    <div class="frow rise" style="--i:6"><div class="hsw pill ksw"><div class="seg ksg hs" id="kch">${kch}</div><i class="fd l"></i><i class="fd r"></i></div><div class="srvwrap"><button class="srvchip press ${S.ssrv !== 'all' ? 'on' : ''}" data-act="srvmenu" aria-haspopup="true">Сервер: ${srvLbl}<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
+    <div class="lgd one rise" style="--i:7"><span><i></i>норма</span><span><i class="w"></i>медленно</span><span><i class="b"></i>простой</span><span><i class="n"></i>нет данных</span></div>
+    <div id="slist">${svcList()}</div></div></div>`;
+}
+
+function srvItems(kind) {
+  const h = kind === 'h', cur = h ? S.hsrv : S.ssrv, codes = h ? ORDER.filter(c => incList().some(x => x.server === c)) : ORDER;
+  return [['all', 'Все серверы', ''], ...codes.map(c => [c, CODE[c], srvName(c)])].map(([k, t, n]) => `<button class="mi press ${cur === k ? 'on' : ''}" data-act="${h ? 'hsrv' : 'ssrv'}" data-v="${k}"><b>${t}</b>${n ? `<span>${esc(n)}</span>` : ''}<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
+}
+function srvSheet(kind) {
+  return `<div class="sh-h"><div style="flex:1"><h3>Сервер</h3></div><button class="sx2" data-act="closesheet">${ic('x')}</button></div><div class="sb"><div class="mlist">${srvItems(kind)}</div></div>`;
+}
+/* карточка сервиса (лист) */
+function svcSheet() {
+  const C = SVC(), it = C.by[S.svc] || C.by['mb.deev.su'], off = S.state === 'offline';
+  const st = it.nowDown ? ['bad', 'Не отвечает'] : it.stale ? ['warn', 'Нет данных'] : it.nowDeg ? ['warn', 'Отвечает медленно'] : ['ok', 'В норме'];
+  const bars = it.days.map(d => {
+    const t = `${mskDL.format(d.d0)}|${d.down ? 'простой ' + fDur(d.down) : d.deg ? 'ухудшение ' + fDur(d.deg) : d.c === 'n' ? 'нет данных' : 'без сбоев'}|${d.n ? 'срабатываний: ' + d.n : 'срабатываний нет'}`;
+    return `<i class="${d.c}" data-t="${esc(t)}"></i>`; }).join('');
+  const nIv = it.ivs.length, shown = S.ivAll ? it.ivs : it.ivs.slice(0, 8);
+  const iv = x => { const rs = [...x.rules], first = rs.sort((a, b) => (RULES[b]?.severity === 'critical') - (RULES[a]?.severity === 'critical'))[0];
+    return `<div class="iv ${x.kind === 'deg' ? 'w' : ''}"><span class="ib"></span><div class="im"><div class="it">${esc(x.kind === 'deg' ? 'Ухудшение: ' + ruleDesc(first) : ruleDesc(first))}</div><div class="id">${range(x.s, x.e, x.open)}${x.open ? ' · идёт сейчас' : ''}<br>${rs.map(esc).join(', ')}</div></div><div class="idur">${fDur((x.e - x.s) / 60000)}<small>${x.kind === 'deg' ? 'медленно' : 'простой'}</small></div></div>`; };
+  const tiles = [
+    ['Доступность', fP(it.av), 'check', '', 'за 30 дней'], ['Простой', it.downMin ? fDur(it.downMin) : 'нет', 'clock', '', 'суммарный простой за 30 дней'],
+    ['Восстановление', it.mttr == null ? '—' : fDur(it.mttr), 'refresh', '', 'среднее время восстановления'],
+    ['Последний сбой', it.last ? mskD.format(it.last).replace('.', '') : 'не было', 'warn', '', 'дата последнего сбоя']];
+  if (it.kind === 'site') { tiles.push(['Время ответа', it.ms + ' мс', 'bolt', '', 'среднее время ответа сайта'], ['Сертификат', Math.round(it.cert) + ' д', 'lock', it.cert < 14 ? 'bad' : it.cert < 30 ? 'warn' : '', 'до окончания сертификата']); }
+  return `<div class="sh-h"><div style="flex:1;min-width:0"><h3>${esc(it.name)}</h3><div class="chips" style="margin-top:8px">${it.server ? `<span class="code">${CODE[it.server]}</span>` : ''}<span class="chip ${st[0]}">${st[1]}</span>${it.kind === 'site' ? `<span class="chip">${ic('globe')}${esc(it.key)}</span>` : it.sub ? `<span class="chip">${esc(it.sub)}</span>` : ''}</div></div><button class="sx2" data-act="closesheet">${ic('x')}</button></div>
+  <div class="sb"><div class="tiles2 ${tiles.length > 4 ? 'n6' : 'n4'}">${tiles.map(([l, v, i, c, h]) => `<div class="m ${c}" title="${h}"><span class="ml">${ic(i)}${l}</span><div class="mv" style="font-size:${v.length > 9 ? 16 : 20}px">${v}</div></div>`).join('')}</div>
+  <h4>Простой по дням <span>30 дней, время московское</span></h4>
+  <div class="dbars lg" data-big>${bars}<div class="dtip"></div></div>
+  <div class="dax"><span>${mskD.format(DAYS[0]).replace('.', '')}</span><span>${mskD.format(DAYS[14]).replace('.', '')}</span><span>сегодня</span></div>
+  <div class="lgd" style="padding-top:10px"><span><i></i>норма</span><span><i class="w"></i>медленно</span><span><i class="b"></i>простой</span><span><i class="n"></i>нет данных</span></div>
+  <h4>Интервалы <span>${nIv ? nIv + (nIv % 10 === 1 && nIv !== 11 ? ' запись' : ' записей') : 'пока пусто'}</span></h4>
+  ${nIv ? `<div class="ivs">${shown.map(iv).join('')}</div>${nIv > 8 && !S.ivAll ? `<div class="more"><button class="btn sm" data-act="ivall">Показать все ${nIv}</button></div>` : ''}` : `<div class="empty" style="padding:18px"><b style="color:var(--text);font-size:16px">За 30 дней сбоев не было</b>Сервис отвечал без перебоев.</div>`}</div>`;
+}
+
+/* ---------- алерты ---------- */
+function histEvents() {
+  const C = SVC(), out = [];
+  HIST.events.forEach(e => out.push({...e, s: Date.parse(e.start), e2: Date.parse(e.end)}));
+  if (S.state === 'bad') { out.push({rule: 'BlackboxProbeFailed', target: 'sgp:31415 (SSH)', severity: 'critical', s: SYNTH_START, e2: NOW, open: true},
+    {rule: 'TargetDown', target: 'sgp:9100', severity: 'critical', s: SYNTH_START, e2: NOW, open: true}); }
+  out.forEach(e => { e.k = mapEvent(e); e.item = C.by[e.k]; });
+  return out;
+}
+function histFeed() {
+  const from = NOW - S.ahist * 864e5;
+  const evs = histEvents().filter(e => e.e2 >= from && (S.asev === 'all' || e.severity === 'critical')).sort((a, b) => b.s - a.s);
+  if (!evs.length) return `<div class="empty rise"><div class="blob" style="width:110px;height:110px">${flower(110, 'var(--c3)')}<span class="ic" style="font-size:40px;color:var(--ter)">${ic('check')}</span></div><h3>Критичных не было</h3>За выбранный срок ничего серьёзного. Переключите на «Все», чтобы увидеть предупреждения.</div>`;
+  const days = new Map();
+  evs.forEach(e => { const d = mskDay(e.s); if (!days.has(d)) days.set(d, new Map()); const g = days.get(d), key = e.rule + '|' + e.k; if (!g.has(key)) g.set(key, []); g.get(key).push(e); });
+  let n = 0, html = '', more = false;
+  for (const [d, g] of days) {
+    let rows = '';
+    for (const [, list] of g) {
+      if (n >= S.hlim) { more = true; break; } n++;
+      const e = list[0], crit = e.severity === 'critical', tot = list.reduce((s, x) => s + (x.e2 - x.s) / 60000, 0), nm = e.item ? e.item.name + (e.item.server ? ' · ' + CODE[e.item.server] : '') : e.target;
+      rows += `<div class="ev ${crit ? 'crit' : ''}"><span class="ed"></span><div class="em"><div class="et">${esc(ruleDesc(e.rule))}${list.length > 1 ? `<span class="x">×${list.length}</span>` : ''}</div><div class="eo">${esc(nm)} · ${esc(e.rule)}</div></div><div class="ew">${list.length > 1 ? 'в сумме ' + fDur(tot) : (e.open ? 'идёт' : fDur(tot))}<small>${list.length > 1 ? 'последний в ' + msk.format(e.s) : msk.format(e.s) + (e.open ? ' — сейчас' : ' — ' + msk.format(e.e2))}</small></div></div>`;
+    }
+    if (rows) html += `<div class="gh">${dayLabel(d)} <b>${g.size}</b></div><div class="evs">${rows}</div>`;
+    if (more) break;
+  }
+  return html + (more ? `<div class="more"><button class="btn sm" data-act="hmore">Показать ещё</button></div>` : '');
+}
+function rulesList() {
+  const q = S.rq.trim().toLowerCase();
+  let rs = Object.values(RULES).sort((a, b) => b.hits30Days - a.hits30Days || a.name.localeCompare(b.name));
+  const total = rs.length;
+  if (q) rs = rs.filter(r => (r.name + ' ' + ruleDesc(r.name)).toLowerCase().includes(q));
+  const shown = q || S.rall ? rs : rs.slice(0, 12);
+  if (!rs.length) return `<div class="empty"><h3>Правил не нашлось</h3>Попробуйте другое слово.</div>`;
+  return `<div class="rules">${shown.map(r => `<div class="rule ${r.hits30Days ? '' : 'z'}"><div class="rm"><div class="rn">${q ? hl(r.name, S.rq.trim()) : esc(r.name)}<span class="sv ${r.severity === 'critical' ? 'c' : ''}">${r.severity === 'critical' ? 'критичное' : 'предупреждение'}</span></div><div class="rd">${esc(ruleDesc(r.name))}</div><div class="rt">${esc(r.threshold)} · ${r.forSeconds ? 'держится ' + fDur(r.forSeconds / 60) : 'сразу'}</div></div><div class="rh"><b>${r.hits30Days}</b><span>за 30 дней</span></div></div>`).join('')}</div>
+    ${!q && !S.rall && total > 12 ? `<div class="more"><button class="btn sm" data-act="rall">Показать все ${total}</button></div>` : ''}`;
+}
+function alertsNow() {
+  const al = activeAlerts(), C = SVC();
+  if (al.length) return `<div class="alist2">${al.map((a, i) => `<div class="acard ${a.sev === 'critical' ? 'err' : 'warn'} rise" style="--i:${i + 2}" data-org><div class="at"><span class="bi">${ic('warn')}</span><div class="am"><b>${esc(a.title)}</b><div class="ad">${esc(ruleDesc(a.rule))}. ${esc(a.extra)}</div><div class="hsw"><div class="as hs"><span class="chip">${ic('server')}${CODE[a.server]}</span><span class="chip">${ic('clock')}с ${msk.format(a.since)}${mskDay(a.since) < mskDay(NOW) ? ', вчера' : ''} · ${fDur((NOW - a.since) / 60000)}</span><span class="chip">${esc(a.rule)}</span></div><i class="fd l"></i><i class="fd r"></i></div></div></div><div class="acts"><button class="btn sm pri" data-act="newsil" data-srv="${a.server}" data-rule="${a.rule}">${ic('bellz')}Заглушить на…</button><button class="btn sm" data-act="open" data-id="${a.server}">${ic('server')}Открыть сервер</button></div></div>`).join('')}</div>`;
+  const last = histEvents().filter(e => !e.open).sort((a, b) => b.e2 - a.e2)[0];
+  return `<div class="calm rise"><div class="blob">${flower(150, 'var(--ter-c)')}<span class="ic" style="color:var(--on-ter-c)">${ic('check')}</span><i class="sat" style="width:20px;height:20px;background:var(--pri-c);top:6px;right:8px;animation-delay:-1s"></i><i class="sat" style="width:12px;height:12px;background:var(--warn-c);bottom:14px;left:2px;animation-delay:-2s"></i></div><h2>Всё тихо</h2><p>Активных алертов нет. Сейчас следят ${Object.keys(RULES).length} правила, все в порядке.</p>
+    <div class="facts"><div><b>${Object.keys(RULES).length}</b><span>правил</span></div><div><b>${C.items.filter(i => i.kind !== 'other').length}</b><span>целей на связи</span></div><div><b>0</b><span>алертов</span></div></div>
+    ${last ? `<div class="lastal"><span class="bi">${ic('check')}</span><div><b>Последний алерт закончился ${mskD.format(last.e2).replace('.', '')}, ${msk.format(last.e2)}</b><span>${esc(ruleDesc(last.rule))}</span></div></div>` : ''}</div>`;
+}
+function silList() {
+  if (!S.silences.length) return `<div class="calm rise"><div class="blob" style="width:130px;height:130px">${flower(130, 'var(--pri-c)')}<span class="ic" style="font-size:48px">${ic('bellz')}</span></div><h2 style="font-size:22px">Заглушек нет</h2><p>Можно временно отключить уведомления по серверу или правилу — например, на время работ.</p></div>`;
+  return `<div class="evs" style="margin-top:10px">${S.silences.map(x => `<div class="sil rise"><span class="ti" style="width:38px;height:38px;border-radius:50%;background:var(--pri-c);color:var(--on-pri-c);display:grid;place-items:center;font-size:19px;flex:none">${ic('bellz')}</span><div class="sm"><b>${esc(x.rule === 'any' ? 'Любое правило' : x.rule)} · ${x.server === 'all' ? 'все серверы' : CODE[x.server]}</b><span>${esc(x.dur)}${x.reason ? ' · ' + esc(x.reason) : ''}</span></div><button class="btn sm" data-act="silrm" data-id="${x.id}">Снять</button></div>`).join('')}</div>`;
+}
+function viewAlerts(dv) {
+  const phone = dv.kind === 'phone', sm = summary(), al = activeAlerts().length;
+  const tabs = [['now', 'Сейчас'], ['hist', 'История'], ['rules', 'Правила'], ['sil', 'Заглушки']];
+  const tb = `<div class="tabs rise" style="--i:1"><div class="hsw pill" style="--fade:var(--c2)"><div class="seg hs">${tabs.map(([k, t]) => `<button data-act="atab" data-v="${k}" class="${S.atab === k ? 'on' : ''}">${t}${k === 'now' && al ? ` · ${al}` : ''}</button>`).join('')}</div><i class="fd l"></i><i class="fd r"></i></div></div>`;
+  let body = '', fil = '';
+  if (S.atab === 'now') body = alertsNow();
+  else if (S.atab === 'hist') { fil = `<div class="ctl one rise" style="--i:2"><div class="seg">${[1, 7, 30].map(d => `<button data-act="ahist" data-v="${d}" class="${S.ahist === d ? 'on' : ''}">${d} д</button>`).join('')}</div><button class="tgl press ${S.asev === 'crit' ? 'on' : ''}" data-act="asevt" role="switch" aria-checked="${S.asev === 'crit'}"><span class="trk"><i></i></span>Только критичные</button></div>`; body = `<div id="hfeed">${histFeed()}</div>`; }
+  else if (S.atab === 'rules') { fil = `<label class="search sm rise ${S.rq ? 'has' : ''}" style="--i:2;margin-top:10px">${ic('search')}<input type="search" placeholder="Правило или описание" value="${esc(S.rq)}" data-in="rq" autocomplete="off"><button class="clr" data-act="clrr" type="button">${ic('x')}</button></label>`; body = `<div class="cap2" style="margin:2px 4px 10px">Чаще всего срабатывали за 30 дней — сверху</div><div id="rres">${rulesList()}</div>`; }
+  else { fil = `<div class="ctl rise" style="--i:2;justify-content:space-between"><span class="cap2">${S.silences.length ? 'Действуют сейчас' : ''}</span><button class="btn tn sm" data-act="newsil">${ic('plus')}Новая заглушка</button></div>`; body = `<div id="slst">${silList()}</div>`; }
+  const head = phone ? `${aHead(dv)}<div class="content"><div class="h1 rise">Алерты</div><div class="sub rise" style="--i:1">${Object.keys(RULES).length} правил · ${updSpan()}</div>${banner(sm, true)}`
+    : `<div class="content"><div class="dhead"><div><div class="h1">Алерты</div><div class="sub">${Object.keys(RULES).length} правил · ${updSpan()}</div></div><div class="r">${liveChip()}</div></div>${banner(sm)}`;
+  return `${head}<div class="abox">${tb}${fil}</div>${body}</div>`;
+}
+function silSheet() {
+  const f = S.sf, rs = Object.values(RULES).sort((a, b) => b.hits30Days - a.hits30Days || a.name.localeCompare(b.name));
+  const chips = [['all', 'Все'], ...ORDER.map(c => [c, CODE[c]])].map(([k, t]) => `<button class="fc press ${f.server === k ? 'on' : ''}" data-act="sfsrv" data-v="${k}">${t}</button>`).join('');
+  const durs = ['1 час', '4 часа', 'до утра', 'сутки'].map(t => `<button class="fc press ${f.dur === t ? 'on' : ''}" data-act="sfdur" data-v="${t}">${t}</button>`).join('');
+  return `<div class="sh-h"><div style="flex:1"><h3>Новая заглушка</h3><div class="sub">Уведомления не придут, пока она действует. Алерты в списке останутся.</div></div><button class="sx2" data-act="closesheet">${ic('x')}</button></div>
+  <div class="sb"><div class="sf-l">Сервер</div><div class="sf-c">${chips}</div>
+  <div class="sf-l">Правило</div><select class="sel" data-cf="srule"><option value="any" ${f.rule === 'any' ? 'selected' : ''}>Любое правило</option>${rs.map(r => `<option value="${r.name}" ${f.rule === r.name ? 'selected' : ''}>${r.name}</option>`).join('')}</select>
+  <div class="sf-l">На сколько</div><div class="sf-c">${durs}</div>
+  <div class="sf-l">Причина</div><input class="txt" data-in="sreason" placeholder="Например, обновление dorm" value="${esc(f.reason)}" autocomplete="off">
+  <div class="brow" style="margin-top:20px"><button class="btn pri" data-act="sfmake" style="flex:1">${ic('check')}Создать заглушку</button><button class="btn" data-act="closesheet">Отмена</button></div></div>`;
+}
+
+/* ---------- история (инциденты) ---------- */
+function incList() {
+  const all = [...INC];
+  if (S.state === 'bad') all.unshift({id: 19, title: 'Сингапур не отвечает: нет данных от узла и агента мониторинга', server: 'sgp', service: 'node_sgp', s: SYNTH_START, e: null, open: true, repeats: 0, synth: true},
+    {id: 18, title: 'Диск заполнен на 91 %: осталось около 9 % на /srv', server: 'dorm', service: 'node_dorm', s: DISK_START, e: null, open: true, repeats: 0, synth: true});
+  return all;
+}
+function incTitle(x) {
+  const t = x.title; let m;
+  if ((m = t.match(/^forgejo-sync on dorm: no successful run for (.+)$/))) return 'Зеркалирование репозиториев на dorm: нет успешного запуска уже ' + m[1].replace(/(\d+)h/, '$1 ч').replace(/(\d+)m/, '$1 мин').replace(/(\d+)s/, '$1 с');
+  if ((m = t.match(/^Probe failed: (\S+) \((\w+)\)$/))) return 'Сайт не открывается при проверке: ' + hostOf(m[1]);
+  return t;
+}
+function incSvc(x) {
+  const it = BYKEY[x.service];
+  if (it) return it.name; if (x.service === 'blackbox_http') return 'Проверка сайтов'; return '';
+}
+function incItems() {
+  const from = NOW - S.hper * 36e5;
+  return incList().filter(x => (x.open || (x.e ?? x.s) >= from || x.s >= from) && (S.hsrv === 'all' || x.server === S.hsrv) && (!S.honly || x.open)).sort((a, b) => b.s - a.s);
+}
+function incRows() {
+  const items = incItems();
+  if (!items.length) return S.honly ? `<div class="empty rise"><div class="blob" style="width:120px;height:120px">${flower(120, 'var(--ter-c)')}<span class="ic" style="font-size:44px;color:var(--on-ter-c)">${ic('check')}</span></div><h3>Открытых нет</h3>Все инциденты закрыты.</div>`
+    : `<div class="empty rise"><h3>Пусто</h3>За выбранный срок инцидентов не было.</div>`;
+  const days = new Map(); items.forEach(x => { const d = mskDay(x.s); if (!days.has(d)) days.set(d, []); days.get(d).push(x); });
+  let n = 0;
+  return [...days].map(([d, list]) => `<div class="gh">${dayLabel(d)} <b>${list.length}</b></div><div class="incs">${list.map(x => {
+    const dur = x.open ? (NOW - x.s) / 60000 : x.durationSeconds / 60, sv = incSvc(x);
+    return `<button class="inc press rise ${x.open ? 'open' : ''}" style="--i:${Math.min(n++, 8)}" data-act="inc" data-id="${x.id}"><span class="ii">${ic(x.open ? 'warn' : 'check')}</span><div class="im"><div class="it">${esc(incTitle(x))}</div><div class="io">${x.server ? `<span class="code" style="height:22px;font-size:10px;padding:0 9px">${CODE[x.server]}</span>` : ''}${sv ? `<span class="chip">${esc(sv)}</span>` : ''}${x.repeats ? `<span class="chip warn">повторов: ${x.repeats}</span>` : ''}</div></div><div class="iw">${fDur(dur)}<small>${x.open ? 'с ' + msk.format(x.s) + ' · идёт' : msk.format(x.s)}</small></div></button>`; }).join('')}</div>`).join('');
+}
+function viewHistory(dv) {
+  const phone = dv.kind === 'phone', sm = summary(), all = incList(), openN = all.filter(x => x.open).length;
+  const per = [[24, '24 ч'], [168, '7 д'], [720, '30 д']].map(([h, t]) => `<button data-act="hper" data-v="${h}" class="${S.hper === h ? 'on' : ''}">${t}</button>`).join('');
+  const hl_ = S.hsrv === 'all' ? 'все' : CODE[S.hsrv];
+  const sub = `${all.length} инцидентов за 30 дней · ${openN ? openN + ' открыто' : 'все закрыты'}`;
+  const head = phone ? `${aHead(dv)}<div class="content"><div class="h1 rise">История</div><div class="sub rise" style="--i:1">${sub}</div>${banner(sm, true)}`
+    : `<div class="content"><div class="dhead"><div><div class="h1">История</div><div class="sub">${sub}</div></div><div class="r">${liveChip()}</div></div>${banner(sm)}`;
+  return `${head}<div class="ctl hctl rise" style="--i:1"><div class="seg">${per}</div><div class="srvwrap l"><button class="srvchip press ${S.hsrv !== 'all' ? 'on' : ''}" data-act="srvmenu" data-for="h" aria-haspopup="true">Сервер: ${hl_}<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><button class="tgl press ${S.honly ? 'on' : ''}" data-act="honly" role="switch" aria-checked="${S.honly}" title="Показать только открытые инциденты, которые ещё идут"><span class="trk"><i></i></span>Открытые</button></div><div id="hlist">${incRows()}</div></div>`;
+}
+function incSheet() {
+  const all = incList(), x = all.find(i => i.id === S.inc) || all[0];
+  const dur = x.open ? (NOW - x.s) / 60000 : x.durationSeconds / 60, sv = incSvc(x);
+  const T = (t, lab, sub, cls = '') => `<div class="te ${cls}"><b>${lab}</b><span>${fDT(t)}${sub ? ' · ' + sub : ''}</span></div>`;
+  let tl = T(x.s, 'Проблема', x.server ? `${CODE[x.server]}${sv ? ' · ' + esc(sv) : ''}` : '');
+  if (!x.synth && x.lastObservedAt) tl += T(Date.parse(x.lastObservedAt), 'Последний раз замечена', '', 'md');
+  if (x.open) tl += `<div class="te nn"><b>Всё ещё идёт</b><span>уже ${fDur(dur)}</span></div>`;
+  else { tl += T(Date.parse(x.resolvedAt), 'В норме', 'прошло ' + fDur(dur), 'ok'); if (x.confirmedAt) tl += T(Date.parse(x.confirmedAt), 'Закрытие подтверждено', '', 'ok'); }
+  return `<div class="sh-h"><div style="flex:1;min-width:0"><h3 style="font-size:18px;line-height:1.25">${esc(incTitle(x))}</h3><div class="chips" style="margin-top:8px">${x.server ? `<span class="code">${CODE[x.server]}</span>` : ''}<span class="chip ${x.open ? 'bad' : 'ok'}">${x.open ? 'идёт' : 'закрыт'}</span><span class="chip">№ ${x.id}</span></div></div><button class="sx2" data-act="closesheet">${ic('x')}</button></div>
+  <div class="sb"><div class="tiles2 c2f"><div class="m ${x.open ? 'bad' : ''}"><span class="ml">${ic('clock')}Длительность</span><div class="mv">${fDur(dur)}</div></div><div class="m"><span class="ml">${ic('refresh')}Повторы</span><div class="mv">${x.repeats ? x.repeats : 'не было'}</div></div><div class="m wide"><span class="ml">${ic('server')}Сервис</span><div class="mv svn">${esc(sv || '—')}</div></div></div>
+  <h4>Ход событий</h4><div class="tline">${tl}</div>
+  ${x.server ? `<div class="brow" style="margin-top:18px"><button class="btn tn" data-act="open" data-id="${x.server}">${ic('server')}Открыть сервер</button></div>` : ''}</div>`;
+}
+
+/* ---------- сертификаты ---------- */
+function viewCerts(dv) {
+  const phone = dv.kind === 'phone', off = S.state === 'offline';
+  const cs = [...CERTS].sort((a, b) => a.daysLeft - b.daysLeft), warn = cs.filter(c => c.warning || c.daysLeft < 14).length, near = cs[0];
+  const rows = cs.map(c => { const d = Math.round(c.daysLeft), w = c.warning || c.daysLeft < 14, cl = w ? 'b' : c.daysLeft < 30 ? 'w' : '';
+    return `<div class="crt ${cl}"><span class="ci">${ic(w ? 'warn' : 'lock')}</span><div class="cm"><b>${esc(hostOf(c.url))}</b><span>до ${mskDY.format(Date.parse(c.expiresAt)).replace(' г.', '')}</span></div><div class="cd">${d}<small> д</small></div><div class="cbar"><i style="width:${clamp(c.daysLeft / 90 * 100, 2, 100)}%"></i></div>${w ? `<div class="cwarn">Меньше 14 дней — пора продлевать</div>` : ''}</div>`; }).join('');
+  const tl = (cls, ico, v, l, i) => `<div class="tile ${cls} rise" style="--i:${i}"><span class="ti">${ic(ico)}</span><span class="tv">${v}</span><span class="tl">${l}</span></div>`;
+  const tl3 = tl('t2', 'lock', `${Math.round(near.daysLeft)}<small> д</small>`, esc(hostOf(near.url)), 1) + tl('t4', 'layers', cs.length, 'сертификатов на связи', 2) + tl(`t3 ${warn ? 'hot' : ''}`, 'warn', warn, warn ? 'истекают скоро' : 'предупреждений нет', 3);
+  return `<div class="scroll"><div class="dhd"><button class="back press" data-act="back">${ic('back')}Назад</button><span style="flex:1"></span>${liveChip()}</div>
+    <div class="content ${off ? 'is-off' : ''}" style="padding-top:6px"><div class="dtitle"><div class="h1 rise">Сертификаты</div><div class="sub rise" style="--i:1">Предупреждаем, когда остаётся меньше 14 дней</div></div>${off ? banner(summary()) : ''}
+    <div class="tiles stiles c3" style="margin-top:14px;grid-template-columns:${phone ? '1fr 1fr' : 'repeat(3,1fr)'}">${tl3}</div>
+    <div class="pnote" style="margin:16px 2px 10px">Полоска — сколько осталось из 90 дней</div><div class="crts">${rows}</div></div></div>`;
+}
+
+/* ---------- настройки ---------- */
+const COLS_L = ['bA', 'bB', 'bC'], COLS_R = ['bD', 'bE', 'bF', 'bG'];
+function viewSettings(dv) {
+  const phone = dv.kind === 'phone', sm = summary(), c = S.cfg, off = S.state === 'offline';
+  const sw = (k) => `<button class="sw ${c[k] ? 'on' : ''}" data-act="cfg" data-k="${k}" role="switch"><i></i></button>`;
+  const row = (t, s, ctl, c = '') => `<div class="srow ${c}"><div class="sl2"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</div>${ctl || ''}</div>`;
+  const seg = (k, opts, cur, act = 'cfgv') => `<div class="seg">${opts.map(([v, t]) => `<button data-act="${act}" data-k="${k}" data-v="${v}" class="${cur === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const tm = k => `<input class="tm" type="time" value="${c[k]}" data-cf="${k}" ${c.quiet ? '' : 'disabled'}>`;
+  const dev = (k, ico, nm, sub) => { if (!S.devs[k]) return ''; const me = k === dv.kind;
+    return `<div class="dev ${me ? 'me' : ''}"><span class="di">${ic(ico)}</span><div class="dm"><b>${nm}${me ? ' · это устройство' : ''}</b><span>${sub}</span></div>${me ? '' : `<button class="btn sm dng" data-act="revoke" data-k="${k}">Отозвать</button>`}</div>`; };
+  const nds = BASE.servers.length;
+  const bA = `<div class="sgt">Внешний вид</div><div class="sgrp">${row('Тема', 'Как в системе, светлая или тёмная', seg('theme', [['system', 'Система'], ['light', 'Светлая'], ['dark', 'Тёмная']], S.themePref, 'theme'), 'stk')}
+      ${row('Масштаб интерфейса', 'Размер текста и элементов', seg('scale', [['90', '90 %'], ['100', '100 %'], ['110', '110 %'], ['125', '125 %']], c.scale), 'stk full')}</div>`;
+  const bB = `<div class="sgt">Уведомления</div><div class="sgrp">
+      ${row('Сервер не отвечает', 'Сразу, как только пропала связь', sw('n_down'))}
+      ${row('Сайт или сервис упал', 'Когда проверка снаружи не проходит', sw('n_site'))}
+      ${row('Сертификат скоро истечёт', 'За 14 дней и за 3 дня', sw('n_cert'))}
+      ${row('Диск и память', 'Когда место или память на исходе', sw('n_disk'))}
+      ${row('Медленные ответы', 'Сайт отвечает дольше 6 секунд', sw('n_slow'))}
+    </div>`;
+  const bC = `<div class="sgt">Тихие часы</div><div class="sgrp">
+      ${row('Не беспокоить ночью', 'Критичные алерты придут тихо', sw('quiet'))}
+      ${row('Время', '', `<div class="tmr">${tm('qfrom')}<span class="dash">—</span>${tm('qto')}</div>`, 'wr')}
+      ${row('Тихий канал ночью', 'Звук и вибрация выключены, остаётся только значок', sw('silent'))}
+    </div>`;
+  const bD = `<div class="sgt">Подключение</div><div class="sgrp">
+      <div class="srow" style="flex-direction:column;align-items:stretch;gap:8px"><div class="sl2"><b>Адрес API</b></div><input class="txt" data-in="api" value="${esc(c.api)}" autocomplete="off" spellcheck="false"></div>
+      ${row('Состояние', off ? 'Последний ответ был в ' + OFFLINE_AT : 'Ответ получен за 34 мс', `<span class="conn ${off ? 'off' : ''}"><i></i>${off ? 'Нет связи' : 'Подключено'}</span>`)}
+      ${row('Интервал обновления', 'Как часто запрашивать данные', seg('int', [['15', '15 с'], ['30', '30 с'], ['60', '1 мин'], ['300', '5 мин']], c.int), 'stk')}
+    </div>`;
+  const bE = `<div class="sgt">Работа без сети</div><div class="sgrp">${row('Сохранённые данные', 'Показываются, когда нет связи с API', `<span class="cap2" id="cachesz" style="font-size:13px;color:var(--text);font-weight:700">${c.cache}</span>`)}
+      ${row('Очистить кеш', 'Освободит место, при следующем запуске нужна сеть', `<button class="btn sm" data-act="clearcache">Очистить</button>`)}</div>`;
+  const bF = `<div class="sgt">Устройства</div><div class="sgrp">${dev('phone', 'phone', 'Pixel 9', 'Android · был в сети только что')}${dev('win', 'laptop', 'Ноутбук', 'Linux · был в сети только что')}${dev('cli', 'term', 'Командная строка', 'rynda 0.9 · вчера в 21:14')}</div>`;
+  const bG = `<div class="sgt">О приложении</div><div class="sgrp"><div class="about"><span class="logo">${ic('bell')}</span><div><b>Rynda</b><span>Версия 0.9.0 · сборка от 1 декабря 2026<br>Следит за ${nds} серверами, сервисами и сайтами</span></div></div></div>`;
+  const head = phone ? `${aHead(dv)}<div class="content"><div class="h1 rise">Настройки</div><div class="sub rise" style="--i:1">Тема, уведомления, подключение</div>${banner(sm, true)}<div style="height:6px"></div>`
+    : `<div class="content"><div class="dhead"><div><div class="h1">Настройки</div><div class="sub">Тема, уведомления, подключение</div></div><div class="r">${liveChip()}</div></div>${banner(sm)}<div style="height:6px"></div>`;
+  return head + (phone ? bA + bB + bC + bD + bE + bF + bG : `<div class="sgrid"><div class="scol">${COLS_L.map(k => ({bA, bB, bC, bD, bE, bF, bG})[k]).join('')}</div><div class="scol">${COLS_R.map(k => ({bA, bB, bC, bD, bE, bF, bG})[k]).join('')}</div></div>`) + '</div>';
+}
+const HOTKEYS = [[['F1'], 'Справка'], [['Ctrl', 'K'], 'Поиск по сайтам и админкам'], [['R'], 'Обновить данные'], [['1'], 'Серверы'], [['2'], 'Сервисы'], [['3'], 'Сайты'], [['4'], 'Алерты'], [['5'], 'История'], [['6'], 'Настройки'], [['Esc'], 'Назад или закрыть окно']];
+const CLI = [['rynda', 'Сводка: серверы, сервисы и алерты в одном экране'], ['rynda watch', 'Следить за состоянием, экран обновляется сам'], ['rynda server <код>', 'Карточка сервера: показатели и графики. Коды: spb, ams, prg, msk, dorm, sgp'],
+  ['rynda alerts', 'Активные алерты и история за 30 дней'], ['rynda incidents', 'Журнал инцидентов: что случилось и сколько длилось'], ['--json', 'Любая команда выдаст данные в JSON, удобно для скриптов']];
+function helpSheet() {
+  return `<div class="sh-h"><div style="flex:1"><h3>Справка</h3><div class="sub">Клавиши и команды терминала</div></div><button class="sx2" data-act="closesheet">${ic('x')}</button></div>
+  <div class="sb"><h4>Горячие клавиши</h4><div class="kb2">${HOTKEYS.map(([k, t]) => `<div class="kb"><span class="kk">${k.map(x => `<span class="kbd">${x}</span>`).join('')}</span><span class="t">${t}</span></div>`).join('')}</div>
+  <h4>Командная строка</h4><div>${CLI.map(([c, t]) => `<div class="cl-r"><span class="cli">${esc(c)}</span><span class="t">${esc(t)}</span></div>`).join('')}</div></div>`;
+}
+function certsHTML() { return ''; }
+
+/* ---------- карточка сервера ---------- */
+const PER = {'1h':'1 ч', '24h':'24 ч', '7d':'7 д', '30d':'30 д'};
+function metricTiles(s) {
+  const t = (cls, ico, lb, val, extra = '') => `<div class="m rise ${cls}"><span class="ml">${ic(ico)}${lb}</span>${val}${extra}</div>`;
+  const pv = (k, id, d = 0) => `<div class="mv"><span data-b="${k}|${id}" data-t="num" data-d="${d}">0</span><small> %</small></div>`;
+  const bar = (k, id) => `<div class="bar k-${k}"><div class="tr"><i data-b="${k}|${id}" data-t="bar"></i></div></div>`;
+  const dead = !s.online, small = x => `<div class="sub" style="font-size:11px">${x}</div>`, o = [];
+  o.push(t(lvl(s.ram) === 'bad' ? 'bad' : '', 'mem', 'Память', dead ? '<div class="mv">—</div>' : pv('ram', s.id), dead ? '' : bar('ram', s.id) + (s.swap == null ? small('подкачки нет') : '')));
+  o.push(t(s.disk >= 85 ? 'bad' : s.disk >= 78 ? 'warn' : '', 'disk', 'Диск', dead ? '<div class="mv">—</div>' : pv('disk', s.id), dead ? '' : bar('disk', s.id)));
+  if (s.swap != null) o.push(t('', 'swap', 'Подкачка', pv('swap', s.id), bar('swap', s.id)));
+  o.push(t('', 'bolt', 'Нагрузка', dead ? '<div class="mv">—</div>' : `<div class="mv"><span data-b="load1|${s.id}" data-t="num" data-d="2">0</span></div>`, small('за 1 минуту')));
+  o.push(t('', 'clock', 'Работает', `<div class="mv">${dead ? '—' : uptime(s.bootTime)}</div>`, small(dead ? 'нет данных' : 'без перезагрузки')));
+  o.push(s.tempC != null ? t('', 'temp', 'Температура', `<div class="mv"><span data-b="tempC|${s.id}" data-t="num">0</span><small> °C</small></div>`, small('процессор'))
+    : t(statusOf(s) === 'ok' ? '' : statusOf(s) === 'bad' ? 'bad' : 'warn', 'check', 'Состояние', `<div class="mv" style="font-family:var(--font);font-size:16px;line-height:1.2">${!s.online ? 'Не отвечает' : s.problems[0] || 'Здоров'}</div>`));
+  return {html: o.join(''), n: o.length};
+}
+function viewDetail(dv) {
+  const s = curServers().find(x => x.id === S.sid), phone = dv.kind === 'phone', st = statusOf(s), stTxt = !s.online ? 'не отвечает' : s.problems.length ? 'есть замечание' : 'в сети';
+  const sw = `<div class="hsw swc bleed"><div class="srvsw hs">${curServers().map(x => `<button class="${x.id === S.sid ? 'on' : ''} ${!x.online ? 'x' : x.problems.length ? 'w' : ''}" data-act="srv" data-id="${x.id}">${CODE[x.id]}</button>`).join('')}</div><i class="fd l"></i><i class="fd r"></i></div>`;
+  const hero = `<div class="dhero rise ${st === 'ok' ? '' : st === 'bad' ? 'down' : 'bad'}" style="--i:1">${s.online ? ring(s.id) : `<div class="ring"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42" pathLength="100"/></svg><div class="c"><div class="n">—</div><div class="l">нет данных</div></div></div>`}<div class="info"><span class="a">${s.online ? 'Работает ' + uptime(s.bootTime) : 'Нет связи'}</span><span class="b">${!s.online ? 'Сервер не отвечает с ' + OFFLINE_AT : s.problems[0] || 'Всё в порядке'}</span><div class="chips" style="${phone ? '' : 'justify-content:center'}"><span class="chip">${ic('bolt')}нагрузка <span data-b="load1|${s.id}" data-t="num" data-d="2">0</span></span></div></div></div>`;
+  const note = !s.online ? `<div class="dnote banner err" style="margin:12px 0 0">${ic('warn')} Графики показывают последние данные до потери связи.</div>` : '';
+  const seg = `<div class="seg" data-k="period" id="pseg">${Object.entries(PER).map(([k, v]) => `<button data-act="period" data-v="${k}" class="${S.period === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  const chart = (k, t, c, u) => `<div class="chart rise" style="--i:${{cpu:4, ram:5, disk:6, load:7}[k]};--cc:var(--c-${c})" data-chart="${k}" data-u="${u}"><div class="chh"><div><div class="cht"><i></i>${t}</div><div class="chs" data-st>загрузка…</div></div><div class="chv" data-cv>—</div></div><div class="plot"><div class="py"><span data-ymax></span><span data-ymin></span></div><div class="pa"><svg viewBox="0 0 400 118" preserveAspectRatio="none"><line class="gl" x1="0" x2="400" y1="0" y2="0"/><line class="gl" x1="0" x2="400" y1="59" y2="59"/><line class="gl" x1="0" x2="400" y1="118" y2="118"/><path class="ar" data-ar/><path class="ln" data-ln/></svg><div class="cr"></div><div class="dt"></div><div class="tp"></div></div></div><div class="px" data-px></div></div>`;
+  const mt = metricTiles(s);
+  const body = `<div class="dtop">${hero}<div class="mt ${mt.n % 2 ? 'odd' : ''}">${mt.html}</div></div>${note}
+    <div class="pbar"><h2>Графики</h2>${seg}</div>${S.period === '7d' || S.period === '30d' ? `<div class="pnote">Накоплено только за 24 часа — показаны они же</div>` : ''}
+    <div class="charts">${chart('cpu', 'Процессор', 'cpu', '%')}${chart('ram', 'Память', 'ram', '%')}${chart('disk', 'Диск', 'disk', '%')}${chart('load', 'Нагрузка', 'load', '')}</div>`;
+  const off = S.state === 'offline' ? banner(summary()) : '';
+  return `<div class="scroll"><div class="dhd"><button class="back press" data-act="back">${ic('back')}${phone ? 'Назад' : 'К серверам'}</button>${phone ? '<span style="flex:1"></span>' + liveChip() : sw}</div>
+    <div class="content ${S.state === 'offline' ? 'is-off' : ''}" style="padding-top:6px"><div class="dtitle"><div class="h1 rise trow">${phone ? `<span class="sd ${st === 'ok' ? '' : st}" title="${stTxt}"></span>` : ''}<span class="tt">${esc(s.title)}</span>${phone ? '' : `<span class="stp ${st}"><i></i>${stTxt}</span>`}</div></div>${phone ? sw : ''}${off}${body}</div></div>`;
+}
+
+/* ---------- charts ---------- */
+async function loadSeries(id) {
+  if (SER[id]) return SER[id];
+  const r = await fetch('data/server-' + id + '.json'); const j = await r.json();
+  SER[id] = j.data.series; return SER[id];
+}
+function pointsFor(id, k) {
+  const pts = SER[id][k].points.map(p => ({t: new Date(p.at), v: p.value}));
+  return S.period === '1h' ? pts.slice(-13) : pts;
+}
+function decimate(pts, n) {
+  if (pts.length <= n) return pts;
+  const out = [], b = pts.length / n;
+  for (let i = 0; i < n; i++) { const sl = pts.slice(Math.floor(i * b), Math.floor((i + 1) * b)); out.push({t: sl[sl.length >> 1].t, v: sl.reduce((a, p) => a + p.v, 0) / sl.length}); }
+  return out;
+}
+function smooth(xy) {
+  let d = `M${xy[0][0].toFixed(1)} ${xy[0][1].toFixed(1)}`;
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[i - 1] || xy[i], p1 = xy[i], p2 = xy[i + 1], p3 = xy[i + 2] || p2;
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function drawChart(el, id, instant) {
+  const k = el.dataset.chart, u = el.dataset.u;
+  let pts = decimate(pointsFor(id, k), S.period === '1h' ? 13 : 72);
+  const vals = pts.map(p => p.v), mn = Math.min(...vals), mx = Math.max(...vals);
+  const span = Math.max(mx - mn, k === 'load' ? .3 : 4), pad = span * .22;
+  let lo = Math.max(0, mn - pad), hi = mx + pad; if (u === '%') hi = Math.min(100, hi);
+  if (k === 'load') lo = 0;
+  const X = i => i / (pts.length - 1) * 400, Y = v => 118 - (v - lo) / (hi - lo) * 118;
+  const xy = pts.map((p, i) => [X(i), Y(p.v)]), line = smooth(xy);
+  const ln = el.querySelector('[data-ln]'), ar = el.querySelector('[data-ar]');
+  ln.setAttribute('d', line); ar.setAttribute('d', line + 'L400 118L0 118Z');
+  if (!el._grad) {
+    el._grad = true; const gid = 'g' + Math.random().toString(36).slice(2, 7);
+    const svg = el.querySelector('svg'); svg.insertAdjacentHTML('afterbegin', `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cc)" stop-opacity=".38"/><stop offset="1" stop-color="var(--cc)" stop-opacity="0"/></linearGradient></defs>`);
+    ar.setAttribute('fill', `url(#${gid})`);
+  }
+  if (!instant || !el._drawn) { const len = Math.ceil(ln.getTotalLength?.() || 2000); ln.style.setProperty('--len', len); }
+  el._drawn = true;
+  const last = pts[pts.length - 1].v, avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const f = v => fmt(v, k === 'load' ? 2 : u === '%' ? 1 : 0);
+  el.querySelector('[data-cv]').innerHTML = `${f(last)}<small> ${u}</small>`;
+  el.querySelector('[data-st]').textContent = `сред. ${f(avg)} · макс. ${f(mx)}`;
+  el.querySelector('[data-ymax]').textContent = fmt(hi, k === 'load' ? 1 : 0); el.querySelector('[data-ymin]').textContent = fmt(lo, k === 'load' ? 1 : 0);
+  const ts = [0, .25, .5, .75, 1].map(q => msk.format(pts[Math.round(q * (pts.length - 1))].t));
+  el.querySelector('[data-px]').innerHTML = ts.map(t => `<span>${t}</span>`).join('');
+  el._d = {pts, X, Y, f, u};
+}
+function bindChart(el) {
+  const pa = el.querySelector('.pa'), cr = pa.querySelector('.cr'), dt = pa.querySelector('.dt'), tp = pa.querySelector('.tp');
+  const move = e => {
+    const d = el._d; if (!d) return;
+    const r = pa.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), i = Math.round(x * (d.pts.length - 1)), p = d.pts[i];
+    const px = d.X(i) / 400 * 100, py = d.Y(p.v) / 118 * 100;
+    cr.style.left = px + '%'; dt.style.left = px + '%'; dt.style.top = py + '%';
+    tp.style.left = clamp(px, 14, 86) + '%'; tp.innerHTML = `${d.f(p.v)} ${d.u}<small>${mskD.format(p.t)}, ${msk.format(p.t)}</small>`;
+    pa.classList.add('hov');
+  };
+  pa.addEventListener('pointermove', move); pa.addEventListener('pointerdown', move);
+  pa.addEventListener('pointerleave', () => pa.classList.remove('hov'));
+  pa.addEventListener('pointerup', e => { if (e.pointerType === 'touch') setTimeout(() => pa.classList.remove('hov'), 1200); });
+}
+async function drawCharts(dv, instant) {
+  const root = dv.detail; if (!root || S.ov !== 'server') return;
+  const id = S.sid; await loadSeries(id); if (id !== S.sid || S.ov !== 'server') return;
+  const dead = !curServers().find(s => s.id === id).online;
+  root.querySelectorAll('.chart').forEach(c => { c.classList.toggle('dead', dead); drawChart(c, id, instant); if (!c._b) { c._b = 1; bindChart(c); } });
+}
+
+/* ---------- devices ---------- */
+const NAVP = [['servers', 'dns', 'Серверы'], ['links', 'globe', 'Сайты'], ['alerts', 'bell', 'Алерты'], ['history', 'hist', 'История'], ['settings', 'tune', 'Настройки']];
+const NAVW = [['servers', 'dns', 'Серверы'], ['services', 'layers', 'Сервисы'], ['links', 'globe', 'Сайты'], ['alerts', 'bell', 'Алерты'], ['history', 'hist', 'История'], ['settings', 'tune', 'Настройки']];
+const navKey = dv => dv.kind === 'win' && S.ov === 'services' ? 'services' : S.screen;
+function navHTML(dv) {
+  const al = alertsList().length, phone = dv.kind === 'phone', cur = navKey(dv);
+  const btns = (phone ? NAVP : NAVW).map(([k, i, l]) => `<button data-act="nav" data-v="${k}" class="${cur === k ? 'on' : ''}"><span class="pill">${ic(i)}${k === 'alerts' && al ? `<span class="badge">${al}</span>` : ''}</span>${l}</button>`);
+  if (phone) return `<nav class="nav">${btns.join('')}</nav>`;
+  return `<nav class="rail"><div class="fab press" data-act="refresh" role="button" tabindex="0" title="Обновить (R)">${ic('bell')}</div>${btns.slice(0, 5).join('')}<div class="sp"></div>${btns[5]}</nav>`;
+}
+function buildDevice(kind) {
+  const root = kind === 'phone' ? $('#pscr') : $('#win');
+  const dv = {kind, root};
+  if (kind === 'phone') root.innerHTML = `<div class="sbar"><span class="clk"></span><span class="ico"><span class="net"></span><span class="bat"></span></span></div><div class="app"><div class="main"><div class="ptr">${ic('bell')}</div><div class="scroll"></div><div class="detail"></div></div><span class="navhost"></span></div><div class="scrim"></div><div class="sheet"></div><div class="toast"></div>`;
+  else root.innerHTML = `<div class="tbar"><span class="l">${ic('bell', 18)} Rynda</span><span>Мониторинг серверов</span><span class="rr"><button class="tbhelp" data-act="help">${ic('help', 14)}F1 · Справка</button><span class="wb"><i></i><i></i><i></i></span></span></div><div class="app"><span class="navhost"></span><div class="main"><div class="scroll"></div><div class="detail"></div></div></div><div class="scrim"></div><div class="sheet"></div><div class="toast"></div>`;
+  dv.app = $('.app', root); dv.main = $('.main', root); dv.scroll = $('.scroll', dv.main); dv.detail = $('.detail', dv.main);
+  if (kind === 'win') { dv.detail.style.left = '0'; }
+  dv.scrim = $('.scrim', root); dv.sheet = $('.sheet', root); dv.toast = $('.toast', root);
+  DEV.push(dv); bindDevice(dv); return dv;
+}
+function mountNav(dv) {
+  const host = $('.navhost', dv.root) || null, cur = $('.nav,.rail', dv.root);
+  const tmp = document.createElement('div'); tmp.innerHTML = navHTML(dv);
+  const n = tmp.firstElementChild;
+  if (cur) cur.replaceWith(n); else host.replaceWith(n);
+}
+function refreshNav(dv) { const cur = navKey(dv); $$('.nav button,.rail button[data-v]', dv.root).forEach(b => b.classList.toggle('on', b.dataset.v === cur)); }
+function mountView(dv, keep) {
+  const sy = keep ? dv.scroll.scrollTop : 0;
+  dv.root.classList.toggle('is-off', S.state === 'offline');
+  dv.root.classList.toggle('nr', !!keep);
+  const v = S.screen;
+  dv.scroll.innerHTML = v === 'servers' ? viewServers(dv) : v === 'links' ? viewLinks(dv) : v === 'alerts' ? viewAlerts(dv) : v === 'history' ? viewHistory(dv) : viewSettings(dv);
+  dv.scroll.scrollTop = sy;
+  const c = dv.scroll.querySelector('.content'); if (c && S.state === 'offline') c.classList.add('is-off');
+  mountNav(dv); sync(dv.scroll);
+  const car = $('#car', dv.scroll); if (car) { bindCarousel(dv, car); const n = +P.get('car'); if (n) setTimeout(() => car.scrollLeft = n * 318, 400); }
+  const y = +P.get('sy'); if (y && !dv._sy) { dv._sy = 1; setTimeout(() => { dv.scroll.scrollTop = y; const d = $('.scroll', dv.detail); if (d) d.scrollTop = y; }, 1500); }
+}
+
+/* ---------- экран поверх списка и общий переход ---------- */
+const ovHTML = dv => S.ov === 'server' ? viewDetail(dv) : S.ov === 'services' ? viewServices(dv) : viewCerts(dv);
+function fillOverlay(dv) {
+  dv.detail.innerHTML = ovHTML(dv);
+  dv.detail.classList.toggle('is-off', S.state === 'offline');
+  sync(dv.detail); if (S.ov === 'server') drawCharts(dv);
+  $$('.srvsw .on', dv.detail).forEach(b => { const sc = b.parentElement; sc.scrollLeft = b.offsetLeft - (sc.clientWidth - b.offsetWidth) / 2; });
+}
+function mountOverlay(dv, anim, fromEl) {
+  const d = dv.detail;
+  if (!S.ov) { d.style.display = 'none'; d.innerHTML = ''; dv._ov = null; d.classList.remove('mph'); dv.scroll.style.visibility = ''; dv.scroll.style.opacity = ''; return; }
+  const was = dv._ov; dv._ov = S.ov;
+  d.style.display = 'block'; d.classList.toggle('mph', !!was || (anim && !RM && !STILL));
+  fillOverlay(dv);
+  if (anim && !was && !RM && !STILL) morphIn(dv, fromEl); else dv.scroll.style.visibility = 'hidden';
+}
+function refreshOverlay(dv) {
+  const sc = $('.scroll', dv.detail), y = sc ? sc.scrollTop : 0;
+  dv.detail.classList.add('mph'); fillOverlay(dv);
+  const n = $('.scroll', dv.detail); if (n) n.scrollTop = y;
+}
+const keyOf = el => el ? (el.dataset.tile || el.dataset.card || null) : null;
+function morphRect(dv, el) {
+  const m = dv.main, mr = m.getBoundingClientRect(), k = mr.width / m.offsetWidth || 1, W = m.offsetWidth, H = m.offsetHeight;
+  if (!el || !el.isConnected) return {W, H, x: W * .3, y: H * .4, w: W * .4, h: H * .2, rad: '40px', col: getComputedStyle(dv.detail).getPropertyValue('--c3') || '#ccc', ok: false};
+  const cr = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  let col = cs.backgroundColor; if (!col || col === 'rgba(0, 0, 0, 0)') col = getComputedStyle(dv.main).getPropertyValue('--c2');
+  return {W, H, x: (cr.left - mr.left) / k, y: (cr.top - mr.top) / k, w: cr.width / k, h: cr.height / k, rad: cs.borderRadius || '30px', col, ok: true};
+}
+function mkClone(el, r) {
+  const c = el.cloneNode(true);
+  c.className = c.className.replace(/\b(rise|press)\b/g, '').trim() + ' mclone';
+  c.removeAttribute('data-act'); $$('[data-b],[data-act]', c).forEach(n => { n.removeAttribute('data-b'); n.removeAttribute('data-act'); });
+  Object.assign(c.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', animation: 'none'});
+  return c;
+}
+const MEASE = 'cubic-bezier(.25,.85,.25,1)';
+function morphIn(dv, fromEl) {
+  const d = dv.detail, inner = d.firstElementChild, r = morphRect(dv, fromEl);
+  const endCol = getComputedStyle(d).backgroundColor;
+  const bg = document.createElement('div'); bg.className = 'mbg';
+  Object.assign(bg.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: r.rad, backgroundColor: r.col});
+  dv.main.appendChild(bg);
+  let clone = null; if (r.ok) { clone = mkClone(fromEl, r); dv.main.appendChild(clone); }
+  dv._orgEl = fromEl; dv._orgKey = keyOf(fromEl);
+  d.style.background = 'transparent';
+  const a = bg.animate([{left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: r.rad, backgroundColor: r.col},
+    {left: '0px', top: '0px', width: r.W + 'px', height: r.H + 'px', borderRadius: '0px', backgroundColor: endCol}], {duration: 540, easing: MEASE, fill: 'forwards'});
+  if (clone) clone.animate([{opacity: 1}, {opacity: 0}], {duration: 230, easing: 'ease-out', fill: 'forwards'});
+  const la = dv.scroll.animate([{opacity: 1}, {opacity: 0}], {duration: 340, easing: 'ease-in', fill: 'forwards'});
+  const ia = inner.animate([{opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}], {duration: 380, delay: 330, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both'});
+  a.onfinish = () => { bg.remove(); clone && clone.remove(); d.style.background = ''; dv.scroll.style.visibility = 'hidden'; la.cancel(); ia.cancel(); };
+}
+function closeOverlay(dv, animate) {
+  const d = dv.detail, type = dv._ov;
+  const finish = () => { d.style.display = 'none'; d.innerHTML = ''; d.style.background = ''; d.classList.remove('mph'); dv._ov = null; dv.scroll.style.visibility = ''; dv.scroll.style.opacity = ''; $$('.mbg,.mclone', dv.main).forEach(n => n.remove()); };
+  if (!type || !animate || RM || STILL) { finish(); return; }
+  let el = dv._orgEl && dv._orgEl.isConnected ? dv._orgEl : null;
+  if (!el) { const key = dv._orgKey || (type === 'server' ? S.sid : type); el = $(`[data-card="${key}"],[data-tile="${key}"]`, dv.scroll); }
+  if (!el && type === 'server') el = $(`[data-card="${S.sid}"]`, dv.scroll);
+  dv.scroll.style.visibility = 'visible';
+  const r = morphRect(dv, el), inner = d.firstElementChild, startCol = getComputedStyle(d).backgroundColor;
+  const bg = document.createElement('div'); bg.className = 'mbg';
+  Object.assign(bg.style, {left: '0px', top: '0px', width: r.W + 'px', height: r.H + 'px', borderRadius: '0px', backgroundColor: startCol});
+  dv.main.appendChild(bg);
+  let clone = null; if (r.ok) { clone = mkClone(el, r); clone.style.opacity = 0; dv.main.appendChild(clone); }
+  d.style.background = 'transparent';
+  if (inner) inner.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(10px)'}], {duration: 170, easing: 'ease-in', fill: 'forwards'});
+  dv.scroll.animate([{opacity: 0}, {opacity: 1}], {duration: 360, delay: 110, easing: 'ease-out', fill: 'both'});
+  const a = bg.animate([{left: '0px', top: '0px', width: r.W + 'px', height: r.H + 'px', borderRadius: '0px', backgroundColor: startCol},
+    {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: r.rad, backgroundColor: r.col}], {duration: 460, delay: 120, easing: MEASE, fill: 'both'});
+  if (clone) clone.animate([{opacity: 0}, {opacity: 1}], {duration: 170, delay: 400, fill: 'forwards'});
+  a.onfinish = finish;
+}
+function openOv(type, origin, fromEl) {
+  S.ov = type; closeSheets();
+  const key = keyOf(fromEl);
+  DEV.forEach(dv => mountOverlay(dv, true, dv === origin ? fromEl : (key ? $(`[data-card="${key}"],[data-tile="${key}"]`, dv.scroll) : type === 'server' ? $(`[data-card="${S.sid}"]`, dv.scroll) : null)));
+  DEV.forEach(refreshNav); syncToolbar();
+}
+function closeOv() {
+  if (!S.ov) return;
+  S.ov = null; DEV.forEach(dv => closeOverlay(dv, true)); DEV.forEach(refreshNav); syncToolbar();
+}
+function renderAll(opts = {}) {
+  DEV.forEach(dv => { mountView(dv, opts.keep); mountOverlay(dv, false); });
+  DEV.forEach(dv => { if (dv._shFn && dv.sheet.classList.contains('on')) refreshSheet(dv); });
+  syncToolbar(); tickBadges();
+}
+function tickBadges() {
+  const t = nowT();
+  DEV.forEach(dv => { const c = $('.clk', dv.root); if (c) c.textContent = t; const n = $('.net', dv.root); if (n) n.innerHTML = S.state === 'offline' ? ic('wifioff') : ''; });
+}
+
+/* ---------- листы и подсказки ---------- */
+function openSheet(dv, fn, cls = '') {
+  dv._shFn = fn; dv.sheet.className = 'sheet ' + cls; dv.sheet.innerHTML = '<div class="grab"></div>' + fn(); dv.sheet.style.display = 'flex'; dv.scrim.style.display = 'block';
+  requestAnimationFrame(() => requestAnimationFrame(() => { dv.sheet.classList.add('on'); dv.scrim.classList.add('on'); }));
+}
+function refreshSheet(dv) { const sb = $('.sb', dv.sheet), y = sb ? sb.scrollTop : 0; dv.sheet.innerHTML = '<div class="grab"></div>' + dv._shFn(); const n = $('.sb', dv.sheet); if (n) n.scrollTop = y; }
+function closeSheet(dv) {
+  dv.sheet.classList.remove('on'); dv.scrim.classList.remove('on'); dv._shFn = null;
+  setTimeout(() => { if (!dv.sheet.classList.contains('on')) { dv.sheet.style.display = 'none'; dv.scrim.style.display = 'none'; } }, 450);
+}
+const closeSheets = () => DEV.forEach(dv => { if (dv.sheet.classList.contains('on')) closeSheet(dv); });
+const openSheetAll = (fn, cls) => DEV.forEach(dv => openSheet(dv, fn, cls));
+const openSvc = k => { S.svc = k; S.ivAll = false; openSheetAll(svcSheet, 'tall wide'); };
+const openInc = id => { S.inc = id; openSheetAll(incSheet, 'tall'); };
+function openSil(srv, rule) { S.sf = {server: srv || 'all', rule: rule || 'any', dur: '4 часа', reason: ''}; openSheetAll(silSheet, 'tall'); }
+function toast(dv, html, ms = 2200) {
+  dv.toast.innerHTML = html; dv.toast.classList.add('on'); clearTimeout(dv._tt); dv._tt = setTimeout(() => dv.toast.classList.remove('on'), ms);
+}
+const toastAll = (h, ms) => DEV.forEach(d => toast(d, h, ms));
+
+/* ---------- interactions ---------- */
+function setScreen(v, origin, fromEl) {
+  closeSheets();
+  if (v === 'server' || v === 'services' || v === 'certs') { if (S.ov === v) return; openOv(v, origin, fromEl); return; }
+  S.screen = v; S.ov = null; renderAll();
+}
+function openServer(id, origin, fromEl) { S.sid = id; openOv('server', origin, fromEl); }
+function doRefresh(dv) {
+  if (S.state === 'offline') {
+    retry = 0;
+    DEV.forEach(d => { toast(d, `${ic('wifioff', 16)} Нет связи. Пробую снова`); $$('.banner.off', d.root).forEach(b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }); });
+    return;
+  }
+  perturb(); DEV.forEach(d => { sync(d.root); });
+  DEV.forEach(d => { toast(d, `${ic('check', 16)} Обновлено · ${nowT()}`); $$('[data-act=refresh]', d.root).forEach(b => { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); }); $$('[data-upd]', d.root).forEach(e => { e.textContent = updText(); }); });
+}
+function setTheme(p) { S.themePref = p; resolveTheme(); syncToolbar(); }
+function reSettings() { DEV.forEach(d => { if (S.screen === 'settings') mountView(d, true); }); }
+function reAlerts() { DEV.forEach(d => { if (S.screen === 'alerts') mountView(d, true); }); }
+function reHistory() { DEV.forEach(d => { if (S.screen === 'history') mountView(d, true); }); }
+function reServices() { DEV.forEach(d => { if (S.ov === 'services') refreshOverlay(d); }); }
+function bindDevice(dv) {
+  dv.root.addEventListener('click', e => {
+    if (dv._drag) { dv._drag = false; e.preventDefault(); return; }
+    const t = e.target.closest('[data-act]'); if (!t) { if (e.target === dv.scrim) closeSheets(); $$('.pop', dv.root).forEach(x => x.remove()); return; }
+    const a = t.dataset.act, v = t.dataset.v, org = t.closest('[data-org]') || t;
+    if (a !== 'srvmenu') $$('.pop', dv.root).forEach(x => x.remove());
+    if (a === 'open') openServer(t.dataset.id, dv, t.dataset.card ? t : org);
+    else if (a === 'ov') setScreen(v, dv, t);
+    else if (a === 'back') closeOv();
+    else if (a === 'nav') { if (v === 'services') { if (S.ov === 'services') return; setScreen('services'); } else if (v === S.screen && !S.ov) dv.scroll.scrollTo({top: 0, behavior: 'smooth'}); else setScreen(v); }
+    else if (a === 'srv') { S.sid = t.dataset.id; DEV.forEach(d => refreshOverlay(d)); }
+    else if (a === 'period') { S.period = v; DEV.forEach(d => refreshOverlay(d)); }
+    else if (a === 'chip') { S.group = t.dataset.id; DEV.forEach(d => mountView(d, true)); }
+    else if (a === 'clrq') { S.q = ''; DEV.forEach(d => { mountView(d, true); }); }
+    else if (a === 'clrr') { S.rq = ''; reAlerts(); }
+    else if (a === 'refresh') doRefresh(dv);
+    else if (a === 'retry') { retry = 0; }
+    else if (a === 'closesheet') closeSheets();
+    else if (a === 'svc') openSvc(t.dataset.k);
+    else if (a === 'inc') openInc(+t.dataset.id);
+    else if (a === 'ivall') { S.ivAll = true; DEV.forEach(d => d._shFn && refreshSheet(d)); }
+    else if (a === 'skind') { S.skind = v; reServices(); }
+    else if (a === 'srvmenu') {
+      const kind = t.dataset.for === 'h' ? 'h' : 's';
+      if (dv.kind === 'phone') { openSheet(dv, () => srvSheet(kind)); return; }
+      const w = t.parentElement, old = $('.pop', w); if (old) { old.remove(); return; }
+      const pop = document.createElement('div'); pop.className = 'pop'; pop.innerHTML = srvItems(kind); w.appendChild(pop);
+    }
+    else if (a === 'ssrv') { S.ssrv = v; closeSheets(); reServices(); }
+    else if (a === 'atab') { S.atab = v; reAlerts(); }
+    else if (a === 'ahist') { S.ahist = +v; S.hlim = 30; reAlerts(); }
+    else if (a === 'asevt') { S.asev = S.asev === 'crit' ? 'all' : 'crit'; S.hlim = 30; reAlerts(); }
+    else if (a === 'hmore') { S.hlim += 30; reAlerts(); }
+    else if (a === 'rall') { S.rall = true; reAlerts(); }
+    else if (a === 'newsil') openSil(t.dataset.srv, t.dataset.rule);
+    else if (a === 'sfsrv') { S.sf.server = v; DEV.forEach(d => d._shFn && refreshSheet(d)); }
+    else if (a === 'sfdur') { S.sf.dur = v; DEV.forEach(d => d._shFn && refreshSheet(d)); }
+    else if (a === 'sfmake') { S.silences.unshift({id: Date.now(), ...S.sf}); closeSheets(); S.atab = 'sil'; if (S.screen !== 'alerts') { S.screen = 'alerts'; S.ov = null; renderAll(); } else reAlerts(); toastAll(`${ic('check', 16)} Заглушка создана`); }
+    else if (a === 'silrm') { S.silences = S.silences.filter(x => x.id !== +t.dataset.id); reAlerts(); toastAll(`${ic('check', 16)} Заглушка снята`); }
+    else if (a === 'hper') { S.hper = +v; reHistory(); }
+    else if (a === 'hsrv') { S.hsrv = v; closeSheets(); reHistory(); }
+    else if (a === 'honly') { S.honly = !S.honly; reHistory(); }
+    else if (a === 'theme') { setTheme(v); reSettings(); }
+    else if (a === 'cfg') { const k = t.dataset.k; S.cfg[k] = !S.cfg[k]; DEV.forEach(d => { $$(`[data-act=cfg][data-k=${k}]`, d.root).forEach(b => b.classList.toggle('on', S.cfg[k])); if (k === 'quiet') $$('.tm', d.root).forEach(i => i.disabled = !S.cfg.quiet); }); }
+    else if (a === 'cfgv') { S.cfg[t.dataset.k] = v; if (t.dataset.k === 'scale') applyScale(); reSettings(); }
+    else if (a === 'revoke') { S.devs[t.dataset.k] = false; reSettings(); toastAll(`${ic('check', 16)} Устройство отозвано`); }
+    else if (a === 'clearcache') { S.cfg.cache = '0\u00A0Б'; DEV.forEach(d => { const c = $('#cachesz', d.root); if (c) c.textContent = '0\u00A0Б'; }); toastAll(`${ic('check', 16)} Кеш очищен`); }
+    else if (a === 'help') { if (dv.kind === 'win') openSheet(dv, helpSheet, 'wide'); }
+  });
+  dv.root.addEventListener('input', e => {
+    const k = e.target.dataset.in; if (!k) return;
+    if (k === 'q') {
+      S.q = e.target.value;
+      DEV.forEach(d => {
+        const inp = $('[data-in=q]', d.root); if (inp && inp !== e.target) inp.value = S.q;
+        const lab = $('.search', d.root); if (lab) lab.classList.toggle('has', !!S.q);
+        const r = $('#lres', d.root); if (r) r.innerHTML = linkList();
+      });
+    } else if (k === 'rq') {
+      S.rq = e.target.value;
+      DEV.forEach(d => { const inp = $('[data-in=rq]', d.root); if (inp && inp !== e.target) inp.value = S.rq; const lab = $('.search', d.root); if (lab) lab.classList.toggle('has', !!S.rq); const r = $('#rres', d.root); if (r) r.innerHTML = rulesList(); });
+    } else if (k === 'sreason') S.sf.reason = e.target.value;
+    else if (k === 'api') S.cfg.api = e.target.value;
+  });
+  dv.root.addEventListener('change', e => {
+    const k = e.target.dataset.cf; if (!k) return;
+    if (k === 'srule') S.sf.rule = e.target.value; else { S.cfg[k] = e.target.value; }
+  });
+  /* подсказка к большой диаграмме простоя */
+  const tipShow = e => {
+    const b = e.target.closest('.dbars.lg i'); if (!b) return;
+    const box = b.parentElement, tip = $('.dtip', box), [day, a, c] = b.dataset.t.split('|');
+    $$('i.hv', box).forEach(x => x.classList.remove('hv')); b.classList.add('hv');
+    tip.innerHTML = `${day}<small>${a}</small><small>${c}</small>`;
+    tip.style.left = clamp(b.offsetLeft + b.offsetWidth / 2, 70, box.offsetWidth - 70) + 'px'; tip.classList.add('on');
+  };
+  dv.root.addEventListener('pointerover', tipShow); dv.root.addEventListener('pointerdown', tipShow);
+  dv.root.addEventListener('pointerout', e => { const box = e.target.closest?.('.dbars.lg'); if (box && !box.contains(e.relatedTarget)) { $('.dtip', box).classList.remove('on'); $$('i.hv', box).forEach(x => x.classList.remove('hv')); } });
+  dv.root.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('hs')) fadeUpd(e.target.parentElement); }, true);
+  dv.root.addEventListener('wheel', e => { const sc = e.target.closest && e.target.closest('.hs'); if (!sc || sc.scrollWidth <= sc.clientWidth + 2 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const nx = clamp(sc.scrollLeft + e.deltaY, 0, sc.scrollWidth - sc.clientWidth); if (nx !== sc.scrollLeft) { sc.scrollLeft = nx; e.preventDefault(); } }, {passive: false});
+  if (dv.kind === 'phone') bindPull(dv);
+}
+function bindCarousel(dv, car) {
+  const dots = $$('#dots i', dv.scroll), cnt = $('#cnt', dv.scroll);
+  const upd = () => {
+    const w = car.firstElementChild.offsetWidth + 12, i = clamp(Math.round(car.scrollLeft / w), 0, dots.length - 1);
+    dots.forEach((d, j) => d.classList.toggle('on', j === i)); if (cnt) cnt.textContent = `${i + 1} из ${dots.length}`;
+  };
+  car.addEventListener('scroll', upd, {passive: true});
+  let down = false, sx = 0, sl = 0, moved = 0;
+  car.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; sx = e.clientX; sl = car.scrollLeft; moved = 0; });
+  window.addEventListener('pointermove', e => {
+    if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
+    if (moved > 5) { car.classList.add('drag'); car.scrollLeft = sl - dx; }
+  });
+  window.addEventListener('pointerup', () => {
+    if (!down) return; down = false;
+    if (moved > 5) {
+      dv._drag = true; setTimeout(() => dv._drag = false, 60);
+      const w = car.firstElementChild.offsetWidth + 12, i = clamp(Math.round(car.scrollLeft / w), 0, dots.length - 1);
+      car.classList.remove('drag'); car.scrollTo({left: i * w, behavior: 'smooth'});
+    }
+  });
+}
+function bindPull(dv) {
+  const ptr = $('.ptr', dv.main); let y0 = null, d = 0, busy = false, active = false;
+  const set = (v, anim) => {
+    const content = $('.content', dv.scroll), tr = anim ? 'transform .55s cubic-bezier(.34,1.56,.64,1)' : 'none';
+    if (content) { content.style.transition = tr; content.style.transform = `translateY(${v}px)`; }
+    ptr.style.transition = tr; ptr.style.transform = `translateY(${v - 60}px)`;
+    const svg = ptr.firstElementChild; if (!busy) svg.style.transform = `rotate(${Math.sin(v / 9) * Math.min(1, v / 50) * 24}deg)`;
+  };
+  const start = (y, tgt) => { if (busy || S.screen === 'links' && tgt.closest('input') || tgt.closest('.car') || tgt.closest('input,select,textarea') || dv.scroll.scrollTop > 0 || S.ov || dv.sheet.classList.contains('on')) return; y0 = y; d = 0; active = false; };
+  const mv = (y, ev) => {
+    if (y0 == null) return; const dy = y - y0;
+    if (dy <= 0 && !active) { return; }
+    active = true; d = Math.min(110, dy * .5); if (ev.cancelable) ev.preventDefault(); set(d, false);
+  };
+  const end = () => {
+    if (y0 == null) return; y0 = null; if (!active) return; active = false;
+    if (d > 52) {
+      busy = true; set(62, true); ptr.classList.add('ring-it'); ptr.firstElementChild.style.transform = '';
+      setTimeout(() => { ptr.classList.remove('ring-it'); busy = false; set(0, true); doRefresh(dv); }, 1000);
+    } else set(0, true);
+  };
+  dv.main.addEventListener('touchstart', e => start(e.touches[0].clientY, e.target), {passive: true});
+  dv.main.addEventListener('touchmove', e => mv(e.touches[0].clientY, e), {passive: false});
+  dv.main.addEventListener('touchend', end);
+  dv.main.addEventListener('mousedown', e => start(e.clientY, e.target));
+  window.addEventListener('mousemove', e => { if (y0 != null) mv(e.clientY, e); });
+  window.addEventListener('mouseup', () => { if (active) dv._drag = true, setTimeout(() => dv._drag = false, 50); end(); });
+}
+
+/* ---------- toolbar ---------- */
+function syncToolbar() {
+  const cur = {screen: S.ov || S.screen, state: S.state, theme: S.theme};
+  $$('#tb .seg').forEach(sg => $$('button', sg).forEach(b => b.classList.toggle('on', b.dataset.v === cur[sg.dataset.k])));
+  document.documentElement.dataset.theme = S.theme;
+}
+$('#tb').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.parentElement.dataset.k, v = b.dataset.v;
+  if (k === 'screen') setScreen(v);
+  else if (k === 'state') { S.state = v; retry = 15; retrying = false; renderAll({keep: true}); }
+  else if (k === 'theme') { setTheme(v); reSettings(); }
+});
+function fadeUpd(w) { const sc = w.firstElementChild, max = sc.scrollWidth - sc.clientWidth; w.classList.toggle('cl', max > 2 && sc.scrollLeft > 2); w.classList.toggle('cr', max > 2 && sc.scrollLeft < max - 2); }
+const fadeAll = () => $$('.hsw').forEach(fadeUpd);
+function applyScale() { const z = (+S.cfg.scale || 100) / 100; document.documentElement.style.setProperty('--z', z); document.documentElement.classList.toggle('zbig', z > 1); }
+function updRetry() { $$('[data-retry]').forEach(e => e.textContent = retryText()); }
+function fit() {
+  const w = innerWidth - 24, need = 416 + 1040 + 28 + 16, st = $('#stage');
+  const z = Math.min(1, w / need); st.style.zoom = z < 1 ? z : '';
+}
+addEventListener('resize', fit);
+SYSDARK.addEventListener?.('change', () => { if (S.themePref === 'system') { resolveTheme(); syncToolbar(); } });
+const WIN = () => DEV.find(d => d.kind === 'win');
+addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if (e.key === 'Escape') { if (DEV.some(d => d.sheet.classList.contains('on'))) closeSheets(); else if (S.ov) closeOv(); if (typing) e.target.blur(); return; }
+  if (e.key === 'F1') { e.preventDefault(); const w = WIN(); if (w.sheet.classList.contains('on')) closeSheet(w); else openSheet(w, helpSheet, 'wide'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); S.q = ''; setScreen('links'); setTimeout(() => $('[data-in=q]', WIN().root)?.focus(), 50); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r' || k === 'к') { doRefresh(WIN()); return; }
+  const map = {1: 'servers', 2: 'services', 3: 'links', 4: 'alerts', 5: 'history', 6: 'settings'};
+  if (map[e.key]) setScreen(map[e.key]);
+});
+
+/* ---------- boot ---------- */
+(async function () {
+  $('#brand').innerHTML = ic('bell', 18) + 'Rynda · Карман';
+  const get = n => fetch('data/' + n + '.json').then(r => r.json());
+  const [sm, cat, hist, rules, svc, inc, certs] = await Promise.all(['summary', 'catalog', 'alerts-history', 'alerts-rules', 'services', 'incidents', 'certs'].map(get));
+  BASE = {servers: sm.servers.data.servers};
+  CAT = {groups: cat.data.groups.sort((a, b) => a.sort - b.sort), items: cat.data.items};
+  HIST = hist.data; NOW = Date.parse(HIST.to); D0 = mskDay(NOW) - 29 * 864e5; DAYS = Array.from({length: 30}, (_, i) => D0 + i * 864e5);
+  rules.data.rules.forEach(r => RULES[r.name] = r);
+  SJ = svc.data; CERTS = certs.data;
+  INC = inc.data.incidents.map(x => ({...x, s: Date.parse(x.startedAt), e: x.resolvedAt ? Date.parse(x.resolvedAt) : null, open: x.state !== 'resolved'}));
+  buildItems(); initLive();
+  document.documentElement.dataset.theme = S.theme; if (STILL) document.documentElement.classList.add('still');
+  applyScale(); buildDevice('phone'); buildDevice('win'); fit();
+  const op = P.get('open');
+  if (op) setTimeout(() => { const c = $(`[data-card="${op}"],[data-tile="${op}"]`, DEV[P.get('on') === 'win' ? 1 : 0].scroll); if (c) c.click(); }, 800);
+  /* отладка перехода: freeze=<мс> останавливает анимации на указанном кадре, back=1 — сначала открыть, потом закрыть */
+  if (P.has('freeze')) { const at = P.has('back') ? 1900 : 810; if (P.has('back')) setTimeout(() => DEV.forEach(dv => { const b = $('[data-act=back]', dv.detail); if (b && dv === DEV[0]) b.click(); }), 1500);
+    setTimeout(() => { document.getAnimations().filter(a => a.animationName === undefined).forEach(a => { try { a.pause(); a.currentTime = +P.get('freeze'); } catch (e) {} }); }, at); }
+  renderAll();
+  setInterval(fadeAll, 300);
+  if (P.get('hscroll')) setTimeout(() => { $$('.hs').forEach(e => { e.scrollLeft = P.get('hscroll') === 'end' ? 9999 : P.get('hscroll') === 'mid' ? 60 : 0; }); fadeAll(); }, 1200);
+  if (S.boot === 'service') openSvc(S.svc || 'mb.deev.su');
+  else if (S.boot === 'incident') openInc(S.inc || incList()[0].id);
+  if (P.get('sheet') === 'sil') openSil('sgp', 'TargetDown');
+  if (P.get('sheet') === 'hsrv') setTimeout(() => DEV.forEach(d => { const b = $('[data-act=srvmenu][data-for=h]', d.root); if (b) b.click(); }), 900);
+  if (P.get('sheet') === 'srv') setTimeout(() => { const d = DEV[0], b = $('[data-act=srvmenu]', d.root); if (b) b.click(); const w = $('[data-act=srvmenu]', DEV[1].root); if (w) w.click(); }, 900);
+  if (P.has('tap')) setTimeout(() => { document.querySelectorAll('[data-act=refresh]').forEach(b => b.click()); }, 900);
+  if (P.get('sheet') === 'help') openSheet(WIN(), helpSheet, 'wide');
+  setInterval(() => {
+    tickBadges();
+    if (S.state === 'offline') {
+      if (retrying) return;
+      retry--; if (retry <= 0) { retrying = true; updRetry(); setTimeout(() => { retrying = false; retry = 15; updRetry(); DEV.forEach(d => { $$('.banner.off', d.root).forEach(b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }); }); }, 1400); } else updRetry();
+    }
+  }, 1000);
+  setInterval(() => {
+    if (S.state === 'offline') return;
+    perturb(); DEV.forEach(dv => { sync(dv.scroll); if (S.ov === 'server') sync(dv.detail); });
+    if (S.ov === 'server') DEV.forEach(dv => { const id = S.sid; if (!SER[id]) return; const l = LIVE[id]; if (!l || !l.cpu) return;
+      [['cpu', l.cpu], ['load', l.load1]].forEach(([k, v]) => { const pts = SER[id][k].points; pts[pts.length - 1].value = v; });
+      $$('.chart', dv.detail).forEach(c => { if (c._d && !c.querySelector('.pa.hov')) drawChart(c, id, true); }); });
+  }, 3500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.SitesView"
+             x:DataType="vm:SitesViewModel">
+  <UserControl.Styles>
+            <Style Selector="ItemsControl.lrows c|AdaptiveGrid"><Setter Property="Margin" Value="-5,0" /></Style>
+    <Style Selector="Button.lk"><Setter Property="Margin" Value="5,0,5,10" /></Style>
+    <Style Selector=".phone Button.lk"><Setter Property="Margin" Value="0,0,0,6" /></Style>
+    <Style Selector=".phone ItemsControl.lrows c|AdaptiveGrid"><Setter Property="Margin" Value="0" /></Style>
+    <Style Selector="Button.clr">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="ChipTemplate" x:DataType="vm:GroupChip">
+      <Button Classes="flat fc press" Classes.on="{Binding IsSelected}" Click="OnChip">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+          <TextBlock Classes="n" Text="{Binding Count}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <c:ScreenPage>
+    <StackPanel>
+      <c:ScreenHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}" />
+      <c:StatusBanner />
+
+      <StackPanel IsVisible="{Binding HasData}">
+        <!-- Большое поле поиска -->
+        <TextBox Name="SearchBox" Classes="field find" Text="{Binding Query}" PlaceholderText="Название, адрес или метка" Margin="0,12,0,12"
+                 AutomationProperties.Name="Поиск по ссылкам">
+          <TextBox.InnerLeftContent>
+            <c:Icon Kind="Search" Size="21" Margin="20,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" />
+          </TextBox.InnerLeftContent>
+          <TextBox.InnerRightContent>
+            <Button Classes="flat clr press" Click="OnClear" IsVisible="{Binding Query, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    AutomationProperties.Name="Очистить">
+              <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+            </Button>
+          </TextBox.InnerRightContent>
+        </TextBox>
+
+        <!-- Чипы групп: на компьютере растягиваются на всю ширину, на телефоне прокручиваются -->
+        <ItemsControl ItemsSource="{Binding Chips}" ItemTemplate="{StaticResource ChipTemplate}"
+                      IsVisible="{Binding !Session.IsCompact}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:StretchWrapPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <c:FadeScroller Margin="-20,0" FadeBrush="{DynamicResource Bg}" IsVisible="{Binding Session.IsCompact}">
+          <ItemsControl ItemsSource="{Binding Chips}" ItemTemplate="{StaticResource ChipTemplate}" Margin="20,2">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </c:FadeScroller>
+
+        <!-- Легенда состояний -->
+        <StackPanel Classes="legend" Orientation="Horizontal" Spacing="14" Margin="2,10,0,2">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Panel Classes="st" Width="10" Height="10"><Ellipse Classes="r" Width="18" Height="18" /><Ellipse Classes="d" Width="10" Height="10" /></Panel>
+            <TextBlock Text="открывается" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Panel Classes="st down" Width="10" Height="10"><Ellipse Classes="d" Width="10" Height="10" /></Panel>
+            <TextBlock Text="не отвечает" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Panel Classes="st nul" Width="10" Height="10"><Ellipse Classes="d" Width="10" Height="10" /></Panel>
+            <TextBlock Text="не проверяется" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Группы ссылок -->
+        <ItemsControl ItemsSource="{Binding Sections}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LinkSection">
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,Auto,*" Margin="4,18,4,8" ColumnSpacing="10" IsVisible="{Binding ShowHeader}">
+                  <TextBlock Classes="gh" Text="{Binding Title}" />
+                  <TextBlock Classes="gh n" Grid.Column="1" Text="{Binding Count}" />
+                  <Border Grid.Column="2" Height="1" Background="{DynamicResource Line}" VerticalAlignment="Center" />
+                </Grid>
+                <ItemsControl Classes="lrows" ItemsSource="{Binding Rows}" Margin="0,8,0,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="380" MaxColumns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LinkRow">
+                      <Button Classes="flat lk press" Click="OnLink" ToolTip.Tip="{Binding Url}">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="13">
+                          <c:HueAvatar Hue="{Binding Hue}" Letter="{Binding Letter}" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                            <c:HighlightText Value="{Binding Title}" Query="{Binding Query}" FontSize="15.5" FontWeight="Bold"
+                                             TextTrimming="CharacterEllipsis" />
+                            <c:HighlightText Value="{Binding Address}" Query="{Binding Query}" FontSize="12.5" FontWeight="Medium"
+                                             Foreground="{DynamicResource Mute}" TextTrimming="CharacterEllipsis" />
+                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}" Margin="0,3,0,0">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TagPart">
+                                  <Border Classes="tag"><c:HighlightText Value="{Binding Text}" Query="{Binding Query}" /></Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                          <Panel Grid.Column="2" Classes="st" Classes.down="{Binding IsDown}" Classes.nul="{Binding IsNul}"
+                                 Width="10" Height="10" VerticalAlignment="Center" ToolTip.Tip="{Binding StateText}">
+                            <Ellipse Classes="r" Width="18" Height="18" />
+                            <Ellipse Classes="d" Width="10" Height="10" />
+                          </Panel>
+                          <Border Grid.Column="3" Classes="ex" VerticalAlignment="Center">
+                            <c:Icon Kind="External" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel IsVisible="{Binding IsEmpty}" Margin="0,34" Spacing="6" HorizontalAlignment="Center">
+          <c:Icon Kind="Search" Size="44" HorizontalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" />
+          <TextBlock Text="Ничего не нашлось" Classes="h2" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          <TextBlock Classes="mute" Text="{Binding EmptyText}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </c:ScreenPage>
+</UserControl>

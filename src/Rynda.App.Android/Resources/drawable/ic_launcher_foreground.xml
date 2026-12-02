@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Знак Rynda «Дуга» (docs/design/logo/arc.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="23.00" android:translateY="24.86" android:scaleX="0.62" android:scaleY="0.62">
+    <group android:translateX="20.06" android:translateY="53.98" android:rotation="285">
+      <path android:fillColor="#FF8C3A0C" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <group android:translateX="28.08" android:translateY="40.08" android:rotation="315">
+      <path android:fillColor="#FFA8480F" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <group android:translateX="41.98" android:translateY="32.06" android:rotation="345">
+      <path android:fillColor="#FFBF5A1A" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <group android:translateX="58.02" android:translateY="32.06" android:rotation="375">
+      <path android:fillColor="#FFCC6320" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <group android:translateX="71.92" android:translateY="40.08" android:rotation="405">
+      <path android:fillColor="#FFE07A3A" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <group android:translateX="79.94" android:translateY="53.98" android:rotation="435">
+      <path android:fillColor="#FF6DD8CA" android:pathData="M-6,-5 A6,6 0 0,1 6,-5 L6,5 A6,6 0 0,1 -6,5 Z" />
+    </group>
+    <path android:fillColor="#FFA8480F" android:pathData="M42,66 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z" />
+  </group>
+</vector>

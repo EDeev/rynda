@@ -1,0 +1,2354 @@
+{
+  "origin": "live",
+  "at": "2026-12-02T07:06:14+00:00",
+  "offlineReason": null,
+  "data": {
+    "days": 30,
+    "stepSeconds": 60,
+    "from": "2026-11-02T07:06:14+00:00",
+    "to": "2026-12-02T07:06:14+00:00",
+    "events": [
+      {
+        "rule": "ForgejoSyncStale",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-12-02T00:12:14+00:00",
+        "end": "2026-12-02T02:02:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-12-01T07:11:14+00:00",
+        "end": "2026-12-01T07:21:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-12-01T03:16:14+00:00",
+        "end": "2026-12-01T03:18:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-12-01T02:26:14+00:00",
+        "end": "2026-12-01T02:40:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-12-01T01:25:14+00:00",
+        "end": "2026-12-01T01:30:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-12-01T00:45:14+00:00",
+        "end": "2026-12-01T00:46:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "dorm",
+        "severity": "warning",
+        "start": "2026-11-30T21:46:14+00:00",
+        "end": "2026-11-30T22:10:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-30T14:39:14+00:00",
+        "end": "2026-11-30T15:15:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mb.deev.su",
+        "severity": "critical",
+        "start": "2026-11-30T08:34:14+00:00",
+        "end": "2026-11-30T08:35:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-29T17:09:14+00:00",
+        "end": "2026-11-30T14:19:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-28T19:39:14+00:00",
+        "end": "2026-11-29T16:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-28T16:59:14+00:00",
+        "end": "2026-11-28T19:19:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-28T06:44:14+00:00",
+        "end": "2026-11-28T16:39:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-28T04:34:14+00:00",
+        "end": "2026-11-30T15:14:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-27T22:39:14+00:00",
+        "end": "2026-11-28T04:14:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-27T22:39:14+00:00",
+        "end": "2026-11-28T06:24:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-27T15:13:14+00:00",
+        "end": "2026-11-27T15:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-26T07:49:14+00:00",
+        "end": "2026-11-26T08:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-26T07:49:14+00:00",
+        "end": "2026-11-26T08:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "WgEasyDown",
+        "target": "wg.deev.su",
+        "severity": "warning",
+        "start": "2026-11-26T07:39:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "ams:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-26T07:38:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cdn.deev.space",
+        "severity": "warning",
+        "start": "2026-11-26T07:38:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "wg.deev.su",
+        "severity": "warning",
+        "start": "2026-11-26T07:38:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "ams:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.deev.space",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9100",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9180",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T08:00:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-26T07:33:14+00:00",
+        "end": "2026-11-26T07:59:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-26T07:11:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "ams:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-26T07:10:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.deev.space",
+        "severity": "critical",
+        "start": "2026-11-26T07:10:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-26T07:10:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9100",
+        "severity": "critical",
+        "start": "2026-11-26T07:10:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9180",
+        "severity": "critical",
+        "start": "2026-11-26T07:10:14+00:00",
+        "end": "2026-11-26T07:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwFreeQuota80",
+        "target": "10.0.0.3:8320",
+        "severity": "warning",
+        "start": "2026-11-25T07:06:14+00:00",
+        "end": "2026-11-26T00:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwUpstreamErrors",
+        "target": "",
+        "severity": "warning",
+        "start": "2026-11-24T12:56:14+00:00",
+        "end": "2026-11-24T13:06:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwUpstreamErrors",
+        "target": "",
+        "severity": "warning",
+        "start": "2026-11-24T12:34:14+00:00",
+        "end": "2026-11-24T12:55:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwUpstreamErrors",
+        "target": "",
+        "severity": "warning",
+        "start": "2026-11-24T12:23:14+00:00",
+        "end": "2026-11-24T12:33:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DiskWillFillIn24h",
+        "target": "sgp:9100",
+        "severity": "warning",
+        "start": "2026-11-24T12:12:14+00:00",
+        "end": "2026-11-24T12:56:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwUpstreamErrors",
+        "target": "",
+        "severity": "warning",
+        "start": "2026-11-24T12:11:14+00:00",
+        "end": "2026-11-24T12:22:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "sgp:24483",
+        "severity": "critical",
+        "start": "2026-11-24T11:24:14+00:00",
+        "end": "2026-11-24T11:26:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwFreeQuota80",
+        "target": "10.0.0.3:8320",
+        "severity": "warning",
+        "start": "2026-11-24T07:07:14+00:00",
+        "end": "2026-11-25T00:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "LlmgwFreeQuota80",
+        "target": "10.0.0.3:8320",
+        "severity": "warning",
+        "start": "2026-11-23T20:31:14+00:00",
+        "end": "2026-11-24T00:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviSlowLLM",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-23T11:51:14+00:00",
+        "end": "2026-11-23T14:21:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnSubscriptionUnavailable",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-23T08:39:14+00:00",
+        "end": "2026-11-24T05:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-23T08:34:14+00:00",
+        "end": "2026-11-24T05:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDown",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-23T08:29:14+00:00",
+        "end": "2026-11-24T05:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cdn.newdevs.ru",
+        "severity": "warning",
+        "start": "2026-11-23T08:26:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "git.deev.su:27182",
+        "severity": "warning",
+        "start": "2026-11-23T08:26:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mintruth.su",
+        "severity": "warning",
+        "start": "2026-11-23T08:26:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "msk:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-23T08:26:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "remna.deev.su",
+        "severity": "warning",
+        "start": "2026-11-23T08:26:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "RemnawaveDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-23T08:22:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.newdevs.ru",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su:27182",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mintruth.su",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "msk:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "remna.deev.su",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9100",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9180",
+        "severity": "critical",
+        "start": "2026-11-23T08:21:14+00:00",
+        "end": "2026-11-24T05:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnSubscriptionUnavailable",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-22T09:23:14+00:00",
+        "end": "2026-11-23T08:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-22T09:18:14+00:00",
+        "end": "2026-11-23T08:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDown",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-22T09:13:14+00:00",
+        "end": "2026-11-23T08:13:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "remna.deev.su",
+        "severity": "warning",
+        "start": "2026-11-22T09:10:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cdn.newdevs.ru",
+        "severity": "warning",
+        "start": "2026-11-22T09:09:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "git.deev.su:27182",
+        "severity": "warning",
+        "start": "2026-11-22T09:09:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mintruth.su",
+        "severity": "warning",
+        "start": "2026-11-22T09:09:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "msk:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-22T09:09:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "remna.deev.su",
+        "severity": "critical",
+        "start": "2026-11-22T09:05:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "RemnawaveDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-22T09:05:14+00:00",
+        "end": "2026-11-23T08:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.newdevs.ru",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su:27182",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mintruth.su",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "msk:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9100",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9180",
+        "severity": "critical",
+        "start": "2026-11-22T09:04:14+00:00",
+        "end": "2026-11-23T08:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-21T04:16:14+00:00",
+        "end": "2026-11-21T05:06:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-20T12:26:14+00:00",
+        "end": "2026-11-20T13:16:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-20T04:16:14+00:00",
+        "end": "2026-11-20T05:06:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-19T04:15:14+00:00",
+        "end": "2026-11-19T05:05:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanStale",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-18T14:02:14+00:00",
+        "end": "2026-11-19T01:02:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-18T04:15:14+00:00",
+        "end": "2026-11-18T05:05:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Happ · App Store",
+        "severity": "warning",
+        "start": "2026-11-17T11:14:14+00:00",
+        "end": "2026-11-17T16:50:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · v2RayTun · Google Play",
+        "severity": "warning",
+        "start": "2026-11-17T11:14:14+00:00",
+        "end": "2026-11-17T16:50:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cloud.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:30:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "ex-web.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:30:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "fe0.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:30:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "WgEasyDown",
+        "target": "wg.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:30:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "ams:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cdn.deev.space",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cdn.newdevs.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cli.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "compilehub.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "compilehub.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "davi.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "deev.space",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "dorm:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "easy-access.new-devs.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "git.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "git.deev.su:27182",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "lang.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "lovelyalya.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "lovelyalya.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mail.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mb.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mintruth.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "msk:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "new-devs.ru",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "olcrtc.deev.su/admin",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "old.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "panel.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "panel.deev.su/rynda/api/health",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "post.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "prg:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "prgwg.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "prometheus.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "quiz.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "remna.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "tablo.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "web-dev.deev.space",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "web-tech.deev.space",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "wg.deev.su",
+        "severity": "warning",
+        "start": "2026-11-17T10:29:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cloud.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "ex-web.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "fe0.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "RemnawaveDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "dorm:9187",
+        "severity": "critical",
+        "start": "2026-11-17T10:25:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "ams:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.deev.space",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cdn.newdevs.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cli.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "compilehub.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "compilehub.ru/api/health",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "davi.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "deev.space",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "dorm:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "easy-access.new-devs.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su:27182",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "lang.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "lovelyalya.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "lovelyalya.ru/api/health",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mail.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mb.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mintruth.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "msk:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "new-devs.ru",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "olcrtc.deev.su/admin",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "old.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "panel.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "panel.deev.su/rynda/api/health",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "post.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "prg:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "prgwg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "prometheus.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "quiz.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "remna.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "tablo.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "web-dev.deev.space",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "web-tech.deev.space",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9100",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "ams:9180",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:3001",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9100",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "msk:9180",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "prg:9100",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "prg:9180",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "prgwg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "wg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-17T10:24:14+00:00",
+        "end": "2026-11-17T11:08:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Happ · App Store",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Apple Silicon (M1–M4)",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Fedora (.rpm)",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Intel",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Ubuntu / Debian (.deb)",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · рекомендуем (APK)",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · установщик",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · v2RayTun · Google Play",
+        "severity": "warning",
+        "start": "2026-11-13T10:15:14+00:00",
+        "end": "2026-11-13T10:49:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "lovelyalya.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:48:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "panel.deev.su/rynda/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:48:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "quiz.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:48:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "cloud.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "compilehub.ru",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "compilehub.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "davi.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "mail.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "mb.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "old.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "post.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:47:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "easy-access.new-devs.ru",
+        "severity": "warning",
+        "start": "2026-11-13T04:41:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "git.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:41:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "lang.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:41:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "HttpBadStatus",
+        "target": "web-dev.deev.space",
+        "severity": "warning",
+        "start": "2026-11-13T04:41:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "cloud.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "compilehub.ru",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T04:38:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "davi.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "lovelyalya.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "panel.deev.su/rynda/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "post.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T04:38:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "quiz.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:32:14+00:00",
+        "end": "2026-11-13T04:38:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "compilehub.ru/api/health",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "dorm:31415 (SSH)",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "git.deev.su:27182",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mail.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "mb.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxSlowProbe",
+        "target": "old.deev.su",
+        "severity": "warning",
+        "start": "2026-11-13T04:31:14+00:00",
+        "end": "2026-11-13T04:37:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cloud.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "compilehub.ru",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "davi.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "easy-access.new-devs.ru",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "lovelyalya.ru/api/health",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "panel.deev.su/rynda/api/health",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "post.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "quiz.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "dorm:9187",
+        "severity": "critical",
+        "start": "2026-11-13T04:27:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "compilehub.ru/api/health",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "dorm:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "git.deev.su:27182",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "lang.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mail.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "mb.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "old.deev.su",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "web-dev.deev.space",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "127.0.0.1:9212",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "dorm:9100",
+        "severity": "critical",
+        "start": "2026-11-13T04:26:14+00:00",
+        "end": "2026-11-13T10:09:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnProbeBroken",
+        "target": "",
+        "severity": "warning",
+        "start": "2026-11-12T10:47:14+00:00",
+        "end": "2026-11-12T10:51:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanFailed",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-10T01:11:14+00:00",
+        "end": "2026-11-10T12:27:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanStale",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-08T14:02:14+00:00",
+        "end": "2026-11-09T01:03:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Apple Silicon (M1–M4)",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Fedora (.rpm)",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Intel",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · Ubuntu / Debian (.deb)",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · рекомендуем (APK)",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnBotDownloadLinkBroken",
+        "target": "dorm · Throne · установщик",
+        "severity": "warning",
+        "start": "2026-11-08T10:57:14+00:00",
+        "end": "2026-11-08T16:48:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanFailed",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-08T01:12:14+00:00",
+        "end": "2026-11-09T01:01:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "dorm:443",
+        "severity": "critical",
+        "start": "2026-11-06T20:23:14+00:00",
+        "end": "2026-11-06T20:34:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "cli.deev.su",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:31:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "olcrtc.deev.su/admin",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:30:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "prg:31415 (SSH)",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:30:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "BlackboxProbeFailed",
+        "target": "prgwg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:31:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "prg:9100",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:30:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "TargetDown",
+        "target": "prgwg.deev.su",
+        "severity": "critical",
+        "start": "2026-11-05T21:26:14+00:00",
+        "end": "2026-11-05T21:31:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "DaviNoHealthyModel",
+        "target": "",
+        "severity": "critical",
+        "start": "2026-11-05T21:11:14+00:00",
+        "end": "2026-11-06T10:33:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanStale",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-05T14:02:14+00:00",
+        "end": "2026-11-05T14:30:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "YDiskScanFailed",
+        "target": "spb:8770",
+        "severity": "warning",
+        "start": "2026-11-05T01:12:14+00:00",
+        "end": "2026-11-05T14:29:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-03T23:00:14+00:00",
+        "end": "2026-11-03T23:20:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-03T22:05:14+00:00",
+        "end": "2026-11-03T22:15:14+00:00",
+        "open": false,
+        "hasGaps": false
+      },
+      {
+        "rule": "VpnEntryDownExtra",
+        "target": "dorm:9100",
+        "severity": "warning",
+        "start": "2026-11-03T21:10:14+00:00",
+        "end": "2026-11-03T21:45:14+00:00",
+        "open": false,
+        "hasGaps": false
+      }
+    ],
+    "missingMinutes": 0
+  }
+}

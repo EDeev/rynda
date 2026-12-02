@@ -1,0 +1,276 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             xmlns:views="using:Rynda.App.Views"
+             x:Class="Rynda.App.Views.ShellView"
+             x:DataType="vm:ShellViewModel"
+             FontFamily="{StaticResource TextFont}">
+  <UserControl.Styles>
+    <!-- Раскладка: на телефоне шапка сверху, страница, панель внизу; на компьютере рельс слева и страница.
+         Страница одна и та же — меняются только её строка и столбец -->
+    <Style Selector="Grid#Root.phone > Border#Rail"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Grid#Root.desktop > Grid#PhoneBar"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- Слот кнопки «назад» в шапке телефона: ширина 0 ↔ 54 (кнопка 40 и просвет 14), с проявлением -->
+    <Style Selector="Border#BackSlot">
+      <Setter Property="Width" Value="0" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.28" Easing="CubicEaseOut" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border#BackSlot.on">
+      <Setter Property="Width" Value="54" />
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <!-- Форма — как плашка знака рядом (40×40, скругление 14) -->
+    <Style Selector="Button#PhoneBack"><Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="CornerRadius" Value="14" /></Style>
+    <Style Selector="Grid#Root.desktop > Border#BottomNav"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Grid#Root.desktop > Panel#PageHost">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.RowSpan" Value="3" />
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+
+    <!-- Пункты навигации (рельс и нижняя панель): значок в «пилюле», подпись; активный — пилюля разворачивается -->
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,3" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="Item" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.nav Border.pillbg">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="scaleX(0.3)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.45" Easing="{StaticResource Spring}" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.nav.on Border.pillbg">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="scaleX(1)" />
+    </Style>
+    <Style Selector="Button.nav:pointerover:not(.on) Border.pillbg">
+      <Setter Property="Opacity" Value="0.5" />
+      <Setter Property="RenderTransform" Value="scaleX(1)" />
+    </Style>
+    <Style Selector="Button.nav TextBlock.cap"><Setter Property="Foreground" Value="{DynamicResource Mute}" /></Style>
+    <Style Selector="Button.nav.on TextBlock.cap"><Setter Property="Foreground" Value="{DynamicResource Text}" /></Style>
+    <Style Selector="Button.nav c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource Mute}" /></Style>
+    <Style Selector="Button.nav.on c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" /></Style>
+    <Style Selector="Button.nav Grid.pill"><Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="{StaticResource Spring}" /></Transitions>
+    </Setter></Style>
+    <Style Selector="Button.nav:pressed Grid.pill"><Setter Property="RenderTransform" Value="scale(0.9)" /></Style>
+    <Style Selector="Border.badge">
+      <Setter Property="MinWidth" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="Background" Value="{DynamicResource Badge}" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,-4,-3,0" />
+    </Style>
+
+    <!-- Справка -->
+    <Style Selector="Border.kbd">
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinWidth" Value="28" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- Пункт рельса (компьютер): пилюля 56×32, подпись 11,5 -->
+    <DataTemplate DataType="vm:NavItem">
+      <Button Classes="nav" Classes.on="{Binding IsSelected}" Click="OnNavClick" Width="80" AutomationProperties.Name="{Binding Title}">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <Grid Classes="pill" Width="56" Height="32" HorizontalAlignment="Center">
+            <Border Classes="pillbg" CornerRadius="16" Background="{DynamicResource PrimaryContainer}" />
+            <c:Icon Kind="{Binding Icon}" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border Classes="badge" IsVisible="{Binding HasBadge}" Margin="0,-4,0,0">
+              <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource OnBadge}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="cap" Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <!-- Масштаб интерфейса (настройки): содержимое оболочки растягивается ScaleTransform, раскладка считается по уменьшенному окну -->
+  <LayoutTransformControl Name="Zoom">
+  <Grid Name="Root" Background="{DynamicResource Bg}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto"
+        Classes.phone="{Binding IsPhone}" Classes.desktop="{Binding !IsPhone}">
+
+    <!-- Страница (на телефоне — вторая строка; на компьютере стиль растягивает её на все строки) -->
+    <Panel Name="PageHost" Grid.Row="1" Grid.ColumnSpan="2">
+      <TransitioningContentControl Name="Page" Content="{Binding Page}" HorizontalContentAlignment="Stretch"
+                                   VerticalContentAlignment="Stretch" IsVisible="{Binding !PageStale}" />
+      <!-- Источник данных сменился: прежние данные не показываем; пока грузится — знак, не загрузилось — причина -->
+      <StackPanel IsVisible="{Binding PageStale}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="360" Margin="24">
+        <c:ArcMark Width="64" Height="64" IsPlaying="{Binding !HasStaleError}" HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding StaleError}" IsVisible="{Binding HasStaleError}" Classes="sub" TextAlignment="Center" TextWrapping="Wrap" />
+      </StackPanel>
+      <!-- Знак загрузки: показывается, когда новая страница впервые грузит данные дольше 300 мс -->
+      <c:ArcMark Name="Loader" Width="64" Height="64" IsVisible="False" IsHitTestVisible="False"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Panel>
+
+    <!-- Телефон: шапка с логотипом-колоколом и плашкой состояния. Отступ над знаком и под ним одинаковый — 10.
+         На вложенном экране (сервер, сервисы, сертификаты) слева выезжает круглая «назад», знак и название сдвигаются -->
+    <Grid Name="PhoneBar" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Height="40" Margin="20,10,20,10" Grid.ColumnSpan="2">
+      <Border Name="BackSlot" Classes.on="{Binding CanGoBack}" ClipToBounds="True">
+        <Button Name="PhoneBack" Classes="flat back press" Command="{Binding BackCommand}" HorizontalAlignment="Left"
+                ToolTip.Tip="Назад" AutomationProperties.Name="Назад">
+          <c:Icon Kind="Back" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Button>
+      </Border>
+      <c:LogoButton Grid.Column="1" Name="PhoneLogo" Command="{Binding Session.RefreshCommand}" IsBusy="{Binding Session.IsRefreshing}"
+                    ToolTip.Tip="Обновить" AutomationProperties.Name="Обновить" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="2" Text="Rynda" Classes="disp" FontSize="15" LetterSpacing="0.15" VerticalAlignment="Center"
+                 Margin="10,0,0,0" Foreground="{DynamicResource Text}" />
+      <c:StatePill Grid.Column="4" State="{Binding Session.State}" IsDemo="{Binding Session.IsDemo}" VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- Компьютер: рельс -->
+    <Border Name="Rail" Grid.RowSpan="3" Width="88" Background="{DynamicResource Surface1}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="0,18,0,16">
+        <c:LogoButton Name="RailLogo" DockPanel.Dock="Top" Classes="rail" HorizontalAlignment="Center" Margin="0,0,0,20"
+                      Command="{Binding Session.RefreshCommand}" IsBusy="{Binding Session.IsRefreshing}" ToolTip.Tip="Обновить (R)" AutomationProperties.Name="Обновить" />
+        <ContentControl DockPanel.Dock="Bottom" Content="{Binding RailBottom}" HorizontalAlignment="Center" />
+        <ItemsControl ItemsSource="{Binding RailItems}" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+
+    <!-- Телефон: нижняя панель -->
+    <Border Name="BottomNav" Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Surface1}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="2,10,2,14">
+      <ItemsControl ItemsSource="{Binding PhoneItems}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NavItem">
+            <Button Classes="nav" Classes.on="{Binding IsSelected}" Click="OnNavClick" AutomationProperties.Name="{Binding Title}">
+              <StackPanel Spacing="4" HorizontalAlignment="Center">
+                <Grid Classes="pill" Width="60" Height="32" HorizontalAlignment="Center">
+                  <Border Classes="pillbg" CornerRadius="16" Background="{DynamicResource PrimaryContainer}" />
+                  <c:Icon Kind="{Binding Icon}" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Border Classes="badge" IsVisible="{Binding HasBadge}">
+                    <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource OnBadge}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Grid>
+                <TextBlock Classes="cap" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+
+    <!-- Всплывающее сообщение -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="toast" IsVisible="{Binding HasToast}" Background="{DynamicResource Text}"
+            CornerRadius="22" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20,0,20,20"
+            MaxWidth="560">
+      <TextBlock Text="{Binding ToastText}" Foreground="{DynamicResource Bg}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" />
+    </Border>
+
+    <!-- Справка (F1) -->
+    <Panel Name="Help" Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding IsHelpOpen}">
+      <Border Background="{DynamicResource Scrim}" PointerPressed="CloseHelp" />
+      <Border Background="{DynamicResource Bg}" CornerRadius="36" Padding="24,22" MaxWidth="480"
+              MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" BoxShadow="0 20 50 0 #40000000">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="Справка" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
+                <TextBlock Text="Клавиши и команды терминала" Classes="sub" Margin="1,3,0,0" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="flat press" Width="40" Height="40" CornerRadius="20"
+                      Background="{DynamicResource Surface2}" HorizontalContentAlignment="Center" Command="{Binding ToggleHelpCommand}"
+                      AutomationProperties.Name="Закрыть">
+                <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+              </Button>
+            </Grid>
+            <TextBlock Text="ГОРЯЧИЕ КЛАВИШИ" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
+            <ItemsControl Name="KeyList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="views:HelpRow">
+                  <Grid ColumnDefinitions="100,*" Margin="0,3">
+                    <ItemsControl ItemsSource="{Binding Keys}" VerticalAlignment="Center">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <Border Classes="kbd" VerticalAlignment="Center"><TextBlock Text="{Binding}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Text}" /></Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="КОМАНДНАЯ СТРОКА" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
+            <ItemsControl Name="CliList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="views:HelpRow">
+                  <Grid ColumnDefinitions="150,*" Margin="0,4">
+                    <TextBlock Text="{Binding Keys[0]}" FontFamily="monospace" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Top" Foreground="{DynamicResource Primary}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13" Classes="mute" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+
+    <!-- Вход (только компьютер): закрывает всё -->
+    <!-- Android: вход нужен — содержимое закрыто; «Войти» открывает родной диалог, «Посмотреть демо» — снимок данных -->
+    <Panel Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding ShowLock}" Background="{DynamicResource Bg}">
+      <StackPanel Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="28,40" MaxWidth="340">
+        <Border Width="84" Height="84" CornerRadius="28" Background="{DynamicResource LogoTile}" HorizontalAlignment="Center"
+                BoxShadow="0 8 20 0 #2E8C3A0C">
+          <c:ArcMark Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="Вход в Rynda" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource Text}" Margin="0,10,0,0" />
+        <TextBlock Text="{Binding Session.OfflineReason}" Classes="sub" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                   Margin="0,0,0,10" />
+        <Button Classes="flat primary press" Content="Войти" Command="{Binding RequestSignInCommand}" />
+        <Button Classes="flat btn press" Content="Посмотреть демо" Command="{Binding EnterDemoCommand}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+
+    <Panel Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding ShowLogin}">
+      <views:LoginView DataContext="{Binding Login}" />
+    </Panel>
+  </Grid>
+  </LayoutTransformControl>
+</UserControl>

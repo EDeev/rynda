@@ -1,0 +1,482 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Rynda.App.Controls">
+  <!-- Стили классов — по макету docs/design/karman/index.html. Экраны берут готовые классы, а не рисуют свои:
+         TextBlock.h1 / .h2 / .sub / .disp / .mute / .label        — текст
+         Border.card (+ .raised)                                    — карточка (.panel / .scard макета)
+         Button.tile (+ .t1 .t2 .t3 .t4, .hot, .warn)               — плитка быстрого доступа
+         Border.chip (+ .ok .warn .bad)                             — чип
+         Border.live (+ .bad .off) + Ellipse                        — пилюля состояния (есть готовый контрол StatePill)
+         ListBox.seg                                                — сегментный переключатель
+         ToggleSwitch                                               — тумблер (стиль для всех)
+         Button.back                                                — кнопка «Назад»
+         Border.banner (+ .warn .off .err)                          — баннер сбоя / нет связи (есть контрол StatusBanner)
+         Button.press                                               — «проминание» при нажатии (scale 0.97, пружина) -->
+  <Styles.Resources>
+    <!-- cubic-bezier(.34,1.56,.64,1) макета — «пружина» -->
+    <SplineEasing x:Key="Spring" X1="0.34" Y1="1.56" X2="0.64" Y2="1" />
+    <!-- cubic-bezier(.2,.9,.25,1) -->
+    <SplineEasing x:Key="EaseOut" X1="0.2" Y1="0.9" X2="0.25" Y2="1" />
+    <BoxShadows x:Key="CardShadow">0 1 2 0 #10000000, 0 8 24 0 #0F000000</BoxShadows>
+  </Styles.Resources>
+
+  <!-- ===== Текст ===== -->
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="-0.68" />
+    <Setter Property="LineHeight" Value="35.7" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="-0.19" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="TextBlock.sub">
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.mute">
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <Style Selector="TextBlock.disp">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- ===== Нажатие «проминает» ===== -->
+  <Style Selector="Button.press">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Easing="{StaticResource Spring}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.press:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)" />
+  </Style>
+
+  <!-- ===== Плоская кнопка: основа для tile/back и т.п. Презентер назван иначе, чем у Fluent (PART_ContentPresenter),
+         чтобы стандартные цвета наведения и нажатия не перекрашивали наши ===== -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="Flat" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                          Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ===== Карточка ===== -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="32" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <!-- Приподнятая карточка сервера (.scard): серый фон, тень, «вырез» в одном из углов — .c1/.c2/.c3 по порядку -->
+  <Style Selector="Border.card.raised">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="40,40,40,14" />
+    <Setter Property="Padding" Value="18,18,18,16" />
+    <Setter Property="BoxShadow" Value="{StaticResource CardShadow}" />
+  </Style>
+  <Style Selector="Border.card.raised.c2"><Setter Property="CornerRadius" Value="40,14,40,40" /></Style>
+  <Style Selector="Border.card.raised.c3"><Setter Property="CornerRadius" Value="14,40,40,40" /></Style>
+
+  <!-- ===== Плитка быстрого доступа (.tile) ===== -->
+  <Style Selector="Button.tile">
+    <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    <Setter Property="CornerRadius" Value="28,28,28,10" />
+    <Setter Property="Padding" Value="16,14" />
+    <Setter Property="MinHeight" Value="112" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Button.tile.t2">
+    <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnOkSoft}" />
+    <Setter Property="CornerRadius" Value="28,10,28,28" />
+  </Style>
+  <Style Selector="Button.tile.t3">
+    <Setter Property="Background" Value="{DynamicResource SecondarySoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSecondarySoft}" />
+    <Setter Property="CornerRadius" Value="10,28,28,28" />
+  </Style>
+  <Style Selector="Button.tile.t4">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="CornerRadius" Value="28,28,10,28" />
+  </Style>
+  <Style Selector="Button.tile.t3.hot">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+  <Style Selector="Button.tile.t2.warn">
+    <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnWarnSoft}" />
+  </Style>
+
+  <!-- ===== Чипы (.chip) ===== -->
+  <Style Selector="Border.chip">
+    <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="11,0" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="Border.chip.ok">
+    <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+  </Style>
+  <Style Selector="Border.chip.warn">
+    <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+  </Style>
+  <Style Selector="Border.chip.bad">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+
+  <!-- ===== Пилюля состояния (.live): «В сети» / «Есть сбой» / «Нет связи» ===== -->
+  <Style Selector="Border.live">
+    <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="TextElement.FontSize" Value="12" />
+    <Setter Property="TextElement.FontWeight" Value="Bold" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+  </Style>
+  <Style Selector="Border.live.bad">
+    <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+  </Style>
+  <Style Selector="Border.live.off">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+
+  <!-- ===== Сегментный переключатель (.seg): <ListBox Classes="seg"> с ListBoxItem внутри ===== -->
+  <Style Selector="ListBox.seg">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.seg > ListBoxItem">
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="Seg" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                          Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+          <ContentPresenter.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.25" />
+            </Transitions>
+          </ContentPresenter.Transitions>
+        </ContentPresenter>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.seg > ListBoxItem:pointerover:not(:selected)">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="ListBox.seg > ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+  </Style>
+
+  <!-- ===== Тумблер (.sw): трек 52×30, ручка 22 с пружиной ===== -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Track" Width="52" Height="30" CornerRadius="15" Background="{DynamicResource Surface4}"
+                HorizontalAlignment="Left">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="Background" Duration="0:0:0.3" />
+            </Transitions>
+          </Border.Transitions>
+          <Grid Name="PART_SwitchKnob" Width="22" Height="22" HorizontalAlignment="Left" Margin="4,0,0,0">
+            <Grid.Transitions>
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.45" Easing="{StaticResource Spring}" />
+              </Transitions>
+            </Grid.Transitions>
+            <Grid Name="PART_MovingKnobs">
+              <Ellipse Name="Knob" Fill="{DynamicResource Mute}" />
+            </Grid>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch:checked /template/ Border#Track">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+  </Style>
+  <Style Selector="ToggleSwitch:checked /template/ Ellipse#Knob">
+    <Setter Property="Fill" Value="{DynamicResource OnPrimary}" />
+  </Style>
+  <Style Selector="ToggleSwitch:checked /template/ Grid#PART_SwitchKnob">
+    <Setter Property="RenderTransform" Value="translateX(22px)" />
+  </Style>
+
+  <!-- ===== Кнопка «Назад» (.back): кружок со стрелкой, без подписи ===== -->
+  <Style Selector="Button.back">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="ToolTip.Tip" Value="Назад" />
+  </Style>
+  <!-- На телефоне «назад» — в шапке (ShellView), кнопки внутри страниц не нужны -->
+  <Style Selector=".phone Button.back.in-page"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Button.back:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+  </Style>
+
+  <!-- ===== Баннер (.banner): иконка в круге, текст, кнопка ===== -->
+  <Style Selector="Border.banner">
+    <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="Padding" Value="12,12,14,12" />
+    <Setter Property="Margin" Value="0,12,0,4" />
+  </Style>
+  <Style Selector="Border.banner.off">
+    <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="Border.banner.err">
+    <Setter Property="Background" Value="{DynamicResource BadSoft}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+  </Style>
+  <Style Selector="Border.banner > Grid > Border.bi">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Background" Value="{DynamicResource Warn}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource WarnSoft}" />
+  </Style>
+  <Style Selector="Border.banner.off > Grid > Border.bi">
+    <Setter Property="Background" Value="{DynamicResource Mute}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Surface3}" />
+  </Style>
+  <Style Selector="Border.banner.err > Grid > Border.bi">
+    <Setter Property="Background" Value="{DynamicResource Bad}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource BadSoft}" />
+  </Style>
+  <Style Selector="Border.banner Button.bb">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Background" Value="{DynamicResource OnWarnSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource WarnSoft}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.banner.off Button.bb">
+    <Setter Property="Background" Value="{DynamicResource Text}" />
+    <Setter Property="Foreground" Value="{DynamicResource Bg}" />
+  </Style>
+
+  <!-- ===== Пульс точки «В сети» ===== -->
+  <Style Selector="Border.live:not(.off) Ellipse.pulse">
+    <Style.Animations>
+      <Animation Duration="0:0:2" IterationCount="Infinite">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.45" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <!-- Цвет точки в пилюле состояния -->
+  <Style Selector="Border.live Ellipse"><Setter Property="Fill" Value="{DynamicResource Ok}" /></Style>
+  <Style Selector="Border.live.bad Ellipse"><Setter Property="Fill" Value="{DynamicResource Warn}" /></Style>
+  <Style Selector="Border.live.off Ellipse"><Setter Property="Fill" Value="{DynamicResource Mute}" /></Style>
+
+  <!-- ===== Заголовок экрана ===== -->
+  <Style Selector="c|ScreenHeader">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,14">
+          <StackPanel VerticalAlignment="Center" Spacing="5">
+            <TextBlock Classes="h1" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+            <!-- Левый отступ 2 px: у крупного заголовка есть свой отступ глифа, подпись выравнивается оптически -->
+            <TextBlock Classes="sub" Text="{TemplateBinding ShownSubtitle}" TextWrapping="Wrap" Margin="2,0,0,0" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+            <c:StatePill Name="PART_State" State="{TemplateBinding State}" IsDemo="{TemplateBinding IsDemo}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- На телефоне плашка состояния — в шапке оболочки, а заголовок крупнее и ниже -->
+  <Style Selector=".phone c|ScreenHeader /template/ c|StatePill#PART_State"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=".phone c|ScreenHeader /template/ Grid"><Setter Property="Margin" Value="0,10,0,14" /></Style>
+  <Style Selector=".desktop TextBlock.h1">
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="LineHeight" Value="31.5" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+
+  <!-- ===== Страница экрана ===== -->
+  <Style Selector="c|ScreenPage">
+    <Setter Property="Padding" Value="32,10,32,36" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- Полосы прокрутки не показываем — листается и так понятно; обновление — нажатием на знак, без «потяни вниз» -->
+        <ScrollViewer Name="PART_Scroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+          <Border Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Border>
+        </ScrollViewer>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector=".phone c|ScreenPage"><Setter Property="Padding" Value="20,6,20,28" /></Style>
+  <!-- Список выбора в листе (сервер и т. п.): тоже без полосы прокрутки -->
+  <Style Selector="ListBox.choice"><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" /></Style>
+
+  <!-- ===== Прокрутка с затуханием краёв ===== -->
+  <Style Selector="c|FadeScroller">
+    <Setter Property="FadeBrush" Value="{DynamicResource Bg}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <ScrollViewer Name="PART_Scroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </ScrollViewer>
+          <Border Name="PART_Left" Width="28" HorizontalAlignment="Left" IsHitTestVisible="False" Opacity="0">
+            <Border.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.25" /></Transitions></Border.Transitions>
+          </Border>
+          <Border Name="PART_Right" Width="28" HorizontalAlignment="Right" IsHitTestVisible="False" Opacity="0">
+            <Border.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.25" /></Transitions></Border.Transitions>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ===== Логотип-колокол = кнопка «Обновить» ===== -->
+  <Style Selector="c|LogoButton">
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Face" Width="40" Height="40" CornerRadius="14" Background="{DynamicResource LogoTile}"
+                BoxShadow="0 4 10 0 #2E8C3A0C">
+          <c:ArcMark Name="PART_Mark" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Easing="{StaticResource Spring}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="c|LogoButton:pressed"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+  <Style Selector="c|LogoButton.rail /template/ Border#PART_Face">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="{DynamicResource LogoTile}" />
+    <Setter Property="BoxShadow" Value="{StaticResource CardShadow}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+  </Style>
+  <Style Selector="c|LogoButton.rail /template/ c|ArcMark#PART_Mark">
+    <Setter Property="Width" Value="42" />
+    <Setter Property="Height" Value="42" />
+  </Style>
+
+  <!-- ===== Поле ввода (.search макета) и основная кнопка ===== -->
+  <Style Selector="TextBox.field">
+    <Setter Property="Height" Value="56" />
+    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="Padding" Value="20,0" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.field /template/ Border#PART_BorderElement, TextBox.field:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Surface2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Surface1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ TextBlock#PART_Watermark">
+    <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+  </Style>
+  <!-- Поле поиска: значок слева с отступом от края, текст после него с зазором -->
+  <Style Selector="TextBox.field.find"><Setter Property="Padding" Value="12,0,12,0" /></Style>
+  <Style Selector="TextBox.txt.find"><Setter Property="Padding" Value="9,0,12,0" /></Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+    <Setter Property="Height" Value="52" />
+    <Setter Property="CornerRadius" Value="26" />
+    <Setter Property="Padding" Value="24,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.primary:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+</Styles>

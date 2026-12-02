@@ -1,0 +1,126 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Цвета макета (docs/design/karman/index.html, переменные :root и [data-theme=dark]).
+       Кисти называются по смыслу: Bg — фон экрана, Surface1…4 — поверхности от светлой к тёмной, Primary — акцент,
+       *Soft — мягкие плашки состояний с текстом On*Soft, Chart* — цвета показателей, Uptime* — столбики доступности.
+       Брать только через {DynamicResource Имя}: так цвета меняются вместе с темой (Light/Dark). -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Bg" Color="#FFF8F3" />
+      <SolidColorBrush x:Key="Surface1" Color="#F9EEE5" />
+      <SolidColorBrush x:Key="Surface2" Color="#F3E4D6" />
+      <SolidColorBrush x:Key="Surface3" Color="#EAD7C5" />
+      <SolidColorBrush x:Key="Surface4" Color="#E0CAB4" />
+      <SolidColorBrush x:Key="Primary" Color="#A8480F" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PrimaryContainer" Color="#FFDCC8" />
+      <SolidColorBrush x:Key="OnPrimaryContainer" Color="#3B1600" />
+      <!-- Плашка знака «Дуга» — как у значка приложения (docs/design/logo/arc-app-*.svg) -->
+      <SolidColorBrush x:Key="LogoTile" Color="#FFF1E6" />
+      <SolidColorBrush x:Key="Ok" Color="#2A7A58" />
+      <SolidColorBrush x:Key="OkSoft" Color="#CBEFDA" />
+      <SolidColorBrush x:Key="OnOkSoft" Color="#00301D" />
+      <SolidColorBrush x:Key="SecondarySoft" Color="#EFE0C9" />
+      <SolidColorBrush x:Key="OnSecondarySoft" Color="#3A2A10" />
+      <SolidColorBrush x:Key="Bad" Color="#B63A2A" />
+      <SolidColorBrush x:Key="BadSoft" Color="#FFDAD3" />
+      <SolidColorBrush x:Key="OnBadSoft" Color="#410A03" />
+      <SolidColorBrush x:Key="Warn" Color="#9A6200" />
+      <SolidColorBrush x:Key="WarnSoft" Color="#FFE6B5" />
+      <SolidColorBrush x:Key="OnWarnSoft" Color="#3A2400" />
+      <SolidColorBrush x:Key="Text" Color="#251A12" />
+      <SolidColorBrush x:Key="Mute" Color="#7C6A5B" />
+      <SolidColorBrush x:Key="Line" Color="#1C46240A" />
+      <SolidColorBrush x:Key="ChartCpu" Color="#B4531A" />
+      <SolidColorBrush x:Key="ChartRam" Color="#2A7A6B" />
+      <SolidColorBrush x:Key="ChartDisk" Color="#9A7410" />
+      <SolidColorBrush x:Key="ChartLoad" Color="#6A58AC" />
+      <SolidColorBrush x:Key="UptimeOk" Color="#3E9C86" />
+      <SolidColorBrush x:Key="UptimeWarn" Color="#DE9A1E" />
+      <SolidColorBrush x:Key="UptimeBad" Color="#D9566B" />
+      <SolidColorBrush x:Key="UptimeNone" Color="#D6C8BA" />
+      <SolidColorBrush x:Key="DotBadOn" Color="#FF9C8C" />
+      <SolidColorBrush x:Key="DotWarnOn" Color="#FFD36B" />
+      <SolidColorBrush x:Key="BgGlass" Color="#B3FFF8F3" />
+      <SolidColorBrush x:Key="ChipBg" Color="#14251A12" />
+      <SolidColorBrush x:Key="TagBg" Color="#17251A12" />
+      <SolidColorBrush x:Key="BadTint" Color="#1FB63A2A" />
+      <SolidColorBrush x:Key="BadRing" Color="#40B63A2A" />
+      <SolidColorBrush x:Key="WarnRing" Color="#409A6200" />
+      <SolidColorBrush x:Key="OkRing" Color="#402A7A58" />
+      <SolidColorBrush x:Key="OkRing50" Color="#802A7A58" />
+      <SolidColorBrush x:Key="PrimaryHighlight" Color="#52A8480F" />
+      <SolidColorBrush x:Key="Badge" Color="#B63A2A" />
+      <SolidColorBrush x:Key="OnBadge" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Shadow" Color="#143C1E0A" />
+      <SolidColorBrush x:Key="Scrim" Color="#73140A04" />
+      <Color x:Key="HeroStartColor">#CC6320</Color>
+      <Color x:Key="HeroEndColor">#8C3A0C</Color>
+      <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#CC6320" Offset="0" /><GradientStop Color="#8C3A0C" Offset="1" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Bg" Color="#1B1411" />
+      <SolidColorBrush x:Key="Surface1" Color="#241B16" />
+      <SolidColorBrush x:Key="Surface2" Color="#2D221B" />
+      <SolidColorBrush x:Key="Surface3" Color="#382B22" />
+      <SolidColorBrush x:Key="Surface4" Color="#44352A" />
+      <SolidColorBrush x:Key="Primary" Color="#FFB68A" />
+      <SolidColorBrush x:Key="OnPrimary" Color="#4A1D00" />
+      <SolidColorBrush x:Key="PrimaryContainer" Color="#633010" />
+      <SolidColorBrush x:Key="OnPrimaryContainer" Color="#FFDCC8" />
+      <!-- На коричневой плашке тёмные сегменты знака сливались — нейтральная, как у тёмного значка -->
+      <SolidColorBrush x:Key="LogoTile" Color="#2D221B" />
+      <SolidColorBrush x:Key="Ok" Color="#8ED8B0" />
+      <SolidColorBrush x:Key="OkSoft" Color="#1F4A37" />
+      <SolidColorBrush x:Key="OnOkSoft" Color="#CBEFDA" />
+      <SolidColorBrush x:Key="SecondarySoft" Color="#4A3A26" />
+      <SolidColorBrush x:Key="OnSecondarySoft" Color="#F0DDC0" />
+      <SolidColorBrush x:Key="Bad" Color="#FFB4A8" />
+      <SolidColorBrush x:Key="BadSoft" Color="#5A1F16" />
+      <SolidColorBrush x:Key="OnBadSoft" Color="#FFDAD3" />
+      <SolidColorBrush x:Key="Warn" Color="#F2C26B" />
+      <SolidColorBrush x:Key="WarnSoft" Color="#4C3809" />
+      <SolidColorBrush x:Key="OnWarnSoft" Color="#FFE6B5" />
+      <SolidColorBrush x:Key="Text" Color="#F6E9DE" />
+      <SolidColorBrush x:Key="Mute" Color="#B6A596" />
+      <SolidColorBrush x:Key="Line" Color="#1AFFE1C8" />
+      <SolidColorBrush x:Key="ChartCpu" Color="#FFB68A" />
+      <SolidColorBrush x:Key="ChartRam" Color="#7FD3B8" />
+      <SolidColorBrush x:Key="ChartDisk" Color="#E7C35F" />
+      <SolidColorBrush x:Key="ChartLoad" Color="#C5B6FF" />
+      <SolidColorBrush x:Key="UptimeOk" Color="#5CC2A6" />
+      <SolidColorBrush x:Key="UptimeWarn" Color="#F2C26B" />
+      <SolidColorBrush x:Key="UptimeBad" Color="#FF8CA0" />
+      <SolidColorBrush x:Key="UptimeNone" Color="#4B3E34" />
+      <SolidColorBrush x:Key="DotBadOn" Color="#B3261E" />
+      <SolidColorBrush x:Key="DotWarnOn" Color="#8A5A00" />
+      <SolidColorBrush x:Key="BgGlass" Color="#B31B1411" />
+      <SolidColorBrush x:Key="ChipBg" Color="#14F6E9DE" />
+      <SolidColorBrush x:Key="TagBg" Color="#17F6E9DE" />
+      <SolidColorBrush x:Key="BadTint" Color="#1FFFB4A8" />
+      <SolidColorBrush x:Key="BadRing" Color="#40FFB4A8" />
+      <SolidColorBrush x:Key="WarnRing" Color="#40F2C26B" />
+      <SolidColorBrush x:Key="OkRing" Color="#408ED8B0" />
+      <SolidColorBrush x:Key="OkRing50" Color="#808ED8B0" />
+      <SolidColorBrush x:Key="PrimaryHighlight" Color="#52FFB68A" />
+      <SolidColorBrush x:Key="Badge" Color="#FFB4A8" />
+      <SolidColorBrush x:Key="OnBadge" Color="#4A0E06" />
+      <SolidColorBrush x:Key="Shadow" Color="#66000000" />
+      <SolidColorBrush x:Key="Scrim" Color="#73140A04" />
+      <Color x:Key="HeroStartColor">#9A4713</Color>
+      <Color x:Key="HeroEndColor">#5A230A</Color>
+      <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#9A4713" Offset="0" /><GradientStop Color="#5A230A" Offset="1" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <!-- Одинаковые в обеих темах: герой при сбое и без связи -->
+  <LinearGradientBrush x:Key="HeroBadBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#C2491F" Offset="0" /><GradientStop Color="#7A2412" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="HeroOffBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#7D6C5E" Offset="0" /><GradientStop Color="#4F4339" Offset="1" />
+  </LinearGradientBrush>
+</ResourceDictionary>

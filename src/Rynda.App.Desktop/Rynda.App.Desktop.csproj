@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rynda для ноутбука: Linux (основной — Ubuntu), Windows; macOS — по возможности -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Не «Rynda»: от команды rynda (Rynda.Cli) отличалось бы только регистром, а на Windows и macOS регистр не различается -->
+    <AssemblyName>Rynda.Desktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Значок «Дуга» у .exe на Windows (Проводник, панель задач, ярлыки установщика) -->
+    <ApplicationIcon>..\Rynda.App\Assets\rynda.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <ProjectReference Include="..\Rynda.App\Rynda.App.csproj" />
+  </ItemGroup>
+</Project>

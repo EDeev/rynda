@@ -1,0 +1,181 @@
+{
+  "origin": "live",
+  "at": "2026-12-02T07:06:20.3909218+00:00",
+  "offlineReason": null,
+  "data": [
+    {
+      "url": "https://cdn.newdevs.ru/",
+      "expiresAt": "2027-01-11T19:39:39+00:00",
+      "daysLeft": 40.5,
+      "warning": false
+    },
+    {
+      "url": "https://mintruth.su/",
+      "expiresAt": "2027-01-11T20:09:08+00:00",
+      "daysLeft": 40.5,
+      "warning": false
+    },
+    {
+      "url": "https://olcrtc.deev.su/admin",
+      "expiresAt": "2027-02-04T14:19:28+00:00",
+      "daysLeft": 64.3,
+      "warning": false
+    },
+    {
+      "url": "https://prgwg.deev.su/",
+      "expiresAt": "2027-02-04T14:19:30+00:00",
+      "daysLeft": 64.3,
+      "warning": false
+    },
+    {
+      "url": "https://wg.deev.su/",
+      "expiresAt": "2027-02-04T14:27:44+00:00",
+      "daysLeft": 64.3,
+      "warning": false
+    },
+    {
+      "url": "https://cdn.deev.space/",
+      "expiresAt": "2027-02-04T14:27:49+00:00",
+      "daysLeft": 64.3,
+      "warning": false
+    },
+    {
+      "url": "https://deev.space/",
+      "expiresAt": "2027-02-04T19:22:35+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://fe0.ru/",
+      "expiresAt": "2027-02-04T19:22:36+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://prometheus.deev.su/",
+      "expiresAt": "2027-02-04T19:22:36+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://panel.deev.su/",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://compilehub.ru/",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://cloud.deev.su/",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://old.deev.su/",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://git.deev.su/",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://compilehub.ru/api/health",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://panel.deev.su/rynda/api/health",
+      "expiresAt": "2027-02-04T19:22:46+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://tablo.deev.su/",
+      "expiresAt": "2027-02-04T19:22:55+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://mail.deev.su/",
+      "expiresAt": "2027-02-04T19:22:56+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://quiz.deev.su/",
+      "expiresAt": "2027-02-04T19:22:56+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://lovelyalya.ru/",
+      "expiresAt": "2027-02-04T19:22:56+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://lovelyalya.ru/api/health",
+      "expiresAt": "2027-02-04T19:22:56+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://post.deev.su/",
+      "expiresAt": "2027-02-04T19:23:05+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://new-devs.ru/",
+      "expiresAt": "2027-02-04T19:23:06+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://mb.deev.su/",
+      "expiresAt": "2027-02-04T19:23:06+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://davi.deev.su/",
+      "expiresAt": "2027-02-04T19:23:50+00:00",
+      "daysLeft": 64.5,
+      "warning": false
+    },
+    {
+      "url": "https://remna.deev.su/",
+      "expiresAt": "2027-02-07T14:49:47+00:00",
+      "daysLeft": 67.3,
+      "warning": false
+    },
+    {
+      "url": "https://lightearth.ru/mcp/mospolytech-mcp/health",
+      "expiresAt": "2027-02-18T08:27:00+00:00",
+      "daysLeft": 78.1,
+      "warning": false
+    },
+    {
+      "url": "https://lightearth.ru/",
+      "expiresAt": "2027-02-18T08:27:00+00:00",
+      "daysLeft": 78.1,
+      "warning": false
+    },
+    {
+      "url": "https://sgpwg.deev.su/",
+      "expiresAt": "2027-02-22T11:09:50+00:00",
+      "daysLeft": 82.2,
+      "warning": false
+    }
+  ]
+}

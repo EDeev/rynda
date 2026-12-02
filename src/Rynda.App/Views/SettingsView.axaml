@@ -1,0 +1,268 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <UserControl.Styles>
+    <!-- Две колонки на компьютере, одна на телефоне: правая колонка уходит под левую -->
+    <Style Selector="Grid#Cols > StackPanel#Right"><Setter Property="Grid.Column" Value="1" /></Style>
+    <Style Selector=".phone Grid#Cols > StackPanel#Left"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+    <Style Selector=".phone Grid#Cols > StackPanel#Right">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <!-- Строка «подпись — сегменты»: когда сегменты уходят под подпись, они растягиваются на всю ширину -->
+    <Style Selector="c|SplitRow:stacked > ListBox.seg">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="Border.sep"><Setter Property="Height" Value="1" /><Setter Property="Background" Value="{DynamicResource Line}" /></Style>
+    <Style Selector="TextBlock.rt"><Setter Property="FontSize" Value="14.5" /><Setter Property="FontWeight" Value="Bold" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="TextBlock.rs"><Setter Property="FontSize" Value="12.5" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" /><Setter Property="Margin" Value="0,2,0,0" /></Style>
+    <Style Selector="TextBox.tm">
+      <Setter Property="Width" Value="84" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="19" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="MaxLength" Value="5" />
+    </Style>
+    <Style Selector="TextBox.tm:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Border.conn">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="11,0" />
+      <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.conn.off">
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Mute}" />
+    </Style>
+    <Style Selector="Border.conn Ellipse"><Setter Property="Fill" Value="{DynamicResource Ok}" /></Style>
+    <Style Selector="Border.conn.off Ellipse"><Setter Property="Fill" Value="{DynamicResource Mute}" /></Style>
+    <Style Selector="Border.di">
+      <Setter Property="Width" Value="42" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource Surface3}" />
+    </Style>
+    <Style Selector="Border.di.me">
+      <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <c:ScreenPage>
+      <StackPanel>
+        <c:ScreenHeader Title="{Binding Title}" Subtitle="Тема, уведомления, подключение" />
+        <c:StatusBanner />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Classes="sub" TextWrapping="Wrap" Margin="0,4" />
+
+        <Grid Name="Cols" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" Margin="0,6,0,0">
+          <!-- ===== Левая колонка ===== -->
+          <StackPanel Name="Left" Spacing="0">
+            <!-- Настройки не записались на диск: изменение действует до перезапуска -->
+            <Border Classes="banner err" IsVisible="{Binding Session.SaveProblem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,4,0,12">
+              <TextBlock Text="{Binding Session.SaveProblem}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </Border>
+            <!-- Демо-режим: что это и как выйти ко входу -->
+            <Border Classes="banner" IsVisible="{Binding IsDemo}" Margin="0,4,0,12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="Это демо" FontSize="15" FontWeight="ExtraBold" />
+                  <TextBlock Text="Данные — снимок из макета, сервер не опрашивается." FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="flat btn press" Content="Войти" Command="{Binding ExitDemoCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <TextBlock Classes="sgt" Text="ВНЕШНИЙ ВИД" Margin="4,8,4,6" />
+            <Border Classes="sgrp" Margin="0,0,0,12">
+              <StackPanel>
+                <c:SplitRow Margin="0,13">
+                  <StackPanel>
+                    <TextBlock Classes="rt" Text="Тема" />
+                    <TextBlock Classes="rs" Text="Как в системе, светлая или тёмная" />
+                  </StackPanel>
+                  <ListBox Classes="seg" ItemsSource="{Binding Themes}" SelectedIndex="{Binding ThemeIndex}">
+                    <ListBox.ItemTemplate><DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                </c:SplitRow>
+                <Border Classes="sep" />
+                <c:SplitRow AlwaysStacked="True" Margin="0,13">
+                  <StackPanel>
+                    <TextBlock Classes="rt" Text="Масштаб интерфейса" />
+                    <TextBlock Classes="rs" Text="Размер текста и элементов" />
+                  </StackPanel>
+                  <ListBox Classes="seg" ItemsSource="{Binding Scales}" SelectedIndex="{Binding ScaleIndex}">
+                    <ListBox.ItemTemplate><DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                </c:SplitRow>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="УВЕДОМЛЕНИЯ" />
+            <Border Classes="sgrp r" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Сервер не отвечает" /><TextBlock Classes="rs" Text="Сразу, как только пропала связь" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyDown}" AutomationProperties.Name="Сервер не отвечает" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Сайт или сервис упал" /><TextBlock Classes="rs" Text="Когда проверка снаружи не проходит" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifySite}" AutomationProperties.Name="Сайт или сервис упал" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Сертификат скоро истечёт" /><TextBlock Classes="rs" Text="За 14 дней и за 3 дня" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyCert}" AutomationProperties.Name="Сертификат скоро истечёт" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Диск и память" /><TextBlock Classes="rs" Text="Когда место или память на исходе" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyDisk}" AutomationProperties.Name="Диск и память" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Медленные ответы" /><TextBlock Classes="rs" Text="Сайт отвечает дольше 6 секунд" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifySlow}" AutomationProperties.Name="Медленные ответы" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="ТИХИЕ ЧАСЫ" />
+            <Border Classes="sgrp" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Не беспокоить ночью" /><TextBlock Classes="rs" Text="Критичные алерты придут тихо" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding QuietEnabled}" AutomationProperties.Name="Не беспокоить ночью" />
+                </Grid>
+                <Border Classes="sep" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10" MinHeight="40">
+                  <TextBlock Classes="rt" Text="Время:" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                  <TextBox Classes="txt tm" Text="{Binding QuietFrom, Mode=TwoWay}" IsEnabled="{Binding QuietEnabled}" AutomationProperties.Name="Начало тихих часов" />
+                  <TextBlock Text="—" Classes="mute" FontWeight="Bold" VerticalAlignment="Center" />
+                  <TextBox Classes="txt tm" Text="{Binding QuietTo, Mode=TwoWay}" IsEnabled="{Binding QuietEnabled}" AutomationProperties.Name="Конец тихих часов" />
+                </StackPanel>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Тихий канал ночью" /><TextBlock Classes="rs" Text="Звук и вибрация выключены, остаётся только значок" /></StackPanel>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding QuietSilent}" AutomationProperties.Name="Тихий канал ночью" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- ===== Правая колонка ===== -->
+          <StackPanel Name="Right" Spacing="0">
+            <TextBlock Classes="sgt" Text="ПОДКЛЮЧЕНИЕ" Margin="4,8,4,6" />
+            <Border Classes="sgrp r" Margin="0,0,0,12">
+              <StackPanel>
+                <StackPanel Margin="0,13" Spacing="8">
+                  <TextBlock Classes="rt" Text="Адрес API" />
+                  <TextBox Name="Api" Classes="txt" Text="{Binding ApiAddress, Mode=TwoWay}" PlaceholderText="https://…" AutomationProperties.Name="Адрес API">
+                    <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyApiAddressCommand}" /></TextBox.KeyBindings>
+                  </TextBox>
+                  <TextBlock Classes="rs" Text="{Binding ApiHint}" IsVisible="{Binding HasApiHint}" />
+                </StackPanel>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Состояние" /><TextBlock Classes="rs" Text="{Binding ConnectionDetail}" /></StackPanel>
+                  <Border Grid.Column="1" Classes="conn" Classes.off="{Binding !IsConnected}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Ellipse Width="8" Height="8" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding ConnectionLabel}" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <Border Classes="sep" />
+                <c:SplitRow Margin="0,13">
+                  <StackPanel>
+                    <TextBlock Classes="rt" Text="Интервал обновления" />
+                    <TextBlock Classes="rs" Text="Как часто запрашивать данные" />
+                  </StackPanel>
+                  <ListBox Classes="seg" ItemsSource="{Binding Intervals}" SelectedIndex="{Binding IntervalIndex}">
+                    <ListBox.ItemTemplate><DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                </c:SplitRow>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="РАБОТА БЕЗ СЕТИ" />
+            <Border Classes="sgrp" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center"><TextBlock Classes="rt" Text="Сохранённые данные" /><TextBlock Classes="rs" Text="Показываются, когда нет связи с API" /></StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding CacheSize}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Classes="rt" Text="Очистить кеш" /><TextBlock Classes="rs" Text="Освободит место, при следующем запуске нужна сеть" /></StackPanel>
+                  <Button Grid.Column="1" Classes="flat btn sm press" Content="Очистить" Command="{Binding ClearCacheCommand}" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="УСТРОЙСТВА" />
+            <Border Classes="sgrp r" Margin="0,0,0,12">
+              <ItemsControl ItemsSource="{Binding Devices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DeviceRow">
+                    <StackPanel>
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,12">
+                        <Border Classes="di" Classes.me="{Binding IsCurrent}">
+                          <c:Icon Kind="{Binding Icon}" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Classes="rt" Text="{Binding Title}" />
+                          <TextBlock Classes="rs" Text="{Binding Subtitle}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="flat btn sm dng press" Content="Отозвать" IsVisible="{Binding CanRevoke}" VerticalAlignment="Center"
+                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).AskRevokeCommand}" CommandParameter="{Binding}" />
+                      </Grid>
+                      <Border Classes="sep" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="О ПРИЛОЖЕНИИ" />
+            <Border Classes="sgrp" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Margin="0,14">
+                <Border Width="54" Height="54" CornerRadius="18" Background="{DynamicResource LogoTile}">
+                  <c:ArcMark Width="42" Height="42" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="Rynda" FontSize="16" FontWeight="ExtraBold" />
+                  <TextBlock Classes="rs" Text="{Binding Version}" />
+                  <TextBlock Classes="rs" Text="{Binding Watching}" Margin="0" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </c:ScreenPage>
+
+    <!-- Подтверждение «Отозвать» -->
+    <c:Sheet IsVisible="{Binding IsRevokeOpen}" CloseCommand="{Binding CancelRevokeCommand}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding RevokeQuestion}" FontSize="20" FontWeight="ExtraBold" TextWrapping="Wrap" />
+        <TextBlock Text="Устройство выйдет из аккаунта и потеряет доступ. Войти снова можно по паролю." Classes="sub" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+          <Button Classes="flat btn dng press" Content="Отозвать" Command="{Binding RevokeCommand}" />
+          <Button Classes="flat btn press" Content="Отмена" Command="{Binding CancelRevokeCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </c:Sheet>
+  </Panel>
+</UserControl>

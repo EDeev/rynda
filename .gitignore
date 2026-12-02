@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.idea/
+TestResults/
+
+# Сборка записки курсового проекта (docs/coursework/build)
+node_modules/
+artifacts/
+
+# Конфигурация Firebase — своя у каждого
+google-services.json

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Снимки экрана без дисплея: оболочка Rynda на образцах данных рисуется в PNG (Avalonia.Headless + Skia) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+    <ProjectReference Include="..\..\src\Rynda.App\Rynda.App.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,345 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.ServersView"
+             x:DataType="vm:ServersViewModel">
+  <UserControl.Styles>
+    <!-- Раскладка. По умолчанию — компьютер (сводка слева, плитки справа, карточки сеткой 3×N); на телефоне (.phone у корня
+         оболочки) всё в столбик: сводка, карусель карточек, плитки, сервисы -->
+    <!-- Отступы сводки и быстрого доступа — только стилями: локальный Margin перебивал стиль телефона, и отступы удваивались -->
+    <Style Selector="Border#Hero"><Setter Property="Margin" Value="0,0,0,22" /></Style>
+    <Style Selector="Grid#Quick"><Setter Property="Margin" Value="0,0,0,22" /></Style>
+    <Style Selector="Grid#Quick"><Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="1" /></Style>
+    <Style Selector="ScrollViewer#CardScroll">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="-20,-10" />
+    </Style>
+    <Style Selector="ItemsControl#Cards">
+      <Setter Property="Padding" Value="13,3" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="374" MaxColumns="3" /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ItemsControl#Cards Button.scard-btn"><Setter Property="Margin" Value="7" /></Style>
+    <Style Selector=".phone Border#Hero"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+    <!-- Узкое окно компьютера (класс narrow ставит код): сводка и плитки друг под другом, карточки ниже -->
+    <Style Selector=".desktop :is(UserControl).narrow Border#Hero">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="MinHeight" Value="190" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <Style Selector=".desktop :is(UserControl).narrow Grid#Quick">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0,0,0,22" />
+    </Style>
+    <Style Selector=".desktop :is(UserControl).narrow ScrollViewer#CardScroll"><Setter Property="Grid.Row" Value="2" /></Style>
+    <Style Selector=".phone Grid#Quick">
+      <Setter Property="Grid.Row" Value="5" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="Grid#NodesHeader, StackPanel#QuickHeader, Border#DotsBar"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector=".phone Grid#NodesHeader"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector=".phone StackPanel#QuickHeader"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector=".phone Border#DotsBar"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector=".phone ScrollViewer#CardScroll">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+      <Setter Property="Margin" Value="-20,0" />
+      <Setter Property="IsScrollInertiaEnabled" Value="False" />
+    </Style>
+    <Style Selector=".phone ItemsControl#Cards">
+      <Setter Property="Padding" Value="20,4,20,14" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <!-- Строка плашек доходит до краёв карточки (минус её поля), сами плашки начинаются с поля -->
+    <Style Selector="c|FadeScroller#CardChips"><Setter Property="Margin" Value="-16,0" /></Style>
+    <Style Selector="StackPanel#CardChipsRow"><Setter Property="Margin" Value="16,0" /></Style>
+    <Style Selector=".phone c|FadeScroller#CardChips"><Setter Property="Margin" Value="-18,0" /></Style>
+    <Style Selector=".phone StackPanel#CardChipsRow"><Setter Property="Margin" Value="18,0" /></Style>
+    <Style Selector=".phone ItemsControl#Cards Button.scard-btn"><Setter Property="Width" Value="306" /><Setter Property="Margin" Value="0" /></Style>
+    <Style Selector=".phone Border.hero"><Setter Property="Padding" Value="22,18" /></Style>
+    <Style Selector=".phone Border#Hero"><Setter Property="Margin" Value="0,2,0,0" /></Style>
+    <Style Selector=".phone Grid#Quick"><Setter Property="Margin" Value="0" /></Style>
+    <Style Selector="TextBlock#SvcHeader"><Setter Property="Margin" Value="0,34,0,12" /></Style>
+    <Style Selector=".phone TextBlock#SvcHeader"><Setter Property="Margin" Value="0,22,0,10" /></Style>
+    <!-- Раскладка сводки — только стилями: локальное значение в разметке перебило бы стиль телефона (число и текст рядом) -->
+    <Style Selector="StackPanel#HeroBig">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="StackPanel#HeroText">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector=".phone StackPanel#HeroBig">
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector=".phone StackPanel#HeroText">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="2" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.big"><Setter Property="FontSize" Value="76" /><Setter Property="LetterSpacing" Value="-2.3" /><Setter Property="LineHeight" Value="76" /></Style>
+    <Style Selector="TextBlock.big-sm">
+      <Setter Property="FontSize" Value="38" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Opacity" Value="0.65" />
+      <Setter Property="VerticalAlignment" Value="Bottom" /><Setter Property="Margin" Value="2,0,0,5" />
+    </Style>
+    <Style Selector=".phone TextBlock.big"><Setter Property="FontSize" Value="48" /><Setter Property="LetterSpacing" Value="-1.44" /><Setter Property="LineHeight" Value="48" /></Style>
+    <Style Selector=".phone TextBlock.big-sm"><Setter Property="FontSize" Value="26" /><Setter Property="Margin" Value="2,0,0,3" /></Style>
+    <Style Selector=".desktop Border.hero"><Setter Property="Padding" Value="26,22" /></Style>
+    <Style Selector=".phone c|Ring.cpu"><Setter Property="Width" Value="148" /><Setter Property="Height" Value="148" /><Setter Property="StrokeWidth" Value="9" /></Style>
+    <Style Selector=".desktop c|Ring.cpu"><Setter Property="Width" Value="96" /><Setter Property="Height" Value="96" /><Setter Property="StrokeWidth" Value="10" /></Style>
+    <Style Selector=".phone Grid#Mid c|Ring"><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+    <Style Selector=".phone Grid#Mid StackPanel#Bars"><Setter Property="Grid.Row" Value="1" /><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.ColumnSpan" Value="2" /><Setter Property="Margin" Value="0,10,0,0" /></Style>
+    <Style Selector=".desktop Grid#Mid StackPanel#Bars"><Setter Property="Margin" Value="12,0,0,0" /></Style>
+    <Style Selector=".phone TextBlock.bl"><Setter Property="MinWidth" Value="62" /></Style>
+    <Style Selector=".desktop TextBlock.bl"><Setter Property="MinWidth" Value="52" /></Style>
+    <Style Selector=".phone TextBlock.bv"><Setter Property="MinWidth" Value="44" /></Style>
+    <Style Selector=".desktop TextBlock.bv"><Setter Property="MinWidth" Value="38" /></Style>
+    <Style Selector=".phone Grid#Bento"><Setter Property="RowSpacing" Value="0" /></Style>
+
+    <!-- Точки-индикатор карусели: активная — «пилюля» -->
+    <Style Selector="Border.pip">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource Surface4}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Width" Duration="0:0:0.4" Easing="{StaticResource Spring}" />
+          <BrushTransition Property="Background" Duration="0:0:0.3" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.pip.on">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Background" Value="{DynamicResource Primary}" />
+    </Style>
+  </UserControl.Styles>
+
+  <c:ScreenPage>
+    <StackPanel>
+      <c:ScreenHeader Title="{Binding Title}" />
+      <c:StatusBanner />
+
+      <Grid Name="Bento" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="0" Margin="0,12,0,0">
+
+        <!-- Сводка -->
+        <Border Name="Hero" Classes="hero" Classes.bad="{Binding HeroBad}" Classes.off="{Binding HeroOff}" Grid.Row="0" Grid.Column="0">
+          <Panel>
+            <!-- Украшения не должны растягивать карточку: отрицательный нижний отступ убирает их из расчёта высоты -->
+            <Ellipse Width="170" Height="170" Fill="#1AFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-40,-30,-130" IsHitTestVisible="False" />
+            <Border Width="120" Height="120" CornerRadius="38" Background="#12FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,50,-60" RenderTransform="rotate(25deg)" IsHitTestVisible="False" />
+            <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <StackPanel Name="HeroBig" Orientation="Horizontal">
+                <TextBlock Classes="disp big" Text="{Binding OnlineCount}" FontWeight="Bold" />
+                <TextBlock Classes="disp big-sm" Text="{Binding TotalCount, StringFormat=/{0}}" />
+              </StackPanel>
+              <StackPanel Name="HeroText" Spacing="1">
+                <TextBlock Text="серверов в сети" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding HeroSub}" FontSize="12.5" FontWeight="Medium" Opacity="0.8" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Cards}" Margin="0,8,0,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ServerCardModel"><Border Classes="seg" Classes.x="{Binding Dead}" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Grid>
+          </Panel>
+        </Border>
+
+        <!-- «Узлы · 1 из 6» (телефон) -->
+        <Grid Name="NodesHeader" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,22,0,10">
+          <TextBlock Classes="sec" Text="Узлы" />
+          <TextBlock Grid.Column="1" Classes="label" Text="{Binding CarouselCaption}" FontWeight="Bold" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Карточки серверов: карусель на телефоне, сетка 3 колонки на компьютере -->
+        <ScrollViewer Name="CardScroll" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl Name="Cards" ItemsSource="{Binding Cards}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ServerCardModel">
+                <Button Classes="flat press scard-btn" Click="OnCardClick" CornerRadius="{Binding Corner}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="{Binding Title}">
+                  <Border Classes="scard" Classes.warn="{Binding IsWarn}" Classes.down="{Binding IsDown}" CornerRadius="{Binding Corner}">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Border Classes="code"><TextBlock Text="{Binding Code}" /></Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Text}" />
+                        <c:StatusDot Grid.Column="2" Level="{Binding State}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                      </Grid>
+
+                      <Grid Name="Mid" Grid.Row="1" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding Metrics}" VerticalAlignment="Center">
+                        <c:Ring Classes="cpu" Value="{Binding Cpu}" Level="{Binding CpuLevel}" ShowValue="True" Unit="%" Caption="{Binding CpuCaption}"
+                                MemoryKey="{Binding KeyCpu}" Accent="ChartCpu" />
+                        <StackPanel Name="Bars" Grid.Column="1" Spacing="9" VerticalAlignment="Center" Grid.IsSharedSizeScope="True">
+                          <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Classes="bl" Text="Память" />
+                            <c:Meter Grid.Column="1" Value="{Binding Ram}" Level="{Binding RamLevel}" Accent="ChartRam" MemoryKey="{Binding KeyRam}" />
+                            <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Ram}" Suffix=" %" MemoryKey="{Binding KeyRam}" />
+                          </Grid>
+                          <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Classes="bl" Text="Диск" />
+                            <c:Meter Grid.Column="1" Value="{Binding Disk}" Level="{Binding DiskLevel}" Accent="ChartDisk" MemoryKey="{Binding KeyDisk}" />
+                            <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Disk}" Suffix=" %" MemoryKey="{Binding KeyDisk}" />
+                          </Grid>
+                          <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Classes="bl" Text="Подкачка" />
+                            <c:Meter Grid.Column="1" Value="{Binding Swap}" Level="{Binding SwapLevel}" Accent="ChartLoad" MemoryKey="{Binding KeySwap}" />
+                            <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Swap}" Suffix=" %" MemoryKey="{Binding KeySwap}" />
+                          </Grid>
+                        </StackPanel>
+                      </Grid>
+                      <Border Grid.Row="1" Classes="none" IsVisible="{Binding Dead}"><TextBlock Text="{Binding NoneText}" /></Border>
+
+                      <!-- Плашки в одну строку: что не влезло — уходит под затухание к краям карточки и листается пальцем -->
+                      <c:FadeScroller Name="CardChips" Grid.Row="2" Mask="True" VerticalAlignment="Bottom">
+                        <StackPanel Name="CardChipsRow" Orientation="Horizontal" Spacing="6">
+                            <Border Classes="chip" IsVisible="{Binding Metrics}">
+                              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <c:Icon Kind="Clock" Size="14" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding UptimeText}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip" IsVisible="{Binding Metrics}">
+                              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <c:Icon Kind="Bolt" Size="14" VerticalAlignment="Center" />
+                                <c:NumberText Value="{Binding Load1}" Decimals="2" MemoryKey="{Binding KeyLoad}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip" IsVisible="{Binding HasTemp}">
+                              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <c:Icon Kind="Thermometer" Size="14" VerticalAlignment="Center" />
+                                <c:NumberText Value="{Binding Temp}" Suffix="°C" MemoryKey="{Binding KeyTemp}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip ok" IsVisible="{Binding Healthy}">
+                              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <c:Icon Kind="Check" Size="14" VerticalAlignment="Center" />
+                                <TextBlock Text="Всё в порядке" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                            <Border Classes="chip" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsDown}" IsVisible="{Binding !Healthy}">
+                              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <c:Icon Kind="Warning" Size="14" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Problem}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                        </StackPanel>
+                      </c:FadeScroller>
+                    </Grid>
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Индикатор карусели (телефон) -->
+        <Border Name="DotsBar" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,2,0,0">
+          <StackPanel Name="Pips" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" />
+        </Border>
+
+        <!-- Быстрые плитки -->
+        <StackPanel Name="QuickHeader" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,22,0,10">
+          <TextBlock Classes="sec" Text="Быстрый доступ" />
+        </StackPanel>
+        <Grid Name="Quick" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
+          <Button Classes="flat press tile t1" Command="{Binding OpenHistoryCommand}">
+            <Panel>
+              <StackPanel Spacing="2">
+                <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="History" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Classes="tv" Text="{Binding HistoryValue}" />
+                <TextBlock Classes="tl" Text="{Binding HistoryLabel}" />
+              </StackPanel>
+              <c:Icon Classes="go" Kind="Chevron" Size="18" />
+            </Panel>
+          </Button>
+          <Button Classes="flat press tile t2" Classes.warn="{Binding CertWarn}" Grid.Column="1" Command="{Binding OpenCertsCommand}">
+            <Panel>
+              <StackPanel Spacing="2">
+                <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="Lock" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Classes="tv"><Run Text="{Binding CertValue}" /><Run Text=" д" FontSize="14" FontWeight="Medium" /></TextBlock>
+                <TextBlock Classes="tl" Text="до ближайшего сертификата" />
+              </StackPanel>
+              <c:Icon Classes="go" Kind="Chevron" Size="18" />
+            </Panel>
+          </Button>
+          <Button Classes="flat press tile t3" Classes.hot="{Binding AlertHot}" Grid.Row="1" Command="{Binding OpenAlertsCommand}">
+            <Panel>
+              <StackPanel Spacing="2">
+                <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="Bell" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Classes="tv" Text="{Binding AlertValue}" />
+                <TextBlock Classes="tl" Text="{Binding AlertLabel}" />
+              </StackPanel>
+              <c:Icon Classes="go" Kind="Chevron" Size="18" />
+            </Panel>
+          </Button>
+          <Button Classes="flat press tile t4" Grid.Row="1" Grid.Column="1" Command="{Binding OpenSitesCommand}">
+            <Panel>
+              <StackPanel Spacing="2">
+                <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="Globe" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Classes="tv" Text="{Binding LinksValue}" />
+                <TextBlock Classes="tl" Text="сайтов и админок" />
+              </StackPanel>
+              <c:Icon Classes="go" Kind="Chevron" Size="18" />
+            </Panel>
+          </Button>
+        </Grid>
+
+        <!-- Сервисы и сайты -->
+        <TextBlock Name="SvcHeader" Classes="sec" Text="Сервисы" Grid.Row="6" Grid.ColumnSpan="2" />
+        <Button Classes="flat press" HorizontalAlignment="Stretch" Grid.Row="7" Grid.ColumnSpan="2" Command="{Binding OpenServicesCommand}" Background="{DynamicResource Surface1}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="32,32,32,12" Padding="16" AutomationProperties.Name="Сервисы и сайты">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource OkSoft}" TextElement.Foreground="{DynamicResource OnOkSoft}">
+                <c:Icon Kind="Layers" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="Сервисы и сайты" FontSize="16" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
+                <TextBlock Text="{Binding ServicesSubtitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Mute}" TextWrapping="Wrap" />
+              </StackPanel>
+              <c:Icon Grid.Column="2" Kind="Chevron" Size="20" TextElement.Foreground="{DynamicResource Mute}" VerticalAlignment="Center" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ServiceChips}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChipModel">
+                  <Border Classes="chip" Classes.ok="{Binding IsOk}" Classes.bad="{Binding IsBad}">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                      <c:Icon Kind="{Binding Icon}" Size="14" IsVisible="{Binding HasIcon}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+  </c:ScreenPage>
+</UserControl>

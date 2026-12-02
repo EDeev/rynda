@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Тесты Rynda (xUnit v3): Core, клиент, API (WebApplicationFactory), CLI, сборка зависимостей приложения;
+       API с базой — на настоящем PostgreSQL 18 в Docker (Testcontainers): на ноутбуке, не на dorm -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Снимки настоящих ответов Prometheus (IP заменены) — для тестов модуля метрик без сети -->
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <ProjectReference Include="..\..\src\Rynda.Core\Rynda.Core.csproj" />
+    <ProjectReference Include="..\..\src\Rynda.Client\Rynda.Client.csproj" />
+    <ProjectReference Include="..\..\src\Rynda.Api\Rynda.Api.csproj" />
+    <ProjectReference Include="..\..\src\Rynda.Cli\Rynda.Cli.csproj" />
+    <ProjectReference Include="..\..\src\Rynda.App\Rynda.App.csproj" />
+  </ItemGroup>
+</Project>
