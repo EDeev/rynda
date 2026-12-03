@@ -82,6 +82,7 @@ public static partial class CliApp
         AddAlertCommands(root, json, o, e, environment, Open);
         AddCatalogCommand(root, json, o, e, environment, Open);
         AddIncidentCommands(root, json, o, e, environment, Open);
+        AddSnapshotCommands(root, json, o, e, environment, Open);
 
         login.SetAction((p, ct) => Guard(e, changes: true, async () =>
         {
@@ -369,6 +370,7 @@ public static partial class CliApp
             e.WriteLine(verifyAfter is null ? "Прервано." : $"Прервано. Результат на сервере неизвестен. Проверить можно командой {verifyAfter}.");
             return Interrupted;
         }
+        catch (SnapshotException x) { e.WriteLine(Format.Safe(x.Message)); return Failed; }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             e.WriteLine(x.Message);

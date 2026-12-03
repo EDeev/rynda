@@ -28,6 +28,8 @@ public partial class MainActivity
         var session = App.Services.GetRequiredService<AppSession>();
         session.SetActive(true);
         session.DemoExited += OnSignInNeeded;
+        session.SnapshotClosed += OnSignInNeeded;
+        session.SnapshotOpened += OnSnapshotOpened;
         session.SignInRequested += OnSignInNeeded;
         StartForeground();
     }
@@ -40,12 +42,21 @@ public partial class MainActivity
         _ = ForegroundAsync(foreground.Token);
     }
 
-    /* Вышли из демо в настройках или нажали «Войти» на экране «Нужен вход» — снова вход (родной диалог), уведомления, связь */
+    /* Вышли из демо или закрыли снимок в настройках или нажали «Войти» на экране «Нужен вход» — снова вход (родной диалог), уведомления, связь */
     void OnSignInNeeded(object? sender, EventArgs e) => StartForeground();
+
+    /* Открыли снимок — живая связь (история, уведомления) закрывается: поверх файла живые инциденты не открываются */
+    void OnSnapshotOpened(object? sender, SnapshotManifest manifest)
+    {
+        foreground?.Cancel();
+        App.Services.GetRequiredService<MainViewModel>().Incidents.EndSession();
+    }
 
     protected override void OnStop()
     {
         App.Services.GetRequiredService<AppSession>().DemoExited -= OnSignInNeeded;
+        App.Services.GetRequiredService<AppSession>().SnapshotClosed -= OnSignInNeeded;
+        App.Services.GetRequiredService<AppSession>().SnapshotOpened -= OnSnapshotOpened;
         App.Services.GetRequiredService<AppSession>().SignInRequested -= OnSignInNeeded;
         foreground?.Cancel();
         foreground?.Dispose();
@@ -58,7 +69,7 @@ public partial class MainActivity
     async Task ForegroundAsync(CancellationToken cancellationToken)
     {
         var services = App.Services;
-        if (services.GetRequiredService<AppSession>().IsDemo) return;   // демо: без входа, уведомлений и связи с API
+        if (services.GetRequiredService<AppSession>() is { IsDemo: true } or { IsSnapshot: true }) return;   // демо и снимок: без входа, уведомлений и связи с API
         var options = services.GetRequiredService<ClientOptions>();
         var settings = services.GetRequiredService<SettingsStore>();
         var view = services.GetRequiredService<MainViewModel>();

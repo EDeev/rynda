@@ -19,11 +19,9 @@ static class DesktopAlerts
             ITokenStore tokens = App.Services.GetRequiredService<TokenHolder>();
             var current = connector = new SessionConnector(ct => RunAsync(window, view, options, settings, tokens, ct));
 
-            /* Каждый вход (в том числе повторный после отказа в доступе) заново поднимает историю и уведомления
-               с новым токеном; прежнее подключение отменяется. В демо ничего не подключаем */
-            session.SignedIn += (_, _) => { if (!session.IsDemo) current.Restart(); };
-            if (session.IsDemo) return;
-            try { if (tokens.Get() is not null) current.Restart(); }
+            var live = new LiveConnection(session, current, view.Incidents, () => tokens.Get() is not null);
+            live.Attach();
+            try { live.Start(); }
             catch (TokenStoreException e) { view.Status = e.Message; }   // входа ещё нет — ждём SignedIn
         };
         window.Activated += (_, _) => view.Incidents.ValidateSession();

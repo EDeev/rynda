@@ -21,6 +21,8 @@ public class ScreenHeader : ContentControl
 
     public static readonly StyledProperty<bool> IsDemoProperty = AvaloniaProperty.Register<ScreenHeader, bool>(nameof(IsDemo));
 
+    public static readonly StyledProperty<bool> IsSnapshotProperty = AvaloniaProperty.Register<ScreenHeader, bool>(nameof(IsSnapshot));
+
     AppSession? session;
 
     protected override Type StyleKeyOverride => typeof(ScreenHeader);
@@ -31,6 +33,7 @@ public class ScreenHeader : ContentControl
     public string? ShownSubtitle { get => GetValue(ShownSubtitleProperty); private set => SetValue(ShownSubtitleProperty, value); }
     public ConnectionState State { get => GetValue(StateProperty); private set => SetValue(StateProperty, value); }
     public bool IsDemo { get => GetValue(IsDemoProperty); private set => SetValue(IsDemoProperty, value); }
+    public bool IsSnapshot { get => GetValue(IsSnapshotProperty); private set => SetValue(IsSnapshotProperty, value); }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -54,5 +57,6 @@ public class ScreenHeader : ContentControl
         ShownSubtitle = Subtitle ?? session?.UpdatedText;
         State = session?.State ?? ConnectionState.Online;
         IsDemo = session?.IsDemo ?? false;
+        IsSnapshot = session?.IsSnapshot ?? false;
     }
 }

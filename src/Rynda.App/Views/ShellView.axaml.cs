@@ -14,6 +14,7 @@ public partial class ShellView : UserControl
     [
         new(["F1"], "Справка"),
         new(["R", "F5"], "Обновить данные"),
+        new(["Ctrl", "S"], "Сохранить снимок состояния"), new(["Ctrl", "O"], "Открыть снимок"),
         new(["1"], "Серверы"), new(["2"], "Сервисы"), new(["3"], "Сайты"),
         new(["4"], "Алерты"), new(["5"], "История"), new(["6"], "Настройки"),
         new(["Esc"], "Назад или закрыть окно"),
@@ -96,11 +97,20 @@ public partial class ShellView : UserControl
         if (Model is { } model) model.IsHelpOpen = false;
     }
 
-    /* Клавиши компьютера: 1–6 — разделы, R и F5 — обновить, Esc — назад, F1 — справка */
+    /* Клавиши компьютера: 1–6 — разделы, R и F5 — обновить, Esc — назад, F1 — справка, Ctrl+S и Ctrl+O — снимок */
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (Model is not { } model || e.Handled) return;
         if (e.Source is TextBox || model.ShowLogin) return;
+        // Ctrl+S и Ctrl+O — снимок состояния; по физической клавише, чтобы работало и в русской раскладке
+        if (e.KeyModifiers == KeyModifiers.Control && e.PhysicalKey is PhysicalKey.S or PhysicalKey.O)
+        {
+            e.Handled = true;
+            _ = e.PhysicalKey == PhysicalKey.S
+                ? SnapshotDialogs.SaveAsync(this, model.Snapshots)
+                : SnapshotDialogs.OpenAsync(this, model.Snapshots);
+            return;
+        }
         if (e.KeyModifiers is not (KeyModifiers.None)) return;
         // Физическая клавиша, а не символ: при русской раскладке R даёт «к», и по символу клавиша не узнавалась бы
         switch (e.PhysicalKey)

@@ -43,7 +43,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         Scale = Scales.Contains(current.Scale ?? 0) ? current.Scale!.Value : 100;
         Theme = current.Theme switch { "light" => ThemeMode.Light, "dark" => ThemeMode.Dark, _ => ThemeMode.System };
         NeedsSignIn = !account.IsSignedIn;
-        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
         timer = this.time.CreateTimer(_ => post_Tick(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
@@ -90,6 +90,21 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsDemo { get; private set; }
 
+    /* Открыт снимок .rynda: данные — из файла, без входа и без API */
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdatedText))]
+    public partial bool IsSnapshot { get; private set; }
+
+    /* «Снимок от 2 дек, 23:27»; null — снимок не открыт */
+    [ObservableProperty]
+    public partial string? SnapshotTitle { get; private set; }
+
+    /* Что было открыто при сохранении снимка (раздел, сервер, период): оболочка по нему открывает тот же экран */
+    public event EventHandler<SnapshotManifest>? SnapshotOpened;
+
+    /* Закрыли снимок — платформе вернуть вход и связь с API (Android — родной диалог, если входа нет) */
+    public event EventHandler? SnapshotClosed;
+
     /* Вышли из демо — платформе снова показать вход (Android — родной диалог) */
     public event EventHandler? DemoExited;
 
@@ -101,9 +116,16 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     public void RequestSignIn() => SignInRequested?.Invoke(this, EventArgs.Empty);
 
+    /* Номер источника данных: растёт при каждой смене (демо, снимок, вход отозван). Ответ, начатый при прежнем номере,
+       к новому источнику не относится и отбрасывается — иначе поздний 401 от API запер бы вход поверх снимка */
+    int sourceGeneration;
+
+    public int SourceGeneration => Volatile.Read(ref sourceGeneration);
+
     /* Экраны помечают себя устаревшими и забывают показанное, навигация — к корню разделов */
     void ChangeSource()
     {
+        Interlocked.Increment(ref sourceGeneration);
         SourceChanged?.Invoke(this, EventArgs.Empty);
         Navigator.Reset();
     }
@@ -152,6 +174,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     /* «обновлено в 23:27» или, если связи нет, «данные от 23:27» */
     public string UpdatedText => UpdatedAt is not { } at ? "загрузка…"
+        : IsSnapshot ? $"снимок от {TimeText(at)}"
         : $"{(State == ConnectionState.Offline ? "данные от" : "обновлено в")} {TimeText(at)}";
 
     public string TimeText(DateTimeOffset at) =>
@@ -167,7 +190,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     public async Task RefreshAsync()
     {
-        if (!IsDemo && !account.IsSignedIn)
+        if (!IsDemo && !IsSnapshot && !account.IsSignedIn)
         {
             NeedsSignIn = true;
             OfflineReason = "Войдите, чтобы увидеть данные.";
@@ -176,18 +199,22 @@ public sealed partial class AppSession : ObservableObject, IDisposable
             return;
         }
         NeedsSignIn = false;
+        var generation = SourceGeneration;
+        var sequence = Interlocked.Increment(ref refreshSequence);
+        Interlocked.Increment(ref refreshing);
         IsRefreshing = true;
         var started = time.GetTimestamp();
         try
         {
             var servers = await Try(Data.ServersAsync());
             var alerts = await Try(Data.AlertsAsync());
+            /* Пока шёл запрос, источник сменился (открыли снимок, демо): результат чужой — ни ошибка, ни данные не применяются */
+            if (generation != SourceGeneration) return;
+            /* Обновления идут вперекрышку: более старое, закончившись позже, не затирает результат более нового */
+            if (!Claim(sequence)) return;
             if (servers.Error is PasswordChangeRequiredException || alerts.Error is PasswordChangeRequiredException)
             {
-                MustChangePassword = true;
-                NeedsSignIn = true;
-                OfflineReason = "Смените временный пароль.";
-                State = ConnectionState.Offline;
+                RequirePasswordChange();
                 return;
             }
             if (servers.Error is SignInRequiredException || alerts.Error is SignInRequiredException)
@@ -200,9 +227,34 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         }
         finally
         {
-            IsRefreshing = false;
+            IsRefreshing = Interlocked.Decrement(ref refreshing) > 0;
             Refreshed?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    int refreshing;
+    int refreshSequence;
+    int appliedSequence;
+    readonly object claimLock = new();
+
+    /* Результат обновления с номером sequence применяется, только если новее уже применённого */
+    bool Claim(int sequence)
+    {
+        lock (claimLock)
+        {
+            if (sequence < appliedSequence) return false;
+            appliedSequence = sequence;
+            return true;
+        }
+    }
+
+    /* Вход есть, но пароль временный: API требует сменить его (из обновления или из любого другого запроса) */
+    public void RequirePasswordChange()
+    {
+        MustChangePassword = true;
+        NeedsSignIn = true;
+        OfflineReason = "Смените временный пароль.";
+        State = ConnectionState.Offline;
     }
 
     static async Task<(T? Value, Exception? Error)> Try<T>(Task<T> task) where T : class
@@ -260,7 +312,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     public void ForgetSignIn()
     {
         string? problem = null;
-        if (!IsDemo)
+        if (!IsDemo && !IsSnapshot)
         {
             Data.ClearCache();
             problem = account.ForgetToken();
@@ -293,6 +345,44 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         ChangeSource();
         DemoExited?.Invoke(this, EventArgs.Empty);
         _ = RefreshCommand.ExecuteAsync(null);
+    }
+
+    /* Открыть снимок .rynda: источник данных — файл (в демо тоже, поверх), вход не нужен. Раздел, сервер и период из
+       манифеста восстанавливает оболочка по событию SnapshotOpened */
+    public void OpenSnapshot(SnapshotContents snapshot)
+    {
+        if (Data is not SwitchableRyndaData data) throw new InvalidOperationException("Снимок открывается только через переключатель данных");
+        data.Snapshot = SnapshotFiles.Open(snapshot);
+        IsSnapshot = true;
+        SnapshotTitle = "Снимок от " + SnapshotTime(snapshot.Manifest.CreatedAt);
+        IsLocked = false;
+        NeedsSignIn = false;
+        MustChangePassword = false;
+        ChangeSource();
+        SnapshotOpened?.Invoke(this, snapshot.Manifest);
+        _ = RefreshCommand.ExecuteAsync(null);
+    }
+
+    /* «Закрыть снимок»: обратно к своим данным (демо — к демо, нет входа — ко входу) */
+    public void CloseSnapshot()
+    {
+        if (!IsSnapshot) return;
+        if (Data is SwitchableRyndaData data) data.Snapshot = null;
+        IsSnapshot = false;
+        SnapshotTitle = null;
+        NeedsSignIn = !IsDemo && !account.IsSignedIn;
+        ChangeSource();
+        SnapshotClosed?.Invoke(this, EventArgs.Empty);
+        _ = RefreshCommand.ExecuteAsync(null);
+    }
+
+    static readonly string[] Months = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+    /* «2 дек, 23:27» — по часам устройства */
+    string SnapshotTime(DateTimeOffset at)
+    {
+        var local = TimeZoneInfo.ConvertTime(at, time.LocalTimeZone);
+        return $"{local.Day} {Months[local.Month - 1]}, {local.ToString("HH:mm", CultureInfo.InvariantCulture)}";
     }
 
     // ---------- автообновление ----------
@@ -332,7 +422,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     void post_Tick() => post(() =>
     {
-        if (IsActive && !IsRefreshing && !NeedsSignIn) _ = RefreshCommand.ExecuteAsync(null);
+        if (IsActive && !IsRefreshing && !NeedsSignIn && !IsSnapshot) _ = RefreshCommand.ExecuteAsync(null);
     });
 
     // ---------- масштаб и прочие настройки ----------

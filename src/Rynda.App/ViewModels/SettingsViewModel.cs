@@ -39,6 +39,13 @@ public sealed partial class SettingsViewModel : ScreenViewModel
     [RelayCommand]
     void ExitDemo() => Session.ExitDemo();
 
+    /* Снимок состояния: плашка «это снимок» и возврат к своим данным */
+    public bool IsSnapshot => Session.IsSnapshot;
+    public string SnapshotBanner => Session.SnapshotTitle is { } title ? $"Это {char.ToLowerInvariant(title[0])}{title[1..]}" : "";
+
+    [RelayCommand]
+    void CloseSnapshot() => Session.CloseSnapshot();
+
     // ----- Внешний вид -----
 
     public IReadOnlyList<SegItem> Themes { get; } = [new("Система", 0), new("Светлая", 1), new("Тёмная", 2)];
@@ -74,6 +81,10 @@ public sealed partial class SettingsViewModel : ScreenViewModel
             case nameof(AppSession.RefreshSeconds): OnPropertyChanged(nameof(IntervalIndex)); break;
             case nameof(AppSession.State) or nameof(AppSession.ResponseMs): Refresh(); break;
             case nameof(AppSession.IsDemo): OnPropertyChanged(nameof(IsDemo)); break;
+            case nameof(AppSession.IsSnapshot) or nameof(AppSession.SnapshotTitle):
+                OnPropertyChanged(nameof(IsSnapshot));
+                OnPropertyChanged(nameof(SnapshotBanner));
+                break;
         }
     }
 

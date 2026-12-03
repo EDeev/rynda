@@ -20,9 +20,11 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public ShellViewModel(AppSession session, ServersViewModel servers, ServicesViewModel services, SitesViewModel sites,
         AlertsViewModel alerts, HistoryViewModel history, SettingsViewModel settings, LoginViewModel login,
-        IncidentsViewModel incidents, StartupNotice notice)
+        IncidentsViewModel incidents, StartupNotice notice, SnapshotService snapshots)
     {
         Session = session;
+        Snapshots = snapshots;
+        snapshots.Notice += text => ShowToast(text);
         Login = login;
         IsPhone = OperatingSystem.IsAndroid();
         navigator = session.Navigator;
@@ -72,6 +74,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     }
 
     public AppSession Session { get; }
+    public SnapshotService Snapshots { get; }
     public LoginViewModel Login { get; }
     public IReadOnlyList<NavItem> Items { get; }
     public IReadOnlyList<NavItem> PhoneItems { get; }

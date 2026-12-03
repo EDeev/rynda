@@ -25,9 +25,16 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
     static readonly JsonSerializerOptions Json = ApiClient.Json;
     readonly Dictionary<string, JsonElement> files = [];
     Func<string, string?>? load;
+    bool snapshot;
+    IReadOnlyDictionary<string, string> missing = new Dictionary<string, string>();   // чего нет в снимке: часть → причина
 
     /* Образцы не из папки, а откуда скажут (демо-режим: ресурсы внутри приложения); load(имя) → текст JSON или null */
     public FixtureRyndaData(Func<string, string?> load, FixtureState state = FixtureState.Ok) : this("", state) => this.load = load;
+
+    /* Снимок .rynda: как демо, но ответы сохраняют своё происхождение (живое или из кеша) и время, период графика — один,
+       сохранённый, а отбор инцидентов по часам устройства не применяется (снимок месячной давности не должен быть пустым) */
+    public static FixtureRyndaData FromSnapshot(Func<string, string?> load, IReadOnlyList<SnapshotMissing>? missing = null) =>
+        new(load) { snapshot = true, missing = (missing ?? []).GroupBy(m => m.Part).ToDictionary(g => g.Key, g => g.First().Reason) };
 
     /* Демо-режим: снимок данных из итогового макета (docs/design/karman/data), встроенный в приложение */
     public static FixtureRyndaData Demo() => new(name =>
@@ -53,7 +60,9 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
                     var path = Path.Combine(directory, name + ".json");
                     text = File.Exists(path) ? File.ReadAllText(path) : null;
                 }
-                if (text is null) throw new ApiUnavailableException($"В образцах нет файла {name}.json");
+                if (text is null)
+                    throw new ApiUnavailableException(missing.TryGetValue(name, out var reason)
+                        ? $"В снимке нет этой части: {reason}" : $"В образцах нет файла {name}.json");
                 files[name] = doc = JsonDocument.Parse(text).RootElement.Clone();
             }
             return doc;
@@ -67,7 +76,21 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
         if (section is not null) root = root.GetProperty(section);
         var value = parse(root.GetProperty("data"));
         if (state == FixtureState.Bad && patch is not null) value = patch(value);
+        return Answer(root, value);
+    }
+
+    /* Ответ с временем из файла. Образцы — «живые» (в состоянии Offline — из кеша); снимок — как был сохранён */
+    Reply<T> Answer<T>(JsonElement root, T value)
+    {
         var at = root.GetProperty("at").GetDateTimeOffset();
+        if (snapshot)
+        {
+            var origin = root.TryGetProperty("origin", out var o) && o.ValueKind == JsonValueKind.String
+                ? o.GetString() switch { "cache" => DataOrigin.Cache, "snapshot" => DataOrigin.Snapshot, _ => DataOrigin.Live }
+                : DataOrigin.Live;
+            var reason = root.TryGetProperty("offlineReason", out var r) && r.ValueKind == JsonValueKind.String ? r.GetString() : null;
+            return origin == DataOrigin.Live ? new Reply<T>(value, at) : new Reply<T>(value, at, origin, reason ?? OfflineText);
+        }
         return state == FixtureState.Offline
             ? new Reply<T>(value, at, DataOrigin.Cache, OfflineText)
             : new Reply<T>(value, at);
@@ -81,10 +104,7 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
         var root = Read("summary").GetProperty("servers");
         var value = Parse<ServersResponse>(root.GetProperty("data"));
         if (state == FixtureState.Bad) value = value with { Servers = value.Servers.Select(BadServer).ToList() };
-        var at = root.GetProperty("at").GetDateTimeOffset();
-        return Task.FromResult(state == FixtureState.Offline
-            ? new Reply<ServersResponse>(value, at, DataOrigin.Cache, OfflineText)
-            : new Reply<ServersResponse>(value, at));
+        return Task.FromResult(Answer(root, value));
     }
 
     /* «Сбой» макета: sgp молчит, у dorm диск 91 % */
@@ -109,6 +129,13 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
         if (!ServerCodes.IsValid(server)) throw new ArgumentException("Неверный код сервера", nameof(server));
         var name = ApiClient.Name(metric);
         var root = Read("server-" + server);
+        /* Снимок хранит ряды одного периода; за другой — честно «нет данных», а не те же точки под другой подписью */
+        if (snapshot && root.GetProperty("data").GetProperty("range").GetString() is { } saved && saved != ApiClient.Name(range))
+            throw new ApiUnavailableException($"В снимке нет данных за этот период: сохранён период {saved}");
+        /* Ряд, который не загрузился при сохранении, лежит пустым: это «нет данных», а не пустой ответ — и при пересохранении
+           он снова попадёт в перечень недостающего */
+        if (snapshot && missing.ContainsKey($"series:{server}:{name}"))
+            throw new ApiUnavailableException("В снимке нет этого графика");
         var series = root.GetProperty("data").GetProperty("series").GetProperty(name);
         var points = Parse<List<ChartPoint>>(series.GetProperty("points"));
         // Образец содержит ряды за сутки; для других периодов отдаётся он же
@@ -116,6 +143,7 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
             series.GetProperty("from").GetDateTimeOffset(), series.GetProperty("to").GetDateTimeOffset());
         if (state == FixtureState.Bad && server == "sgp")
             response = response with { Points = points.Take(points.Count / 3).ToList() };
+        if (snapshot) return Task.FromResult(Answer(series, response));
         var at = response.To ?? DateTimeOffset.UtcNow;
         return Task.FromResult(state == FixtureState.Offline
             ? new Reply<SeriesResponse>(response, at, DataOrigin.Cache, OfflineText)
@@ -211,8 +239,14 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
         return true;
     }
 
-    public Task<Reply<CatalogResponse>> CatalogAsync(CancellationToken ct = default) =>
-        Task.FromResult(Wrap("catalog", Parse<CatalogResponse>));
+    public Task<Reply<CatalogResponse>> CatalogAsync(CancellationToken ct = default)
+    {
+        var reply = Wrap("catalog", Parse<CatalogResponse>);
+        if (!snapshot) return Task.FromResult(reply);
+        /* Адреса из файла чужие: API пускает в каталог только http и https, и снимок не должен открывать ничего другого */
+        var safe = reply.Value.Items.Where(i => Uri.TryCreate(i.Url, UriKind.Absolute, out var u) && u.Scheme is "http" or "https").ToList();
+        return Task.FromResult(reply with { Data = reply.Data with { Value = reply.Value with { Items = safe } } });
+    }
 
     public Task<Reply<IncidentsResponse>> IncidentsAsync(IncidentFilter? filter = null, CancellationToken ct = default)
     {
@@ -227,8 +261,9 @@ public sealed class FixtureRyndaData(string directory, FixtureState state = Fixt
         var list = reply.Value.Incidents.AsEnumerable();
         if (filter is not null)
         {
-            if (filter.Since is { } since) list = list.Where(i => i.StartedAt >= since);
-            if (filter.Until is { } until) list = list.Where(i => i.StartedAt <= until);
+            /* Встроенные данные (демо и снимок) — на своём времени: часы устройства не отбирают из них инциденты */
+            if (load is null && filter.Since is { } since) list = list.Where(i => i.StartedAt >= since);
+            if (load is null && filter.Until is { } until) list = list.Where(i => i.StartedAt <= until);
             if (filter.Server is { Length: > 0 } s) list = list.Where(i => i.Server == s);
             if (filter.Service is { Length: > 0 } sv) list = list.Where(i => i.Service == sv);
             if (filter.Open is { } o) list = list.Where(i => (i.ResolvedAt is null) == o);

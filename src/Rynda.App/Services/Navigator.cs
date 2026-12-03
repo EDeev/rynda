@@ -18,6 +18,9 @@ public sealed class Navigator
     readonly Dictionary<Section, List<object>> stacks = [];
 
     public Section Current { get; private set; } = Section.Servers;
+
+    /* Последний раздел, кроме «Настроек»: снимок сохраняют из настроек, а он про то, что человек смотрел до них */
+    public Section LastContent { get; private set; } = Section.Servers;
     public NavigationKind LastKind { get; private set; } = NavigationKind.Switch;
     public event EventHandler? Changed;
 
@@ -37,6 +40,7 @@ public sealed class Navigator
     {
         foreach (var s in stacks.Values) if (s.Count > 1) s.RemoveRange(1, s.Count - 1);
         Current = stacks.ContainsKey(Section.Servers) ? Section.Servers : Current;
+        if (Current != Section.Settings) LastContent = Current;
         Raise(NavigationKind.Switch);
     }
 
@@ -51,8 +55,12 @@ public sealed class Navigator
             return;
         }
         Current = section;
+        if (section != Section.Settings) LastContent = section;
         Raise(NavigationKind.Switch);
     }
+
+    /* Страница на вершине стека любого раздела (не только текущего) */
+    public object? Top(Section section) => stacks.TryGetValue(section, out var s) && s.Count > 0 ? s[^1] : null;
 
     /* Открыть страницу поверх текущей (в текущем разделе) */
     public void Push(object page)

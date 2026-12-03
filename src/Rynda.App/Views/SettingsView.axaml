@@ -83,6 +83,16 @@
                 <Button Grid.Column="1" Classes="flat btn press" Content="Войти" Command="{Binding ExitDemoCommand}" VerticalAlignment="Center" />
               </Grid>
             </Border>
+            <!-- Снимок: что это и как вернуться к своим данным -->
+            <Border Classes="banner" IsVisible="{Binding IsSnapshot}" Margin="0,4,0,12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SnapshotBanner}" FontSize="15" FontWeight="ExtraBold" TextWrapping="Wrap" />
+                  <TextBlock Text="Данные — из файла, сервер не опрашивается." FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="flat btn press" Content="Закрыть снимок" Command="{Binding CloseSnapshotCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
             <TextBlock Classes="sgt" Text="ВНЕШНИЙ ВИД" Margin="4,8,4,6" />
             <Border Classes="sgrp" Margin="0,0,0,12">
               <StackPanel>
@@ -207,6 +217,21 @@
                 <Grid ColumnDefinitions="*,Auto" Margin="0,13">
                   <StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Classes="rt" Text="Очистить кеш" /><TextBlock Classes="rs" Text="Освободит место, при следующем запуске нужна сеть" /></StackPanel>
                   <Button Grid.Column="1" Classes="flat btn sm press" Content="Очистить" Command="{Binding ClearCacheCommand}" VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Classes="sgt" Text="СНИМОК СОСТОЯНИЯ" />
+            <Border Classes="sgrp" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Classes="rt" Text="Сохранить снимок" /><TextBlock Classes="rs" Text="Данные и открытый экран — в файл .rynda" /></StackPanel>
+                  <Button Name="SaveSnapshot" Grid.Column="1" Classes="flat btn sm press" Content="Сохранить снимок…" VerticalAlignment="Center" />
+                </Grid>
+                <Border Classes="sep" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,13">
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Classes="rt" Text="Открыть снимок" /><TextBlock Classes="rs" Text="Откроется без сети, как в момент сохранения" /></StackPanel>
+                  <Button Name="OpenSnapshot" Grid.Column="1" Classes="flat btn sm press" Content="Открыть снимок…" VerticalAlignment="Center" />
                 </Grid>
               </StackPanel>
             </Border>

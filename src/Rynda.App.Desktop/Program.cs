@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Avalonia;
 
 namespace Rynda.App.Desktop;
@@ -12,6 +13,8 @@ sealed class Program
     public static void Main(string[] args)
     {
         App.DesktopWindowReady = DesktopAlerts.Attach;
+        // Rynda.Desktop <файл.rynda> — открыть снимок состояния
+        App.StartupSnapshot = args.FirstOrDefault(a => a.EndsWith(".rynda", StringComparison.OrdinalIgnoreCase));
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

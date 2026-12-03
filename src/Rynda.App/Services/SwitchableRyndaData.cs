@@ -3,16 +3,20 @@ using Rynda.Core;
 
 namespace Rynda.App.Services;
 
-/* Источник данных экранов с переключателем «демо»: обычно — API (с кешем на устройстве), в демо-режиме — снимок данных,
-   встроенный в приложение. Посмотреть приложение без пароля может кто угодно (сайт, преподаватель); данные API в демо
-   не запрашиваются и с демо-данными не смешиваются. */
+/* Источник данных экранов с переключателем «демо» и «снимок»: обычно — API (с кешем на устройстве), в демо-режиме —
+   данные, встроенные в приложение, в режиме снимка — файл .rynda. Посмотреть приложение без пароля может кто угодно (сайт, преподаватель); данные API в демо
+   и в снимке не запрашиваются и с ними не смешиваются. */
 public sealed class SwitchableRyndaData(IRyndaData live, Func<IRyndaData> demoFactory) : IRyndaData
 {
     IRyndaData? demo;
 
     public bool IsDemo { get; set; }
 
-    IRyndaData Current => IsDemo ? demo ??= demoFactory() : live;
+    /* Открытый снимок .rynda: пока задан, читаем его (важнее демо); null — снимка нет */
+    public IRyndaData? Snapshot { get; set; }
+
+    /* Откуда читают экраны прямо сейчас: снимок, демо или API */
+    public IRyndaData Current => Snapshot ?? (IsDemo ? demo ??= demoFactory() : live);
 
     public Task<Reply<ServersResponse>> ServersAsync(CancellationToken ct = default) => Current.ServersAsync(ct);
     public Task<Reply<ServicesResponse>> ServicesAsync(CancellationToken ct = default) => Current.ServicesAsync(ct);

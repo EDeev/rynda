@@ -356,7 +356,7 @@
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
             <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                               VerticalAlignment="Center" />
-            <c:StatePill Name="PART_State" State="{TemplateBinding State}" IsDemo="{TemplateBinding IsDemo}" VerticalAlignment="Center" />
+            <c:StatePill Name="PART_State" State="{TemplateBinding State}" IsDemo="{TemplateBinding IsDemo}" IsSnapshot="{TemplateBinding IsSnapshot}" VerticalAlignment="Center" />
           </StackPanel>
         </Grid>
       </ControlTemplate>

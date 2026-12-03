@@ -15,6 +15,12 @@ public partial class StatePill : UserControl
 
     public bool IsDemo { get => GetValue(IsDemoProperty); set => SetValue(IsDemoProperty, value); }
 
+    /* Открыт снимок .rynda: вместо «В сети» — «Снимок» */
+    public static readonly StyledProperty<bool> IsSnapshotProperty =
+        AvaloniaProperty.Register<StatePill, bool>(nameof(IsSnapshot));
+
+    public bool IsSnapshot { get => GetValue(IsSnapshotProperty); set => SetValue(IsSnapshotProperty, value); }
+
     public StatePill()
     {
         InitializeComponent();
@@ -26,7 +32,7 @@ public partial class StatePill : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == StateProperty || change.Property == IsDemoProperty) Apply();
+        if (change.Property == StateProperty || change.Property == IsDemoProperty || change.Property == IsSnapshotProperty) Apply();
     }
 
     void Apply()
@@ -34,7 +40,7 @@ public partial class StatePill : UserControl
         var pill = this.FindControl<Border>("Pill")!;
         pill.Classes.Set("bad", State == ConnectionState.Problem);
         pill.Classes.Set("off", State == ConnectionState.Offline);
-        this.FindControl<TextBlock>("Label")!.Text = IsDemo ? "Демо" : State switch
+        this.FindControl<TextBlock>("Label")!.Text = IsSnapshot ? "Снимок" : IsDemo ? "Демо" : State switch
         {
             ConnectionState.Problem => "Есть сбой",
             ConnectionState.Offline => "Нет связи",

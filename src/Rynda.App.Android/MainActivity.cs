@@ -5,6 +5,7 @@ using Android.OS;
 using Avalonia;
 using Avalonia.Android;
 using Microsoft.Extensions.DependencyInjection;
+using Rynda.App.Services;
 using Rynda.App.ViewModels;
 using Rynda.Client;
 
@@ -34,6 +35,7 @@ public partial class MainActivity : AvaloniaMainActivity
     static void OpenNotification(Intent? intent)
     {
         if (intent?.DataString is not { } route || App.Services is not { } services) return;
+        if (services.GetRequiredService<AppSession>() is { IsDemo: true } or { IsSnapshot: true }) return;   // поверх снимка живой инцидент не открываем
         var options = services.GetRequiredService<ClientOptions>();
         if (IncidentNotificationRoute.ReadEventId(options.ApiBase, route) is not { } eventId) return;
         intent.SetData(null);

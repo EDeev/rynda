@@ -151,7 +151,7 @@
                     ToolTip.Tip="Обновить" AutomationProperties.Name="Обновить" VerticalAlignment="Center" />
       <TextBlock Grid.Column="2" Text="Rynda" Classes="disp" FontSize="15" LetterSpacing="0.15" VerticalAlignment="Center"
                  Margin="10,0,0,0" Foreground="{DynamicResource Text}" />
-      <c:StatePill Grid.Column="4" State="{Binding Session.State}" IsDemo="{Binding Session.IsDemo}" VerticalAlignment="Center" />
+      <c:StatePill Grid.Column="4" State="{Binding Session.State}" IsDemo="{Binding Session.IsDemo}" IsSnapshot="{Binding Session.IsSnapshot}" VerticalAlignment="Center" />
     </Grid>
 
     <!-- Компьютер: рельс -->

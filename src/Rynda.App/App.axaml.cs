@@ -19,6 +19,9 @@ public partial class App : Application
     public static IServiceProvider Services { get; set; } = null!;
     public static Action<Window, MainViewModel, ClientOptions, SettingsStore>? DesktopWindowReady { get; set; }
 
+    /* Снимок .rynda, который попросили открыть при запуске (аргумент командной строки на компьютере) */
+    public static string? StartupSnapshot { get; set; }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -82,6 +85,8 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+        // Снимок открывается до первого опроса: к API при этом не обращаемся
+        if (StartupSnapshot is { } snapshot) Services.GetRequiredService<SnapshotService>().OpenPath(snapshot);
         session.Start();
     }
 
@@ -120,6 +125,7 @@ public partial class App : Application
         s.AddSingleton<IAccount>(sp => new ApiAccount(sp.GetRequiredService<ApiClient>(), sp.GetRequiredService<TokenHolder>(),
             sp.GetRequiredService<SettingsStore>(), sp.GetRequiredService<ApiRyndaData>()));
         s.AddSingleton<AppSession>();
+        s.AddSingleton<SnapshotService>();
 
         // Экраны разделов: каждая модель — отдельный файл ViewModels/<Раздел>ViewModel.cs
         s.AddSingleton<ServersViewModel>();

@@ -17,5 +17,5 @@ internal static class MonitoringResponseValidation
         && Present(response.Nodes) && Present(response.Instances);
 
     // System.Text.Json проверяет null у свойств, но допускает null среди элементов коллекции.
-    static bool Present<T>(IReadOnlyList<T>? values) => values is not null && values.All(value => value is not null);
+    internal static bool Present<T>(IReadOnlyList<T>? values) => values is not null && values.All(value => value is not null);
 }
