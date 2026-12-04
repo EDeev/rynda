@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 import JSZip from "jszip";
 import {
   AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, LineRuleType, Packer,
-  PageNumber, Paragraph, Table, TableOfContents, TableCell, TableRow, TextRun, VerticalAlign, WidthType,
+  PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType,
+  TabStopType, LeaderType, Tab,
 } from "docx";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -344,9 +345,23 @@ function figure(b) {
 
 function table(b) {
   const cols = b.rows[0].length;
-  const widths = Array(cols).fill(Math.floor(TEXT_WIDTH / cols));
+  // Ширина столбцов — по объёму текста в них (но не уже 12 % и не уже самого длинного слова): при равных столбцах
+  // короткие колонки пустуют, длинные растягивают строки вниз — таблица выходит выше, чем нужно
+  const plain = (c) => String(c).replace(/[*`_]/g, "");
+  const need = Array.from({ length: cols }, (_, j) => {
+    const cells = b.rows.map((r) => plain(r[j] ?? ""));
+    const avg = cells.reduce((x, c) => x + c.length, 0) / cells.length;
+    const word = Math.max(...cells.flatMap((c) => c.split(/\s+/)).map((w) => w.length));
+    return { weight: Math.max(avg, 4), min: Math.max(0.12 * TEXT_WIDTH, Math.min(word * 125 + 200, 0.4 * TEXT_WIDTH)) };
+  });
+  const total = need.reduce((x, n) => x + n.weight, 0);
+  let widths = need.map((n) => Math.max(n.min, (n.weight / total) * TEXT_WIDTH));
+  const k = TEXT_WIDTH / widths.reduce((x, y) => x + y, 0);
+  widths = widths.map((w) => Math.floor(w * k));
   widths[cols - 1] += TEXT_WIDTH - widths.reduce((x, y) => x + y, 0);
-  const keepRowsTogether = b.rows.length <= 7;
+  // Таблица не разрывается между страницами: все строки «держатся» за следующую (длинней страницы — Word всё же перенесёт,
+  // тогда строка заголовков повторится на продолжении)
+  const keepRowsTogether = true;
   return [
     new Paragraph({
       children: [text(`Таблица ${b.number} – `), ...inline(b.caption ?? "[[название таблицы]]")],
@@ -445,26 +460,26 @@ function assignment() {
   const c = (x, o = {}) => centered([t12(x, o)], { spacing: { line: 240 } });
   const right = (runs, extra = {}) => new Paragraph({ children: runs, indent: { left: Math.round(95 * MM) }, spacing: { line: 240 }, ...extra });
   const p = (runs, extra = {}) => new Paragraph({ children: runs, spacing: { line: 240, before: 0, after: 0 }, alignment: AlignmentType.JUSTIFIED, ...extra });
-  const widths = [Math.round(TEXT_WIDTH * 0.60), Math.round(TEXT_WIDTH * 0.12), Math.round(TEXT_WIDTH * 0.14)];
+  const widths = [Math.round(TEXT_WIDTH * 0.60), Math.round(TEXT_WIDTH * 0.11), Math.round(TEXT_WIDTH * 0.13)];
   widths.push(TEXT_WIDTH - widths.reduce((x, y) => x + y, 0));
   const cell = (x, w, o = {}) => new TableCell({
     width: { size: w, type: WidthType.DXA }, margins: { left: 60, right: 60, top: 10, bottom: 10 },
-    children: [new Paragraph({ children: inline(x, { size: 20, ...o }), spacing: { line: 240 }, alignment: o.center ? AlignmentType.CENTER : AlignmentType.LEFT })],
+    children: [new Paragraph({ children: inline(x, { size: 18, ...o }), spacing: { line: 240 }, alignment: o.center ? AlignmentType.CENTER : AlignmentType.LEFT })],
   });
   return [
     ...meta.university.map((l, i) => centered([t12(l, /МОСКОВСКИЙ/.test(l) ? { bold: true } : {})], { spacing: { line: 240 }, pageBreakBefore: i === 0 })),
-    right([t12("УТВЕРЖДАЮ")], { spacing: { line: 240, before: 6 * PT } }),
+    right([t12("УТВЕРЖДАЮ")], { spacing: { line: 240, before: 3 * PT } }),
     right([t12("заведующий кафедрой")]),
     right([t12("_______________ / "), ...inline(a.head, { size: 24 }), t12(" /")]),
     right([t12("«____» _______________ 20____ г.")]),
-    centered([t12("ЗАДАНИЕ", { bold: true })], { spacing: { line: 240, before: 6 * PT } }),
+    centered([t12("ЗАДАНИЕ", { bold: true })], { spacing: { line: 240, before: 3 * PT } }),
     c("на выполнение курсового проекта"),
     p([t12("обучающемуся "), ...inline(s.dative, { size: 24 })]),
     p([t12(`группы ${s.group}, ${s.course} курса, направления подготовки `), ...inline(a.direction, { size: 24 })]),
     p([t12(`по дисциплине «${meta.discipline}»`)]),
-    p([t12("1. Исходные данные к проекту:", { bold: true })], { spacing: { before: 6 * PT, line: 240 } }),
+    p([t12("1. Исходные данные к проекту:", { bold: true })], { spacing: { before: 3 * PT, line: 240 } }),
     ...a.source.map((x) => p(inline(`– ${x}`, { size: 24 }), { indent: { firstLine: INDENT } })),
-    p([t12("2. Содержание задания — перечень вопросов, подлежащих разработке:", { bold: true })], { spacing: { before: 6 * PT, after: 6 * PT, line: 240 } }),
+    p([t12("2. Содержание задания — перечень вопросов, подлежащих разработке:", { bold: true })], { spacing: { before: 3 * PT, after: 3 * PT, line: 240 } }),
     new Table({
       width: { size: TEXT_WIDTH, type: WidthType.DXA }, columnWidths: widths,
       rows: [
@@ -475,7 +490,7 @@ function assignment() {
         ] })),
       ],
     }),
-    p([t12("Руководитель курсового проекта: "), ...inline(t.position, { size: 24 }), t12(` ___________ ${t.short}`)], { spacing: { before: 6 * PT, after: 0, line: 240 } }),
+    p([t12("Руководитель курсового проекта: "), ...inline(t.position, { size: 24 }), t12(` ___________ ${t.short}`)], { spacing: { before: 3 * PT, after: 0, line: 240 } }),
     p([t12(`Дата выдачи задания ${a.issued ?? "«____» _____________ 20____ г."}`)]),
     p([t12(`Дата сдачи выполненного проекта ${a.due ?? "«____» _____________ 20____ г."}`)]),
     p([t12(`Задание принял к исполнению «____» _____________ 20____ г. ___________ ${s.short}`)]),
@@ -488,13 +503,42 @@ for (const k of ["discipline", "topic", "city", "year", "student.full", "student
   if (k.split(".").reduce((o, x) => o?.[x], meta) === undefined) warn(`meta.json: нет поля ${k}`);
 }
 
+// ---- содержание ----
+// Строки содержания — заголовки 1-го и 2-го уровня и приложения, с номерами страниц. Номера берёт preview.sh из PDF первого
+// прохода (toc-pages.json рядом, в git); без файла номера — «…». Полей в документе, кроме номеров страниц, нет —
+// Word не спрашивает «обновить поля?».
+// Готовый текст, а не поле Word: содержание видно в любой программе (LibreOffice, WPS, просмотр в браузере), без «обновить поля»
+function tocEntries() {
+  const list = [];
+  for (const { blocks } of doc) for (const b of blocks) {
+    if (b.type === "appendix") list.push({ level: 1, key: `ПРИЛОЖЕНИЕ ${b.letter}`, text: `Приложение ${b.letter}. ${b.title ?? ""}`.trim() });
+    else if (b.type === "heading" && b.level <= 2) {
+      const structural = b.level === 1 && !/^\d/.test(b.title);
+      list.push({ level: structural ? 1 : b.level, key: b.title, text: b.title });
+    }
+  }
+  return list;
+}
+function contents() {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), "toc-pages.json");
+  const pages = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  // Номера страниц берёт preview.sh из PDF LibreOffice (поле Word «Оглавление» LibreOffice не заполняет, а записку
+  // открывают не только в Word): ему нужен список пунктов — в файл из TOC_ENTRIES_OUT
+  if (process.env.TOC_ENTRIES_OUT) fs.writeFileSync(process.env.TOC_ENTRIES_OUT, JSON.stringify(tocEntries(), null, 1));
+  return tocEntries().map((e) => new Paragraph({
+    children: [text(e.text), new TextRun({ children: [new Tab()] }), text(String(pages[e.key] ?? "…"))],
+    tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: LeaderType.DOT }],
+    indent: { left: e.level === 2 ? INDENT : 0, hanging: 0 },
+    spacing: { line: LINE, before: 0, after: 0 }, alignment: AlignmentType.LEFT,
+  }));
+}
+
 // ---- сборка ----
 const mainChildren = [
   // лист замечаний — для руководителя
   new Paragraph({ children: [text("ЛИСТ ЗАМЕЧАНИЙ", { bold: true })], alignment: AlignmentType.CENTER, spacing: { line: LINE, after: 6 * PT } }),
-  // содержание: поле Word, заполняется при открытии (Word спросит «обновить поля?» — да)
   new Paragraph({ children: [text("СОДЕРЖАНИЕ", { bold: true })], alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { line: LINE, after: 6 * PT } }),
-  new TableOfContents("Содержание", { hyperlink: true, headingStyleRange: "1-2" }),
+  ...contents(),
 ];
 for (const { blocks } of doc) for (const b of blocks) mainChildren.push(...render(b));
 
@@ -506,7 +550,6 @@ const heading = (size) => ({
 const docx = new Document({
   creator: meta.student.full,
   title: meta.topic,
-  features: { updateFields: true },
   hyphenation: { autoHyphenation: true },
   styles: {
     default: {
@@ -549,7 +592,20 @@ async function suppressHeadingHyphens(buffer) {
     return out;
   });
   if (patched !== 3) throw new Error(`запрет переносов: ожидалось 3 стиля заголовков, исправлено ${patched} — проверить styles.xml`);
+  // Таблицы — явный стиль «чёрные рамки, без заливки и выделения строк». Без стиля часть программ (WPS, OnlyOffice,
+  // просмотр в браузере) подставляет свой стиль по умолчанию — таблицы становились синими
+  const black = (e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
+  styles = styles.replace("</w:styles>", `<w:style w:type="table" w:customStyle="1" w:styleId="RyndaTable"><w:name w:val="Rynda Table"/>` +
+    `<w:uiPriority w:val="59"/><w:qFormat/><w:tblPr><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(black).join("")}` +
+    `</w:tblBorders></w:tblPr></w:style></w:styles>`);
   zip.file("word/styles.xml", styles);
+  let docXml = await zip.file("word/document.xml").async("string");
+  const tables = (docXml.match(/<w:tblPr>/g) ?? []).length;
+  docXml = docXml.replace(/<w:tblPr>/g, `<w:tblPr><w:tblStyle w:val="RyndaTable"/>`)
+    .replace(/<\/w:tblPr>/g, `<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr>`)
+    .replace(/(<w:(?:tblBorders|tcBorders)>[\s\S]*?<\/w:(?:tblBorders|tcBorders)>)/g, (b) => b.replace(/w:color="auto"/g, 'w:color="000000"'));
+  if (tables === 0) throw new Error("в document.xml нет таблиц — стиль таблиц не применён (сменилась версия docx?)");
+  zip.file("word/document.xml", docXml);
 
   // Две ошибки схемы в том, что пишет сама docx 9.5.1 (проверено validate.py): Word на них может сказать «файл
   // повреждён». 1) <w:autoHyphenation> в settings.xml стоит после updateFields, а по схеме — раньше evenAndOddHeaders

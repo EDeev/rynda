@@ -1,12 +1,19 @@
+# Сборка .NET
 bin/
 obj/
+TestResults/
+artifacts/
+
+# Редакторы: личные настройки не храним, общие запуск и задачи VS Code храним
 *.user
 .idea/
-TestResults/
+.vs/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
 
 # Сборка записки курсового проекта (docs/coursework/build)
 node_modules/
-artifacts/
 
-# Конфигурация Firebase — своя у каждого
+# Конфигурация Firebase у каждого своя
 google-services.json
