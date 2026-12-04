@@ -127,7 +127,7 @@ packaging/build-release.sh                       # выпуск: APK (нужен
 
 ## Автор
 
-**Деев Егор Викторович** · [GitHub](https://github.com/EDeev) · [Telegram](https://t.me/DeevEgor) · [egor@deev.space](mailto:egor@deev.space)
+**Деев Егор Викторович**, студент группы 241-327 · [GitHub](https://github.com/EDeev) · [Telegram](https://t.me/DeevEgor) · [egor@deev.space](mailto:egor@deev.space)
 
 ---
 
