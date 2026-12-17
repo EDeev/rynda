@@ -10,45 +10,45 @@ public static partial class CliApp
     static void AddAlertCommands(RootCommand root, Option<bool> json, TextWriter o, TextWriter e,
         CliEnvironment env, Func<ParseResult, Session> open)
     {
-        var alerts = new Command("alerts", "Алерты, история и правила мониторинга");
-        var overview = new Command("overview", "Текущее состояние алертов и мониторинга");
-        var days = new Option<int>("--days") { Description = "Период истории: 1, 7, 30 или 60 дней", DefaultValueFactory = _ => 30 };
+        var alerts = new Command("alerts", Tr("Алерты, история и правила мониторинга"));
+        var overview = new Command("overview", Tr("Текущее состояние алертов и мониторинга"));
+        var days = new Option<int>("--days") { Description = Tr("Период истории: 1, 7, 30 или 60 дней"), DefaultValueFactory = _ => 30 };
         days.Validators.Add(r =>
         {
-            if (r.GetValue(days) is not (1 or 7 or 30 or 60)) r.AddError("Период истории — 1, 7, 30 или 60 дней.");
+            if (r.GetValue(days) is not (1 or 7 or 30 or 60)) r.AddError(Tr("Период истории — 1, 7, 30 или 60 дней."));
         });
-        var history = new Command("history", "История срабатываний за выбранный период") { days };
-        var rules = new Command("rules", "Правила мониторинга и число срабатываний за 30 дней");
+        var history = new Command("history", Tr("История срабатываний за выбранный период")) { days };
+        var rules = new Command("rules", Tr("Правила мониторинга и число срабатываний за 30 дней"));
         alerts.Subcommands.Add(overview);
         alerts.Subcommands.Add(history);
         alerts.Subcommands.Add(rules);
         root.Subcommands.Add(alerts);
 
-        var silence = new Command("silence", "Заглушки Alertmanager");
-        var list = new Command("list", "Действующие и запланированные заглушки");
-        var target = new Argument<string>("цель") { Description = "node:<узел>, rule:<правило>, instance:<цель мониторинга> или alert" };
+        var silence = new Command("silence", Tr("Заглушки Alertmanager"));
+        var list = new Command("list", Tr("Действующие и запланированные заглушки"));
+        var target = new Argument<string>(Tr("цель")) { Description = Tr("node:<узел>, rule:<правило>, instance:<цель мониторинга> или alert") };
         var labels = new Option<string[]>("--label")
         {
-            Description = "Метка отдельного алерта в виде имя=значение. Укажите ключ --label для каждой метки",
+            Description = Tr("Метка отдельного алерта в виде имя=значение. Укажите ключ --label для каждой метки"),
             Arity = ArgumentArity.OneOrMore,
         };
-        var hours = new Option<double>("--hours") { Description = "Длительность в часах (от 1 до 2160, дробь через точку)", Required = true };
+        var hours = new Option<double>("--hours") { Description = Tr("Длительность в часах (от 1 до 2160, дробь через точку)"), Required = true };
         hours.CustomParser = r =>
         {
             if (double.TryParse(r.Tokens[0].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value is >= 1 and <= 2160)
                 return value;
-            r.AddError("Длительность — от 1 до 2160 часов.");
+            r.AddError(Tr("Длительность — от 1 до 2160 часов."));
             return 0;
         };
-        var reason = new Option<string>("--reason") { Description = "Причина заглушки (до 500 знаков)", Required = true };
+        var reason = new Option<string>("--reason") { Description = Tr("Причина заглушки (до 500 знаков)"), Required = true };
         reason.Validators.Add(r =>
         {
-            if (r.GetValue(reason)?.Trim().Length is not (>= 1 and <= 500)) r.AddError("Укажите причину заглушки длиной от 1 до 500 знаков.");
+            if (r.GetValue(reason)?.Trim().Length is not (>= 1 and <= 500)) r.AddError(Tr("Укажите причину заглушки длиной от 1 до 500 знаков."));
         });
-        var id = new Argument<Guid>("id") { Description = "Полный идентификатор из rynda silence list" };
-        var create = new Command("create", "Создать заглушку на указанный срок") { target, hours, reason, labels };
-        var extend = new Command("extend", "Добавить указанное число часов к сроку заглушки") { id, hours, reason };
-        var remove = new Command("remove", "Снять заглушку") { id };
+        var id = new Argument<Guid>("id") { Description = Tr("Полный идентификатор из rynda silence list") };
+        var create = new Command("create", Tr("Создать заглушку на указанный срок")) { target, hours, reason, labels };
+        var extend = new Command("extend", Tr("Добавить указанное число часов к сроку заглушки")) { id, hours, reason };
+        var remove = new Command("remove", Tr("Снять заглушку")) { id };
         foreach (var command in new[] { list, create, extend, remove }) silence.Subcommands.Add(command);
         root.Subcommands.Add(silence);
 
@@ -101,7 +101,7 @@ public static partial class CliApp
             var parts = scope.Split(':', 2);
             if (scope != "alert" && (parts.Length != 2 || parts[0] is not ("node" or "rule" or "instance") || string.IsNullOrWhiteSpace(parts[1])))
             {
-                e.WriteLine("Укажите цель node:<узел>, rule:<правило>, instance:<цель мониторинга> или alert.");
+                e.WriteLine(Tr("Укажите цель node:<узел>, rule:<правило>, instance:<цель мониторинга> или alert."));
                 return Task.FromResult(Failed);
             }
             var exact = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -110,29 +110,29 @@ public static partial class CliApp
                 var separator = label.IndexOf('=');
                 if (separator <= 0 || !exact.TryAdd(label[..separator], label[(separator + 1)..]))
                 {
-                    e.WriteLine("Укажите каждую метку один раз в виде --label имя=значение.");
+                    e.WriteLine(Tr("Укажите каждую метку один раз в виде --label имя=значение."));
                     return Task.FromResult(Failed);
                 }
             }
             if ((scope == "alert" && (!exact.ContainsKey("alertname") || exact.Count < 2)) || (scope != "alert" && exact.Count > 0))
             {
-                e.WriteLine("Для цели alert укажите метку alertname и ещё хотя бы одну метку. Для остальных целей --label не используется.");
+                e.WriteLine(Tr("Для цели alert укажите метку alertname и ещё хотя бы одну метку. Для остальных целей --label не используется."));
                 return Task.FromResult(Failed);
             }
 
             var request = new CreateSilenceRequest(scope, p.GetValue(hours), p.GetValue(reason)!.Trim(), exact.Count == 0 ? null : exact);
-            return Mutate(p, api => api.CreateSilenceAsync(request, ct), r => $"Созданы заглушки {string.Join(", ", r.Ids)}.");
+            return Mutate(p, api => api.CreateSilenceAsync(request, ct), r => Tr($"Созданы заглушки {string.Join(", ", r.Ids)}."));
         });
 
         extend.SetAction((p, ct) => Mutate(p,
             api => api.ExtendSilenceAsync(p.GetValue(id), new(p.GetValue(hours), p.GetValue(reason)!.Trim()), ct),
-            r => $"Заглушка {r.Id} продлена."));
+            r => Tr($"Заглушка {r.Id} продлена.")));
 
         remove.SetAction((p, ct) => Mutate(p, async api =>
         {
             var silenceId = p.GetValue(id);
             await api.RemoveSilenceAsync(silenceId, ct);
             return new { Id = silenceId };
-        }, r => $"Заглушка {r.Id} снята."));
+        }, r => Tr($"Заглушка {r.Id} снята.")));
     }
 }

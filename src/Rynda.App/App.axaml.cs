@@ -19,6 +19,11 @@ public partial class App : Application
     public static IServiceProvider Services { get; set; } = null!;
     public static Action<Window, MainViewModel, ClientOptions, SettingsStore>? DesktopWindowReady { get; set; }
 
+    /* Сервер сменился, службы собраны заново: телефону пересоздать экран (окно на компьютере меняется здесь же) */
+    public static Action? Recreated { get; set; }
+
+    static MainViewModel main = null!;
+
     /* Снимок .rynda, который попросили открыть при запуске (аргумент командной строки на компьютере) */
     public static string? StartupSnapshot { get; set; }
 
@@ -44,27 +49,12 @@ public partial class App : Application
             base.OnFrameworkInitializationCompleted();
             return;
         }
-        Services = BuildServices(SettingsStore.ForCurrentUser());
-        var main = Services.GetRequiredService<MainViewModel>();
-        var session = Services.GetRequiredService<AppSession>();
-        ApplyTheme(session.Theme);
-        session.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(AppSession.Theme)) ApplyTheme(session.Theme);
-        };
+        var session = Compose();
 
         switch (ApplicationLifetime)
         {
             case IClassicDesktopStyleApplicationLifetime desktop:
-                desktop.MainWindow = new MainWindow { DataContext = main };
-                // Свёрнутое окно не опрашивает API
-                desktop.MainWindow.PropertyChanged += (_, e) =>
-                {
-                    if (e.Property == Window.WindowStateProperty)
-                        session.SetActive(desktop.MainWindow.WindowState != WindowState.Minimized);
-                };
-                DesktopWindowReady?.Invoke(desktop.MainWindow, main, Services.GetRequiredService<ClientOptions>(),
-                    Services.GetRequiredService<SettingsStore>());
+                desktop.MainWindow = CreateWindow(session);
                 break;
             case IActivityApplicationLifetime activity:
                 activity.MainViewFactory = () => new MainView { DataContext = main };
@@ -74,19 +64,80 @@ public partial class App : Application
                 break;
             default:
                 /* Без этого неизвестный способ запуска (новая платформа, headless) «запустился» бы без окна и молча */
-                throw new InvalidOperationException($"Rynda не умеет запускаться так: {ApplicationLifetime.GetType().Name}");
+                throw new InvalidOperationException(Tr($"Rynda не умеет запускаться так: {ApplicationLifetime.GetType().Name}"));
         }
 
         // Приложение на телефоне ушло в фон — опрос стоит (Activated/Deactivated даёт платформа)
         if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
-            activatable.Activated += (_, _) => session.SetActive(true);
-            activatable.Deactivated += (_, _) => session.SetActive(false);
+            activatable.Activated += (_, _) => Services.GetRequiredService<AppSession>().SetActive(true);
+            activatable.Deactivated += (_, _) => Services.GetRequiredService<AppSession>().SetActive(false);
         }
 
         base.OnFrameworkInitializationCompleted();
         // Снимок открывается до первого опроса: к API при этом не обращаемся
         if (StartupSnapshot is { } snapshot) Services.GetRequiredService<SnapshotService>().OpenPath(snapshot);
+        session.Start();
+    }
+
+    /* Службы и главная модель по настройкам устройства */
+    AppSession Compose()
+    {
+        Services = BuildServices(SettingsStore.ForCurrentUser());
+        main = Services.GetRequiredService<MainViewModel>();
+        var session = Services.GetRequiredService<AppSession>();
+        ApplyTheme(session.Theme);
+        session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AppSession.Theme)) ApplyTheme(session.Theme);
+        };
+        session.ServerChanged += (_, _) => Recompose(session, sameSource: false);
+        session.LanguageChanged += (_, _) => Recompose(session, sameSource: true);
+        return session;
+    }
+
+    static MainWindow CreateWindow(AppSession session)
+    {
+        var window = new MainWindow { DataContext = main };
+        // Свёрнутое окно не опрашивает API
+        window.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Window.WindowStateProperty) session.SetActive(window.WindowState != WindowState.Minimized);
+        };
+        DesktopWindowReady?.Invoke(window, main, Services.GetRequiredService<ClientOptions>(), Services.GetRequiredService<SettingsStore>());
+        return window;
+    }
+
+    /* Указали другой сервер. Адрес входит в клиента API, хранилище входа и кеш, поэтому проще и надёжнее собрать всё заново,
+       чем менять на ходу: прежние службы замирают, ничего от старого сервера в новое окно не попадёт */
+    void Recompose(AppSession old, bool sameSource)
+    {
+        old.SetActive(false);
+        var session = Compose();
+        if (sameSource) session.Continue(old);
+        switch (ApplicationLifetime)
+        {
+            case IClassicDesktopStyleApplicationLifetime desktop:
+                var was = desktop.MainWindow;
+                var window = CreateWindow(session);
+                if (was is not null)
+                {
+                    (window.Width, window.Height) = (was.Width, was.Height);
+                    window.WindowStartupLocation = WindowStartupLocation.Manual;
+                    window.Position = was.Position;
+                    window.WindowState = was.WindowState;
+                }
+                desktop.MainWindow = window;
+                window.Show();   // сначала новое, потом закрыть прежнее: без окон приложение завершилось бы
+                was?.Close();
+                break;
+            case IActivityApplicationLifetime:
+                Recreated?.Invoke();
+                break;
+            case ISingleViewApplicationLifetime single:
+                single.MainView = new MainView { DataContext = main };
+                break;
+        }
         session.Start();
     }
 
@@ -101,6 +152,7 @@ public partial class App : Application
     public static ServiceProvider BuildServices(SettingsStore store, Action<IServiceCollection>? configure = null)
     {
         var (settings, problem) = store.Load();
+        Use(settings.Language);   // до экранов: они берут тексты при создании
         var s = new ServiceCollection();
         s.AddLogging(b => b.AddDebug().SetMinimumLevel(LogLevel.Information));
         s.AddSingleton(store);
@@ -128,14 +180,16 @@ public partial class App : Application
         s.AddSingleton<SnapshotService>();
 
         // Экраны разделов: каждая модель — отдельный файл ViewModels/<Раздел>ViewModel.cs
+        s.AddSingleton<AddViewModel>();
         s.AddSingleton<ServersViewModel>();
         s.AddSingleton<ServicesViewModel>();
         s.AddSingleton<SitesViewModel>();
+        s.AddSingleton<BasesViewModel>();
         s.AddSingleton<AlertsViewModel>();
         s.AddSingleton<HistoryViewModel>();
         s.AddSingleton<SettingsViewModel>();
         s.AddSingleton<CertsViewModel>();
-        s.AddSingleton<LoginViewModel>();
+        s.AddSingleton(sp => new LoginViewModel(sp.GetRequiredService<IAccount>(), sp.GetRequiredService<AppSession>(), sp.GetRequiredService<ClientOptions>()));
         s.AddSingleton<IncidentsViewModel>();
         s.AddSingleton<ShellViewModel>();
         s.AddSingleton<MainViewModel>();

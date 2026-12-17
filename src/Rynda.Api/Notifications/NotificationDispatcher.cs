@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Rynda.Api.Alerts;
 using Rynda.Api.Data;
 using Rynda.Core;
+using Rynda.Push;
 
 namespace Rynda.Api.Notifications;
 
@@ -79,7 +79,8 @@ internal sealed class NotificationDispatcher(IServiceScopeFactory scopeFactory, 
         else
         {
             var result = delivery.DeviceId is { } deviceId
-                ? await SendPushAsync(db, services.GetRequiredService<IFcmSender>(), deviceId, delivery.AlertEvent, expiry - now, ct)
+                ? await SendPushAsync(db, services.GetRequiredService<IPushSender>(), deviceId, delivery.AlertEvent, expiry - now,
+                    await IsQuietAsync(db, options.Value, now, ct), ct)
                 : await BroadcastAsync(db, MakeMessage(delivery.AlertEvent, await IsQuietAsync(db, options.Value, now, ct)), ct);
             if (result.Disposition == FcmDisposition.Retry)
             {
@@ -105,16 +106,15 @@ internal sealed class NotificationDispatcher(IServiceScopeFactory scopeFactory, 
         return true;
     }
 
-    static async Task<FcmResult> SendPushAsync(RyndaDb db, IFcmSender sender, Guid deviceId, AlertEvent alert,
-        TimeSpan remaining, CancellationToken ct)
+    static async Task<FcmResult> SendPushAsync(RyndaDb db, IPushSender sender, Guid deviceId, AlertEvent alert,
+        TimeSpan remaining, bool quiet, CancellationToken ct)
     {
         var device = await db.Devices.AsNoTracking().Where(d => d.Id == deviceId && d.RevokedAt == null)
-            .Select(d => new { d.FcmToken, d.Push }).SingleOrDefaultAsync(ct);
+            .Select(d => new { d.FcmToken, d.PushKey, d.Push }).SingleOrDefaultAsync(ct);
         if (device?.FcmToken is not { } token || !NotificationPreferences.Allows(device.Push, alert.Status))
             return new(FcmDisposition.Drop);
 
-        var ttl = Math.Max(0, (int)remaining.TotalSeconds).ToString(CultureInfo.InvariantCulture) + "s";
-        var result = await sender.SendAsync(token, alert.Id, ttl, ct);
+        var result = await sender.SendAsync(token, device.PushKey, MakeMessage(alert, quiet), Math.Max(0, (int)remaining.TotalSeconds), ct);
         if (result.Disposition == FcmDisposition.Unregistered)
         {
             // Пока запрос шёл в FCM, Android мог зарегистрировать новый токен.
@@ -158,7 +158,7 @@ internal sealed class NotificationDispatcher(IServiceScopeFactory scopeFactory, 
         var service = Clip(alert.Service, 96);
         var name = Clip(alert.AlertName, 96)!;
         var severity = Clip(alert.Severity, 32);
-        var title = alert.Status == "firing" ? "Проблема" : "В норме";
+        var title = alert.Status == "firing" ? Tr("Проблема") : Tr("В норме");
         var body = string.IsNullOrWhiteSpace(alert.Summary)
             ? string.Join(" · ", new[] { name, server, service }.Where(x => !string.IsNullOrWhiteSpace(x)))
             : Clip(alert.Summary, 240)!;

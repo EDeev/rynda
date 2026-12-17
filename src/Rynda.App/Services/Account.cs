@@ -11,6 +11,8 @@ public interface IAccount
     bool IsSignedIn { get; }
     Task<SignInResult> SignInAsync(string password, CancellationToken ct = default);
     Task ChangePasswordAsync(string current, string @new, CancellationToken ct = default);
+    /* Вход по коду подключения на найденный сервер; password - придуманный пароль, если сервер его просит */
+    Task PairAsync(FoundServer server, string? password, CancellationToken ct = default) => throw new NotSupportedException();
     Task SignOutAsync(CancellationToken ct = default);
 
     /* API отверг токен: забыть его на устройстве, чтобы без нового входа (и без сети) не войти «по старой памяти».
@@ -75,7 +77,7 @@ public sealed class DesktopTokenStore(string directory, Uri api) : ITokenStore, 
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TokenStoreException($"Отметка об отозванном входе не записалась ({e.Message}): {RejectedFile}", e);
+            throw new TokenStoreException(Tr($"Отметка об отозванном входе не записалась ({e.Message}): {RejectedFile}"), e);
         }
     }
 
@@ -91,7 +93,7 @@ public sealed class DesktopTokenStore(string directory, Uri api) : ITokenStore, 
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TokenStoreException($"Отметки об отозванном входе не читаются ({e.Message}): {RejectedFile}", e);
+            throw new TokenStoreException(Tr($"Отметки об отозванном входе не читаются ({e.Message}): {RejectedFile}"), e);
         }
     }
 
@@ -113,12 +115,23 @@ public sealed class ApiAccount(ApiClient api, ITokenStore tokens, SettingsStore 
 
     public async Task<SignInResult> SignInAsync(string password, CancellationToken ct = default)
     {
-        var configuration = settings.Load().Settings;
-        var installation = configuration.InstallationId ?? Guid.NewGuid();
-        if (configuration.InstallationId is null) settings.Save(configuration with { InstallationId = installation });
-        var login = await api.LoginAsync(password, $"{Environment.MachineName} · окно", "desktop", installation, ct);
+        var login = await api.LoginAsync(password, Device, "desktop", Installation(), ct);
         return new SignInResult(login.MustChangePassword);
     }
+
+    static string Device => Tr($"{Environment.MachineName} · окно");
+
+    Guid Installation()
+    {
+        var configuration = settings.Load().Settings;
+        if (configuration.InstallationId is { } known) return known;
+        var fresh = Guid.NewGuid();
+        settings.Save(configuration with { InstallationId = fresh });
+        return fresh;
+    }
+
+    public Task PairAsync(FoundServer server, string? password, CancellationToken ct = default) =>
+        server.PairAsync(password, Device, "desktop", Installation(), new DesktopTokenStore(Path.GetDirectoryName(settings.FilePath)!, server.Api), ct: ct);
 
     public Task ChangePasswordAsync(string current, string @new, CancellationToken ct = default) =>
         api.ChangePasswordAsync(current, @new, ct);
@@ -137,7 +150,7 @@ public sealed class ApiAccount(ApiClient api, ITokenStore tokens, SettingsStore 
         }
         catch (TokenStoreException e)
         {
-            return $"Сохранённый вход удалить не удалось: {e.Message}";
+            return Tr($"Сохранённый вход удалить не удалось: {e.Message}");
         }
     }
 

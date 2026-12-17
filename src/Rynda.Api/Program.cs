@@ -7,20 +7,38 @@ using Rynda.Api.Catalog;
 using Rynda.Api.Data;
 using Rynda.Api.Incidents;
 using Rynda.Api.Metrics;
+using Rynda.Api.Watches;
 using Rynda.Api.Notifications;
+using Rynda.Api.Setup;
 
-/* Служебная команда на dorm: rynda-api-admin set-temporary-password — задать (или сбросить, если забыт) временный пароль
-   (AdminCommands). Обёртка rynda-api-admin запускает её от пользователя rynda с настройками службы.
+/* Мастер установки: rynda-setup (Setup/SetupCommand). Он же запускает служебные команды ниже от имени службы.
    Первое слово без «-» и «=» — команда; неизвестная команда (опечатка) — ошибка, а не запуск второго веб-сервера */
+if (args is ["setup", ..]) return await SetupCommand.RunAsync(args[1..]);
 var command = args.FirstOrDefault() is { } first && !first.StartsWith('-') && !first.Contains('=') ? first : null;
-if (command is not null and not "set-temporary-password")
+if (command is not null && !ServiceCommands.Names.Contains(command))
 {
-    Console.Error.WriteLine($"Неизвестная команда «{command}». Есть: set-temporary-password — задать временный пароль.");
+    Console.Error.WriteLine(Tr($"Неизвестная команда «{command}». Есть: {string.Join(", ", ServiceCommands.Names)}."));
     return 2;
 }
-var builder = WebApplication.CreateBuilder(command is null ? args : args[1..]);
+var builder = command is null ? WebApplication.CreateBuilder(args)
+    : WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+/* Настройки, записанные мастером: переменные окружения и ключи запуска важнее файла */
+if (Environment.GetEnvironmentVariable("RYNDA_CONFIG") is { Length: > 0 } settings)
+{
+    var sources = builder.Configuration.Sources;
+    var json = new Microsoft.Extensions.Configuration.Json.JsonConfigurationSource { Path = settings, Optional = false };
+    json.ResolveFileProvider();
+    sources.Insert(sources.Select((s, i) => (s, i)).FirstOrDefault(x => x.s is Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationSource { Prefix: null or "" }, (null!, sources.Count)).Item2, json);
+}
+/* Язык службы: его спрашивает мастер. На нём журнал команд и всё, что не относится к запросу приложения */
+Use(builder.Configuration["Language"]);
+/* Ответ команды читает мастер: журнал - в поток ошибок */
+if (command is not null)
+{
+    builder.Logging.ClearProviders().AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace).SetMinimumLevel(LogLevel.Warning);
+}
 
-/* База rynda на dorm (#9): строка подключения — ConnectionStrings:Rynda (на dorm — из /etc/rynda/api.env). Читается
+/* База rynda: строка подключения — ConnectionStrings:Rynda (у службы — из /etc/rynda/server.json). Читается
    при создании контекста, а не здесь: тестовая фабрика подставляет свою базу позже, чем выполняется эта строка */
 builder.Services.AddDbContext<RyndaDb>((sp, o) =>
     o.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Rynda")).UseSnakeCaseNamingConvention());
@@ -29,22 +47,23 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<Argon2Options>(builder.Configuration.GetSection("Auth:Argon2"));
 builder.Services.Configure<LoginThrottleOptions>(builder.Configuration.GetSection("Auth:Throttle"));
 builder.Services.Configure<PasswordOptions>(builder.Configuration.GetSection("Auth:Password"));
-/* Запросы к API маленькие (JSON входа, правки каталога): большое тело — ошибка или попытка забить память dorm */
+/* Запросы к API маленькие (JSON входа, правки каталога): большое тело — ошибка или попытка забить память сервера */
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 64 * 1024);
 builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddScoped<PasswordStore>();
+builder.Services.AddScoped<PairingCodes>();
 
 /* Схема входа не «по умолчанию»: токен проверяется только там, где его требует политика, — открытые адреса базу не трогают */
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, DeviceTokenAuthentication>(DeviceTokenAuthentication.SchemeName, null);
 /* Закрыто всё, кроме явно открытого (AllowAnonymous): новый метод, добавленный «по образцу» и без отметки о входе,
-   не окажется открытым всему интернету через panel.deev.su. По умолчанию нужен ещё и постоянный пароль */
+   не окажется открытым всему интернету. По умолчанию нужен ещё и постоянный пароль */
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(Policies.Full)
     .AddPolicy(Policies.Device, Policies.AnyDevice);
 
-/* Prometheus на SPB — шлюз к метрикам (#11) */
+/* Шлюз к метрикам Prometheus */
 builder.Services.Configure<PrometheusOptions>(builder.Configuration.GetSection("Prometheus"));
 builder.Services.AddHttpClient(MetricsService.HttpClientName, (sp, c) =>
 {
@@ -54,7 +73,21 @@ builder.Services.AddHttpClient(MetricsService.HttpClientName, (sp, c) =>
 });
 builder.Services.AddMemoryCache();
 builder.Services.AddCatalogStatus();
+builder.Services.AddSingleton<PromLayouts>();
+builder.Services.Configure<NamesOptions>(builder.Configuration.GetSection("Names"));
 builder.Services.AddSingleton<MetricsService>();
+
+/* То, за чем следит сама Rynda: записи, проверки, rynda.yml */
+builder.Services.AddSingleton<WatchList>();
+builder.Services.AddSingleton<IResolver, SystemResolver>();
+builder.Services.AddSingleton<Prober>();
+builder.Services.AddSingleton<WatchRunner>();
+builder.Services.Configure<SecretsOptions>(builder.Configuration.GetSection("Secrets"));
+builder.Services.AddSingleton<SecretBox>();
+builder.Services.AddSingleton<PrometheusAccess>();
+builder.Services.AddScoped<WatchService>();
+builder.Services.Configure<ConfigFileOptions>(builder.Configuration.GetSection("Config"));
+if (command is null) builder.Services.AddHostedService<RyndaFileSync>();
 builder.Services.Configure<AlertmanagerOptions>(builder.Configuration.GetSection("Alertmanager"));
 builder.Services.AddHttpClient<Alertmanager>()
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
@@ -73,33 +106,37 @@ var app = builder.Build();
    служба без базы бесполезна, и лучше упасть при старте, чем отвечать 503 на всё */
 var connection = app.Configuration.GetConnectionString("Rynda");
 if (string.IsNullOrWhiteSpace(connection) && !app.Environment.IsDevelopment())
-    throw new InvalidOperationException("Не задана строка подключения ConnectionStrings:Rynda (на dorm — /etc/rynda/api.env)");
+    throw new InvalidOperationException(Tr("Не задана строка подключения ConnectionStrings:Rynda (у службы — в /etc/rynda/server.json, его пишет мастер rynda-setup)"));
 try
 {
+    if (command is not null) return await ServiceCommands.RunAsync(command, args[1..], app.Services, Console.Out, Console.Error);
     if (!string.IsNullOrWhiteSpace(connection))
     {
         /* Миграции — при старте: служба одна, база своя; не применилась — служба не стартует, и это видно в журнале */
         using var scope = app.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<RyndaDb>().Database.Migrate();
     }
-    if (command is not null)
-        return await AdminCommands.SetTemporaryPasswordAsync(app.Services,
-            Console.IsInputRedirected ? Console.In.ReadLine() : null, Console.Out, Console.Error);
 }
 catch (Exception e) when (command is not null && ErrorHandler.IsDatabaseDown(e))
 {
     /* Команду запускает человек («забыл пароль») — ему нужен ответ словами, а не стек вызовов */
-    Console.Error.WriteLine($"База rynda недоступна — пароль НЕ задан. Проверьте PostgreSQL на dorm и повторите. ({e.Message})");
+    Console.Error.WriteLine(Tr($"База rynda недоступна, ничего не сделано. Проверьте PostgreSQL и повторите. ({e.Message})"));
     return 1;
 }
 
+/* Отвечаем на языке приложения; не назвало - на языке службы */
+app.Use((http, next) =>
+{
+    if (FromHeader(http.Request.Headers.AcceptLanguage) is { } language) UseHere(language);
+    return next(http);
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
 
-/* Все адреса API — под /rynda/api: так Caddy на SPB отдаёт их из panel.deev.su (#14), а у самой панели свои /api/…
-   (/api/hub, /api/alerts) — пересечься не на чем. Локально путь тот же, чтобы клиенту не было разницы. */
+/* Все адреса API — под /rynda/api: так их можно отдавать с домена, на котором есть и другой сайт. Локально путь тот же,
+   чтобы клиенту не было разницы. */
 var api = app.MapGroup("/rynda/api");
 
 /* Проверка «жив ли API» — для Prometheus (blackbox, правило мониторинга) и для клиента: без входа и без базы,
@@ -110,6 +147,7 @@ AuthEndpoints.Map(api);
 MetricsEndpoints.Map(api);
 ServerListEndpoints.Map(api);
 CatalogEndpoints.Map(api);
+WatchEndpoints.Map(api);
 AlertEndpoints.Map(api);
 IncidentEndpoints.Map(api);
 NotificationsEndpoints.Map(api);

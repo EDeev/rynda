@@ -279,6 +279,10 @@ namespace Rynda.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Adopted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("adopted");
+
                     b.Property<long>("ChangeSeq")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
@@ -305,6 +309,10 @@ namespace Rynda.Api.Data.Migrations
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid")
                         .HasColumnName("group_id");
+
+                    b.Property<bool>("Managed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("managed");
 
                     b.Property<string>("Note")
                         .HasMaxLength(4000)
@@ -424,6 +432,10 @@ namespace Rynda.Api.Data.Migrations
                     b.Property<string>("Push")
                         .HasColumnType("jsonb")
                         .HasColumnName("push");
+
+                    b.Property<byte[]>("PushKey")
+                        .HasColumnType("bytea")
+                        .HasColumnName("push_key");
 
                     b.Property<DateTimeOffset?>("RevokedAt")
                         .HasColumnType("timestamp with time zone")
@@ -669,8 +681,8 @@ namespace Rynda.Api.Data.Migrations
             modelBuilder.Entity("Rynda.Api.Data.Server", b =>
                 {
                     b.Property<string>("Name")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
                         .HasColumnName("name");
 
                     b.Property<bool>("Hidden")
@@ -722,6 +734,114 @@ namespace Rynda.Api.Data.Migrations
                         .HasName("pk_settings");
 
                     b.ToTable("settings", (string)null);
+                });
+
+            modelBuilder.Entity("Rynda.Api.Data.Watch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Adopted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("adopted");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DbName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("db_name");
+
+                    b.Property<string>("DbTls")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("db_tls");
+
+                    b.Property<string>("DbType")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("db_type");
+
+                    b.Property<string>("DbUser")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("db_user");
+
+                    b.Property<int?>("DbWarnPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("db_warn_percent");
+
+                    b.Property<int?>("EverySeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("every_seconds");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<bool>("Managed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("managed");
+
+                    b.Property<byte[]>("Secret")
+                        .HasColumnType("bytea")
+                        .HasColumnName("secret");
+
+                    b.Property<string>("SecretFile")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("secret_file");
+
+                    b.Property<string>("Server")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("server");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("target");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Word")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("word");
+
+                    b.HasKey("Id")
+                        .HasName("pk_watches");
+
+                    b.HasIndex("Server")
+                        .IsUnique()
+                        .HasDatabaseName("ix_watches_server")
+                        .HasFilter("server IS NOT NULL");
+
+                    b.HasIndex("Kind", "Target")
+                        .IsUnique()
+                        .HasDatabaseName("ix_watches_kind_target");
+
+                    b.ToTable("watches", (string)null);
                 });
 
             modelBuilder.Entity("Rynda.Api.Data.AlertNotificationDelivery", b =>

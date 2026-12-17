@@ -2,12 +2,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Rynda.Api.Data;
 
-/* База rynda на dorm (#9) — схема из docs/api-design.md §4. Хранит только своё: метрики живут в Prometheus.
+/* База rynda — схема из docs/api-design.md §4. Хранит только своё: метрики живут в Prometheus.
    Имена в базе — snake_case (UseSnakeCaseNamingConvention): так их удобно читать в psql и Metabase, как у соседних баз.
    Время — timestamptz (DateTimeOffset в UTC). Удаления в каталоге — мягкие (deleted_at), история алертов — навсегда. */
 public sealed class RyndaDb(DbContextOptions<RyndaDb> options) : DbContext(options)
 {
     public DbSet<Server> Servers => Set<Server>();
+    public DbSet<Watch> Watches => Set<Watch>();
     public DbSet<CatalogGroup> CatalogGroups => Set<CatalogGroup>();
     public DbSet<CatalogItem> CatalogItems => Set<CatalogItem>();
     public DbSet<CatalogClock> CatalogClock => Set<CatalogClock>();
@@ -29,11 +30,26 @@ public sealed class RyndaDb(DbContextOptions<RyndaDb> options) : DbContext(optio
         b.Entity<Server>(e =>
         {
             e.HasKey(x => x.Name);
-            e.Property(x => x.Name).HasMaxLength(32);
+            e.Property(x => x.Name).HasMaxLength(Rynda.Core.ServerCodes.MaxLength);
             e.Property(x => x.Title).HasMaxLength(100);
-            /* Начальные пять серверов записывает миграция SeedServers; в модели их нет (HasData убран): список
-               правится через API, и будущая миграция не должна ни вставлять их заново, ни возвращать старые названия
-               и порядок поверх правок владельца */
+        });
+
+        b.Entity<Watch>(e =>
+        {
+            e.Property(x => x.Kind).HasMaxLength(16).HasConversion(k => k.ToString().ToLowerInvariant(), s => Enum.Parse<Rynda.Core.WatchKind>(s, true));
+            e.Property(x => x.Target).HasMaxLength(2000);
+            e.Property(x => x.Title).HasMaxLength(Rynda.Core.WatchTargets.MaxTitle);
+            e.Property(x => x.Word).HasMaxLength(Rynda.Core.WatchTargets.MaxWord);
+            e.Property(x => x.Server).HasMaxLength(Rynda.Core.ServerCodes.MaxLength);
+            e.Property(x => x.DbType).HasMaxLength(16).HasConversion<string>();
+            e.Property(x => x.DbTls).HasMaxLength(16).HasConversion<string>();
+            e.Property(x => x.DbUser).HasMaxLength(128);
+            e.Property(x => x.DbName).HasMaxLength(128);
+            e.Property(x => x.SecretFile).HasMaxLength(1000);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            /* Одна цель - одна запись: две проверки одного адреса слились бы в Prometheus в один ряд */
+            e.HasIndex(x => new { x.Kind, x.Target }).IsUnique();
+            e.HasIndex(x => x.Server).IsUnique().HasFilter("server IS NOT NULL");
         });
 
         b.Entity<CatalogGroup>(e =>
@@ -152,7 +168,7 @@ public sealed class RyndaDb(DbContextOptions<RyndaDb> options) : DbContext(optio
     }
 }
 
-/* Сервер парка: имя — как метка server в Prometheus (spb, ams, prg, dorm, msk). Таблица — единственное место, где
+/* Сервер: имя — код из Prometheus (метка server или адрес). Таблица — единственное место, где
    задаются названия, порядок и скрытые серверы (правка — PATCH /settings/servers/{name}, rynda servers …). Сервер,
    которого нет в таблице, но есть в мониторинге, добавляется сам — в конец списка, с NeedsTitle до первого названия */
 public sealed class Server
@@ -162,6 +178,34 @@ public sealed class Server
     public int Sort { get; set; }
     public bool Hidden { get; set; }
     public bool NeedsTitle { get; set; }
+}
+
+/* То, за чем следит сама Rynda: сайт, порт или сервер, добавленные человеком. Managed - запись из rynda.yml */
+public sealed class Watch
+{
+    public Guid Id { get; set; }
+    public Rynda.Core.WatchKind Kind { get; set; }
+    public required string Title { get; set; }
+    public required string Target { get; set; }
+    public int? Status { get; set; }
+    public string? Word { get; set; }
+    public int? EverySeconds { get; set; }
+    /* Код сервера (servers.name) - только у серверов */
+    public string? Server { get; set; }
+    /* Только у баз данных */
+    public Rynda.Core.DatabaseType? DbType { get; set; }
+    public string? DbUser { get; set; }
+    public string? DbName { get; set; }
+    public Rynda.Core.DatabaseTls? DbTls { get; set; }
+    public int? DbWarnPercent { get; set; }
+    /* Пароль: зашифрованный (SecretBox) или путь к файлу на сервере - его задаёт только rynda.yml */
+    public byte[]? Secret { get; set; }
+    public string? SecretFile { get; set; }
+    public bool Managed { get; set; }
+    /* Добавлена в приложении, а потом описана в файле: уйдёт из файла - останется обычной записью */
+    public bool Adopted { get; set; }
+    public long Version { get; set; } = 1;
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /* Одна строка (id = 1) сериализует правки обеих таблиц и хранит последний курсор. */
@@ -200,6 +244,9 @@ public sealed class CatalogItem
     public DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
     public long ChangeSeq { get; set; }
+    /* Ссылка из rynda.yml: меняется только в файле */
+    public bool Managed { get; set; }
+    public bool Adopted { get; set; }
     public byte[]? CreateFingerprint { get; set; }
 }
 
@@ -307,7 +354,7 @@ public sealed class IncidentProjectionState
     public long LastEventId { get; set; }
 }
 
-/* Когда API не работал (dorm лежал): в истории и сводке — «данных нет», а не «всё хорошо» */
+/* Когда API не работал (сервер был выключен): в истории и сводке — «данных нет», а не «всё хорошо» */
 public sealed class DataGap
 {
     public long Id { get; set; }
@@ -327,6 +374,8 @@ public sealed class Device
        заменяет прежнюю запись, а два разных устройства с одинаковым названием друг друга не выкидывают */
     public Guid? InstallationId { get; set; }
     public string? FcmToken { get; set; }
+    /* Ключ, которым для этого телефона закрывается текст уведомления; придумывает его телефон */
+    public byte[]? PushKey { get; set; }
     public string? Push { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? LastSeenAt { get; set; }

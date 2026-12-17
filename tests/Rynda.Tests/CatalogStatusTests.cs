@@ -5,7 +5,6 @@ using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Rynda.Api.Catalog;
-using Rynda.Api.Data.Migrations;
 using Rynda.Api.Metrics;
 using Rynda.Core;
 
@@ -79,9 +78,12 @@ public sealed class CatalogStatusTests
         var result = await status.ReadAsync([
             (direct.Id, changedUrl, direct.CheckKind, direct.CheckTarget),
             (prom.Id, prom.Url, prom.CheckKind, "vector(1)"),
-            (Guid.NewGuid(), changedUrl, direct.CheckKind, changedUrl)
+            (Guid.NewGuid(), prom.Url, prom.CheckKind, "up{job=\"x\"} or vector(1)"),
+            (Guid.NewGuid(), prom.Url, prom.CheckKind, "up{job=\"x\"}\n"),
+            (Guid.NewGuid(), "javascript:alert(1)", direct.CheckKind, "javascript:alert(1)")
         ], Ct);
 
+        Assert.Equal(5, result.Count);
         Assert.All(result.Values, value => Assert.Equal(CatalogStatus.Unknown, value));
         Assert.Empty(queries.Queries);
         Assert.Empty(probe.Urls);

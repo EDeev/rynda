@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -rf /etc/systemd/system/rynda-server.service.d
+    systemctl daemon-reload 2>/dev/null || true
+fi
+if [ "$1" = purge ]; then
+    rm -rf /var/lib/rynda /var/backups/rynda/previous
+    rm -f /etc/rynda/server.json /etc/rynda/server.json.draft /etc/rynda/tls.key /etc/rynda/tls.crt /var/log/rynda-setup.log
+    rmdir --ignore-fail-on-non-empty /etc/rynda 2>/dev/null || true
+    echo "The rynda database in PostgreSQL is kept. To delete it: sudo -u postgres dropdb rynda && sudo -u postgres dropuser rynda"
+    echo "База rynda в PostgreSQL осталась. Удалить её: sudo -u postgres dropdb rynda && sudo -u postgres dropuser rynda"
+fi
+exit 0

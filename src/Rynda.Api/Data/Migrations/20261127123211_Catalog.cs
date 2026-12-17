@@ -99,14 +99,6 @@ namespace Rynda.Api.Data.Migrations
                 ALTER TABLE catalog_items ALTER COLUMN change_seq DROP DEFAULT;
                 """);
 
-            foreach (var group in CatalogPanelSeed.Groups)
-            {
-                // При повторной миграции после отката возвращаем код, сохраняя правки в оставшихся полях.
-                migrationBuilder.Sql($"""
-                    UPDATE catalog_groups SET code = {Literal(group.Code)} WHERE id = '{group.Id}';
-                    """);
-            }
-
             migrationBuilder.CreateIndex(
                 name: "ix_catalog_items_change_seq",
                 table: "catalog_items",
@@ -152,28 +144,8 @@ namespace Rynda.Api.Data.Migrations
                 CREATE TRIGGER catalog_items_stamp_change BEFORE INSERT OR UPDATE ON catalog_items
                     FOR EACH ROW EXECUTE FUNCTION catalog_stamp_change();
                 """);
-
-            foreach (var group in CatalogPanelSeed.Groups)
-            {
-                migrationBuilder.Sql($"""
-                    INSERT INTO catalog_groups (id, code, title, sort)
-                    SELECT '{group.Id}', {Literal(group.Code)}, {Literal(group.Title)}, {group.Sort}
-                    WHERE NOT EXISTS (SELECT 1 FROM catalog_groups WHERE id = '{group.Id}');
-                    """);
-            }
-
-            foreach (var item in CatalogPanelSeed.Items)
-            {
-                migrationBuilder.Sql($"""
-                    INSERT INTO catalog_items (id, group_id, title, url, sort, tags, check_kind, check_target)
-                    SELECT '{item.Id}', '{item.GroupId}', {Literal(item.Title)}, {Literal(item.Url)}, {item.Sort},
-                        ARRAY[]::text[], {Literal(item.CheckKind)}, {Literal(item.CheckTarget)}
-                    WHERE NOT EXISTS (SELECT 1 FROM catalog_items WHERE id = '{item.Id}');
-                    """);
-            }
+            /* Ссылки автора отсюда убраны: с 2.0 каталог новой установки пустой */
         }
-
-        static string Literal(string value) => value is null ? "NULL" : "'" + value.Replace("'", "''") + "'";
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)

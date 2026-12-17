@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Rynda.Api.Alerts;
 using Rynda.Api.Data;
 using Rynda.Api.Incidents;
+using Rynda.Api.Metrics;
 
 namespace Rynda.Api.Notifications;
 
@@ -13,7 +14,7 @@ internal sealed class AlertStateChanges(RyndaDb db, IOptions<NotificationOptions
     const int StateId = 1;
 
     public async Task ApplyAsync(IReadOnlyList<AlertmanagerAlert> snapshot, DateTimeOffset sourceStartedAt,
-        DateTimeOffset at, CancellationToken ct, bool interrupted = false, PrometheusAlertEvidence? evidence = null)
+        DateTimeOffset at, CancellationToken ct, bool interrupted = false, PrometheusAlertEvidence? evidence = null, PromLayout? layout = null)
     {
         at = DatabaseTime(at);
         sourceStartedAt = DatabaseTime(sourceStartedAt);
@@ -79,7 +80,7 @@ internal sealed class AlertStateChanges(RyndaDb db, IOptions<NotificationOptions
                 if (previous.Any(x => x.Status == "resolved")) continue;
 
                 var storedFiring = previous.SingleOrDefault();
-                var alertEvent = storedFiring ?? MakeFiring(alert, startsAt, at);
+                var alertEvent = storedFiring ?? MakeFiring(alert, startsAt, at, layout ?? PromLayout.Default);
                 if (observation is null)
                 {
                     observation = new ObservedAlert { Fingerprint = alert.Fingerprint, AlertEvent = alertEvent, SourceStartsAt = startsAt };
@@ -191,14 +192,14 @@ internal sealed class AlertStateChanges(RyndaDb db, IOptions<NotificationOptions
         }
     }
 
-    static AlertEvent MakeFiring(AlertmanagerAlert alert, DateTimeOffset startsAt, DateTimeOffset at)
+    static AlertEvent MakeFiring(AlertmanagerAlert alert, DateTimeOffset startsAt, DateTimeOffset at, PromLayout layout)
     {
         var labels = alert.Labels;
         return new AlertEvent
         {
             Fingerprint = alert.Fingerprint,
             AlertName = labels["alertname"],
-            Server = labels.GetValueOrDefault("server"),
+            Server = labels.GetValueOrDefault("server") ?? ServerOf(),
             Service = labels.GetValueOrDefault("service") ?? labels.GetValueOrDefault("job"),
             Severity = labels.GetValueOrDefault("severity"),
             Summary = alert.Annotations?.GetValueOrDefault("summary"),
@@ -207,6 +208,9 @@ internal sealed class AlertStateChanges(RyndaDb db, IOptions<NotificationOptions
             Status = "firing",
             Labels = JsonSerializer.Serialize(labels),
         };
+
+        /* Где серверы различаются адресом, сервер есть только у служб на нём: адрес сайта - это не сервер */
+        string? ServerOf() => layout.ServerLabel == "instance" && layout.IsProbe(labels.GetValueOrDefault("job", "")) ? null : layout.ServerOf(labels);
     }
 
     void RecordResolution(ObservedAlert observation, DateTimeOffset at, DateTimeOffset? endedAt,

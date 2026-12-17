@@ -10,6 +10,10 @@ namespace Rynda.Core;
 public sealed record LoginRequest(string? Password, string? DeviceName, string? Platform, Guid? InstallationId = null);
 public sealed record LoginResponse(string Token, Guid DeviceId, bool MustChangePassword);
 public sealed record PasswordRequest(string? Current, string? New);
+/* Подключение по коду из мастера: подошёл ли он, нужно ли придумать пароль (первое устройство), и сам вход */
+public sealed record PairCheckRequest(string? Code);
+public sealed record PairInfo(string Version, bool NeedsPassword);
+public sealed record PairRequest(string? Code, string? Password, string? DeviceName, string? Platform, Guid? InstallationId = null);
 public sealed record MeResponse(Guid DeviceId, string Name, string Platform, bool MustChangePassword);
 public sealed record DeviceInfo(Guid Id, string Name, string Platform, DateTimeOffset CreatedAt, DateTimeOffset? LastSeenAt, bool Current);
 

@@ -8,7 +8,7 @@ using Rynda.Api.Data;
 
 namespace Rynda.Api.Auth;
 
-/* Стоимость Argon2id. По умолчанию — 64 МБ памяти и 3 прохода: на dorm (A10-7400P) это доли секунды на вход — владельцу
+/* Стоимость Argon2id. По умолчанию — 64 МБ памяти и 3 прохода: на старом четырёхъядерном A10-7400P это доли секунды на вход — владельцу
    незаметно, а перебор украденного хеша дорог. Тесты ставят дешевле (appsettings тестов), иначе прогон шёл бы минутами */
 public sealed class Argon2Options
 {
@@ -20,7 +20,7 @@ public sealed class Argon2Options
 /* Хеш пароля в формате PHC: $argon2id$v=19$m=65536,t=3,p=1$<соль>$<хеш> — параметры хранятся вместе с хешем, поэтому
    смена стоимости в будущем не ломает уже сохранённый пароль.
    Хеши считаются строго по одному: пачка параллельных входов иначе заняла бы по 64 МБ каждый и уронила службу
-   (потолок памяти — 400 МБ) и нагрела dorm. Владельцу очередь незаметна: попыток больше десяти всё равно не пустит
+   (потолок памяти — 400 МБ) и нагрела бы сервер. Владельцу очередь незаметна: попыток больше десяти всё равно не пустит
    ограничение (LoginThrottle) */
 public sealed class PasswordHasher(IOptions<Argon2Options> options)
 {
@@ -68,7 +68,12 @@ public sealed class PasswordHasher(IOptions<Argon2Options> options)
                 return a.GetBytes(length);
             }, ct);
         }
-        finally { one.Release(); }
+        finally
+        {
+            /* 64 МБ на один хеш: вход бывает раз в недели, а сборщик мусора держал бы эту память за службой. Отдаём сразу */
+            if (memoryKiB >= 16 * 1024) GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            one.Release();
+        }
     }
 
     static string B64(byte[] b) => Convert.ToBase64String(b).TrimEnd('=');
@@ -87,6 +92,37 @@ public sealed record StoredPassword(string Hash, bool Temporary, DateTimeOffset 
 {
     /* Временный без срока (ручная правка записи) — считается истёкшим: защита по умолчанию — «не пускать» */
     public bool Expired(DateTimeOffset now) => Temporary && (ExpiresAt is not { } e || now >= e);
+}
+
+/* Одноразовый код подключения (rynda-setup code): в базе - только хеш, живёт 15 минут, подошёл - стирается. Код даёт тот, у кого
+   есть root на сервере: он и так может сбросить пароль */
+public sealed record StoredCode(string Hash, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+
+public sealed class PairingCodes(RyndaDb db, PasswordHasher hasher, TimeProvider time)
+{
+    public const string Key = "pairing";
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
+    static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public async Task<string> NewAsync(CancellationToken ct = default)
+    {
+        var code = Rynda.Core.ConnectCode.NewCode();
+        var now = time.GetUtcNow();
+        var value = JsonSerializer.Serialize(new StoredCode(await hasher.HashAsync(code, ct), now, now + Lifetime), Json);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO auth_secrets (key, value, updated_at) VALUES ({Key}, {value}::jsonb, {now})
+            ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+            """, ct);
+        return code;
+    }
+
+    public async Task<StoredCode?> GetAsync(CancellationToken ct = default) =>
+        await db.AuthSecrets.AsNoTracking().Where(s => s.Key == Key).Select(s => s.Value).SingleOrDefaultAsync(ct) is { } value
+        && JsonSerializer.Deserialize<StoredCode>(value, Json) is { } code && time.GetUtcNow() < code.ExpiresAt ? code : null;
+
+    /* Код забирает первый: внутри транзакции входа; false - его уже использовали или выдали новый */
+    public async Task<bool> UseAsync(StoredCode code, CancellationToken ct = default) =>
+        await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM auth_secrets WHERE key = {Key} AND value->>'hash' = {code.Hash}", ct) == 1;
 }
 
 public sealed class PasswordStore(RyndaDb db, TimeProvider time, IOptions<PasswordOptions> options)

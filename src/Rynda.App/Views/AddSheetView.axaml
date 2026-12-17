@@ -1,0 +1,230 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.AddSheetView"
+             x:DataType="vm:AddViewModel">
+  <UserControl.Styles>
+    <!-- Плитка вида: на телефоне столбиком, на компьютере по две в ряд -->
+    <Style Selector="Button.kind">
+      <Setter Property="Background" Value="{DynamicResource Surface2}" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Padding" Value="14" />
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.kind:pointerover"><Setter Property="Background" Value="{DynamicResource Surface3}" /></Style>
+    <Style Selector="Border.ki">
+      <Setter Property="Width" Value="46" /><Setter Property="Height" Value="46" /><Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="Border.num">
+      <Setter Property="Width" Value="24" /><Setter Property="Height" Value="24" /><Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource PrimaryContainer}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+    </Style>
+    <!-- Строка проверки -->
+    <Style Selector="Border.step">
+      <Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" /><Setter Property="CornerRadius" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Background" Value="{DynamicResource OkSoft}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnOkSoft}" />
+    </Style>
+    <Style Selector="Border.step.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarnSoft}" />
+    </Style>
+    <Style Selector="Border.step.bad">
+      <Setter Property="Background" Value="{DynamicResource BadSoft}" /><Setter Property="TextElement.Foreground" Value="{DynamicResource OnBadSoft}" />
+    </Style>
+  </UserControl.Styles>
+
+  <c:Sheet IsVisible="{Binding IsOpen}" CloseCommand="{Binding CloseCommand}">
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,6">
+        <Button Classes="flat sx press" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" AutomationProperties.Name="{l:Tr 'Назад'}">
+          <c:Icon Kind="Back" Size="18" HorizontalAlignment="Center" />
+        </Button>
+        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="21" FontWeight="ExtraBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="2" Classes="flat sx press" Command="{Binding CloseCommand}" AutomationProperties.Name="{l:Tr 'Закрыть'}">
+          <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
+        </Button>
+      </Grid>
+
+      <!-- Что добавить -->
+      <ItemsControl ItemsSource="{Binding Kinds}" IsVisible="{Binding IsPicking}" Margin="-4,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KindTile">
+            <Button Classes="flat kind press" Click="OnKind" AutomationProperties.Name="{Binding Title}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Border Classes="ki"><c:Icon Kind="{Binding Icon}" Size="23" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="Bold" />
+                  <TextBlock Text="{Binding Text}" Classes="mute" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Форма -->
+      <StackPanel IsVisible="{Binding IsForm}" Spacing="6">
+        <!-- Сервер: сначала команда, потом адрес -->
+        <StackPanel IsVisible="{Binding ShowCommand}" Spacing="8" Margin="0,0,0,6">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Border Classes="num"><TextBlock Text="1" FontSize="12.5" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+            <TextBlock Grid.Column="1" Text="{l:Tr 'Выполните на этом сервере'}" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Classes="mute" FontSize="13" TextWrapping="Wrap"
+                     Text="{l:Tr 'Ставится небольшая служба, она отдаёт загрузку процессора, память и диск на порту 9100. Если на сервере включён файрвол, откройте этот порт только для сервера с Rynda: проверка подскажет команду.'}" />
+          <Border Background="{DynamicResource Surface2}" CornerRadius="18" Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <SelectableTextBlock Text="{Binding Command}" FontFamily="monospace" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="flat btn sm press" Click="OnCopy">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Kind="Copy" Size="16" />
+                  <TextBlock Name="CopyText" Text="{l:Tr 'Скопировать'}" TextWrapping="NoWrap" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,6,0,0">
+            <Border Classes="num"><TextBlock Text="2" FontSize="12.5" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+            <TextBlock Grid.Column="1" Text="{l:Tr 'Укажите, где он'}" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+
+        <!-- База: какая -->
+        <StackPanel IsVisible="{Binding IsDatabase}" Spacing="6">
+          <TextBlock Text="{l:Tr 'Какая база'}" Classes="label" Margin="2,2,2,0" />
+          <ListBox Classes="choice" ItemsSource="{Binding DbTypes}" SelectedIndex="{Binding DbTypeIndex}" />
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Presets}" IsVisible="{Binding IsPort}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Button Classes="flat btn sm press" Click="OnPreset" Margin="0,0,6,6"><TextBlock Text="{Binding Converter={x:Static vm:PresetName.Instance}}" /></Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="{Binding AddressLabel}" Classes="label" Margin="2,2,2,0" IsVisible="{Binding ShowAddress}" />
+        <TextBox Name="AddressBox" Classes="txt" IsVisible="{Binding ShowAddress}" Text="{Binding Address, Mode=TwoWay}" PlaceholderText="{Binding AddressHint}"
+                 AutomationProperties.Name="{Binding AddressLabel}" KeyDown="OnEnter" />
+        <TextBlock Text="{Binding AddressNote}" Classes="mute" FontSize="12.5" TextWrapping="Wrap" Margin="2,0"
+                   IsVisible="{Binding AddressNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <!-- База: команда, которая создаёт пользователя, и вход -->
+        <StackPanel IsVisible="{Binding IsDatabase}" Spacing="6">
+          <StackPanel IsVisible="{Binding ShowUserCommand}" Spacing="6" Margin="0,8,0,0">
+            <TextBlock Text="{l:Tr 'Создайте пользователя для Rynda'}" FontSize="14.5" FontWeight="Bold" />
+            <TextBlock Text="{Binding UserWhere}" Classes="mute" FontSize="13" TextWrapping="Wrap" />
+            <Border Background="{DynamicResource Surface2}" CornerRadius="18" Padding="14,10">
+              <StackPanel Spacing="8">
+                <SelectableTextBlock Text="{Binding UserCommand}" FontFamily="monospace" FontSize="12.5" TextWrapping="Wrap" />
+                <Button Classes="flat btn sm press" Click="OnCopyUser">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:Icon Kind="Copy" Size="16" />
+                    <TextBlock Name="CopyUserText" Text="{l:Tr 'Скопировать'}" TextWrapping="NoWrap" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding UserNote}" Classes="mute" FontSize="12.5" TextWrapping="Wrap" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{l:Tr 'Имя'}" Classes="label" Margin="2,0" />
+              <TextBox Classes="txt" Text="{Binding User, Mode=TwoWay}" AutomationProperties.Name="{l:Tr 'Имя пользователя базы'}" KeyDown="OnEnter" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Text="{l:Tr 'Пароль'}" Classes="label" Margin="2,0" />
+              <TextBox Classes="txt" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" PlaceholderText="{Binding PasswordHint}" AutomationProperties.Name="{l:Tr 'Пароль базы'}" KeyDown="OnEnter" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding ShowName}" Spacing="6">
+          <TextBlock Text="{l:Tr 'Название'}" Classes="label" Margin="2,8,2,0" />
+          <TextBox Classes="txt" Text="{Binding Name, Mode=TwoWay}" PlaceholderText="{l:Tr 'Можно не заполнять'}" AutomationProperties.Name="{l:Tr 'Название'}" KeyDown="OnEnter" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsLink}" Spacing="6">
+          <TextBlock Text="{l:Tr 'Группа'}" Classes="label" Margin="2,8,2,0" />
+          <TextBox Classes="txt" Text="{Binding Group, Mode=TwoWay}" PlaceholderText="{l:Tr 'Ссылки'}" AutomationProperties.Name="{l:Tr 'Группа'}" KeyDown="OnEnter" />
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Button Classes="flat btn sm press" Click="OnGroup" Margin="0,2,6,4"><TextBlock Text="{Binding}" /></Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- Редкие настройки -->
+        <StackPanel IsVisible="{Binding HasMore}" Margin="0,8,0,0">
+          <Button Classes="flat press" Click="OnMore" HorizontalAlignment="Left" Padding="2,6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="Chevron" Size="16" Name="MoreArrow" />
+              <TextBlock Text="{l:Tr 'Ещё'}" FontSize="13.5" FontWeight="Bold" />
+            </StackPanel>
+          </Button>
+          <StackPanel IsVisible="{Binding IsMoreOpen}" Spacing="6">
+            <StackPanel IsVisible="{Binding IsDatabase}" Spacing="6">
+              <TextBlock Text="{l:Tr 'Предупреждать, когда занято соединений, %'}" Classes="label" Margin="2,4,2,0" />
+              <TextBox Classes="txt" Text="{Binding Warn, Mode=TwoWay}" PlaceholderText="{l:Tr 'Не предупреждать'}" AutomationProperties.Name="{l:Tr 'Доля занятых соединений'}" />
+              <TextBlock Text="{l:Tr 'О том, что база не отвечает, придёт отдельное уведомление через 2 минуты'}" Classes="mute" FontSize="12.5" TextWrapping="Wrap" Margin="2,0" />
+              <StackPanel IsVisible="{Binding HasDbName}" Spacing="6">
+                <TextBlock Text="{l:Tr 'Имя базы'}" Classes="label" Margin="2,8,2,0" />
+                <TextBox Classes="txt" Text="{Binding DbName, Mode=TwoWay}" PlaceholderText="{l:Tr 'Обычно не нужно'}" AutomationProperties.Name="{l:Tr 'Имя базы'}" />
+              </StackPanel>
+              <TextBlock Text="{l:Tr 'Шифрование'}" Classes="label" Margin="2,8,2,0" />
+              <ListBox Classes="seg" ItemsSource="{Binding TlsModes}" SelectedIndex="{Binding TlsIndex}" HorizontalAlignment="Left" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsSite}" Spacing="6">
+            <TextBlock Text="{l:Tr 'Ждать код ответа'}" Classes="label" Margin="2,4,2,0" />
+            <TextBox Classes="txt" Text="{Binding Status, Mode=TwoWay}" PlaceholderText="{l:Tr 'Любой успешный'}" AutomationProperties.Name="{l:Tr 'Ждать код ответа'}" />
+            <TextBlock Text="{l:Tr 'Слово на странице'}" Classes="label" Margin="2,8,2,0" />
+            <TextBox Classes="txt" Text="{Binding Word, Mode=TwoWay}" PlaceholderText="{l:Tr 'Необязательно'}" AutomationProperties.Name="{l:Tr 'Слово на странице'}" />
+            <TextBlock Text="{l:Tr 'Если слово пропало, сайт считается сломанным'}" Classes="mute" FontSize="12.5" TextWrapping="Wrap" Margin="2,0" />
+            </StackPanel>
+            <TextBlock Text="{l:Tr 'Проверять раз в'}" Classes="label" Margin="2,8,2,0" />
+            <ListBox Classes="seg" ItemsSource="{Binding Every}" SelectedIndex="{Binding EveryIndex}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Проверка по шагам -->
+        <ItemsControl Name="StepList" ItemsSource="{Binding Steps}" Margin="0,8,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StepRow">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11" Margin="0,5">
+                <Border Classes="step" Classes.bad="{Binding IsBad}" Classes.warn="{Binding IsWarn}">
+                  <c:Icon Kind="{Binding Icon}" Size="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Text}" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <SelectableTextBlock Text="{Binding Hint}" IsVisible="{Binding HasHint}" Foreground="{DynamicResource Mute}" FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource Bad}" FontSize="13" FontWeight="SemiBold"
+                   TextWrapping="Wrap" Margin="2,6,2,0" />
+
+        <WrapPanel Name="Buttons" Margin="0,12,0,0">
+          <Button Classes="flat btn pri press" Command="{Binding SaveCommand}" IsVisible="{Binding IsSaveMain}" Content="{Binding SaveText}" Margin="0,0,8,8" />
+          <Button Classes="flat btn press" Classes.pri="{Binding !IsSaveMain}" Click="OnAction" Command="{Binding CheckCommand}" IsVisible="{Binding ShowCheck}" Content="{Binding CheckText}" Margin="0,0,8,8" />
+          <Button Classes="flat btn press" Command="{Binding SaveCommand}" IsVisible="{Binding CanForce}" Content="{Binding SaveText}" Margin="0,0,8,8" />
+          <Button Classes="flat btn dng press" Command="{Binding RemoveCommand}" IsVisible="{Binding IsEditing}" Content="{Binding RemoveText}" Margin="0,0,8,8" />
+        </WrapPanel>
+      </StackPanel>
+    </StackPanel>
+  </c:Sheet>
+</UserControl>

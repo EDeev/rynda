@@ -1,0 +1,79 @@
+# Проверка правил: promtool test rules rynda-rules.test.yml
+rule_files: [rynda-rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: проверка ответила, что база лежит
+    interval: 1m
+    input_series:
+      - {series: 'up{job="rynda_database",instance="db:5432"}', values: "1x10"}
+      - {series: 'probe_success{job="rynda_database",instance="db:5432"}', values: "1 1 0x8"}
+    alert_rule_test:
+      - {eval_time: 3m, alertname: DatabaseDown}
+      - eval_time: 6m
+        alertname: DatabaseDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: rynda_database, instance: "db:5432"}
+            exp_annotations: &down
+              summary: "База данных не отвечает: db:5432"
+              description: "Rynda не может подключиться к базе: она остановлена, заняты все соединения или сменился пароль"
+              threshold: "2 минуты"
+
+  - name: проверка не уложилась в срок, а сама Rynda жива
+    interval: 1m
+    input_series:
+      - {series: 'up{job="rynda_database",instance="db:5432"}', values: "1 1 0x8"}
+      - {series: 'up{job="rynda_site",instance="https://a.example/"}', values: "1x10"}
+      - {series: 'probe_success{job="rynda_database",instance="db:5432"}', values: "1 1 stale"}
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: DatabaseDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: rynda_database, instance: "db:5432"}
+            exp_annotations: *down
+      - {eval_time: 10m, alertname: RyndaDown}
+      - {eval_time: 10m, alertname: SiteDown}
+
+  - name: лежит сама Rynda - один алерт
+    interval: 1m
+    input_series:
+      - {series: 'up{job="rynda_database",instance="db:5432"}', values: "0x20"}
+      - {series: 'up{job="rynda_site",instance="https://a.example/"}', values: "0x20"}
+      - {series: 'up{job="rynda_port",instance="a.example:22"}', values: "0x20"}
+    alert_rule_test:
+      - {eval_time: 15m, alertname: DatabaseDown}
+      - {eval_time: 15m, alertname: SiteDown}
+      - {eval_time: 15m, alertname: PortDown}
+      - {eval_time: 15m, alertname: TargetDown}
+      - eval_time: 15m
+        alertname: RyndaDown
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Rynda не отвечает Prometheus: сайты, порты и базы сейчас не проверяются"
+              description: "Служба Rynda остановлена, или Prometheus не может к ней подключиться"
+              threshold: "5 минут без ответа"
+
+  - name: реплика отстаёт и реплика стоит - разные алерты
+    interval: 1m
+    input_series:
+      - {series: 'rynda_database_replication_lag_seconds{job="rynda_database",instance="slow:5432"}', values: "600x20"}
+      - {series: 'rynda_database_replication_running{job="rynda_database",instance="slow:5432"}', values: "1x20"}
+      - {series: 'rynda_database_replication_lag_seconds{job="rynda_database",instance="dead:5432"}', values: "600x20"}
+      - {series: 'rynda_database_replication_running{job="rynda_database",instance="dead:5432"}', values: "0x20"}
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: DatabaseReplicaLag
+        exp_alerts:
+          - exp_labels: {severity: warning, job: rynda_database, instance: "slow:5432"}
+            exp_annotations:
+              summary: "Реплика slow:5432 отстаёт на 10m 0s"
+              description: "Реплика не успевает за главной базой"
+              threshold: "5 минут"
+      - eval_time: 10m
+        alertname: DatabaseReplicaStopped
+        exp_alerts:
+          - exp_labels: {severity: warning, job: rynda_database, instance: "dead:5432"}
+            exp_annotations:
+              summary: "Реплика dead:5432 не получает изменения от главной базы"
+              description: "Репликация остановилась с ошибкой или нет связи с главной базой: данные в реплике стареют"
+              threshold: "5 минут"

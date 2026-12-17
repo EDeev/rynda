@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              xmlns:views="using:Rynda.App.Views"
@@ -28,6 +29,11 @@
       <Setter Property="Opacity" Value="1" />
       <Setter Property="IsHitTestVisible" Value="True" />
     </Style>
+    <Style Selector="Button.gear">
+      <Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="{DynamicResource Surface2}" /><Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.gear.on"><Setter Property="Background" Value="{DynamicResource PrimaryContainer}" /></Style>
     <!-- Форма — как плашка знака рядом (40×40, скругление 14) -->
     <Style Selector="Button#PhoneBack"><Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="CornerRadius" Value="14" /></Style>
     <Style Selector="Grid#Root.desktop > Border#BottomNav"><Setter Property="IsVisible" Value="False" /></Style>
@@ -140,18 +146,23 @@
 
     <!-- Телефон: шапка с логотипом-колоколом и плашкой состояния. Отступ над знаком и под ним одинаковый — 10.
          На вложенном экране (сервер, сервисы, сертификаты) слева выезжает круглая «назад», знак и название сдвигаются -->
-    <Grid Name="PhoneBar" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Height="40" Margin="20,10,20,10" Grid.ColumnSpan="2">
+    <Grid Name="PhoneBar" ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Height="40" Margin="20,10,20,10" Grid.ColumnSpan="2">
       <Border Name="BackSlot" Classes.on="{Binding CanGoBack}" ClipToBounds="True">
         <Button Name="PhoneBack" Classes="flat back press" Command="{Binding BackCommand}" HorizontalAlignment="Left"
-                ToolTip.Tip="Назад" AutomationProperties.Name="Назад">
+                ToolTip.Tip="{l:Tr 'Назад'}" AutomationProperties.Name="{l:Tr 'Назад'}">
           <c:Icon Kind="Back" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Button>
       </Border>
       <c:LogoButton Grid.Column="1" Name="PhoneLogo" Command="{Binding Session.RefreshCommand}" IsBusy="{Binding Session.IsRefreshing}"
-                    ToolTip.Tip="Обновить" AutomationProperties.Name="Обновить" VerticalAlignment="Center" />
+                    ToolTip.Tip="{l:Tr 'Обновить'}" AutomationProperties.Name="{l:Tr 'Обновить'}" VerticalAlignment="Center" />
       <TextBlock Grid.Column="2" Text="Rynda" Classes="disp" FontSize="15" LetterSpacing="0.15" VerticalAlignment="Center"
                  Margin="10,0,0,0" Foreground="{DynamicResource Text}" />
       <c:StatePill Grid.Column="4" State="{Binding Session.State}" IsDemo="{Binding Session.IsDemo}" IsSnapshot="{Binding Session.IsSnapshot}" VerticalAlignment="Center" />
+      <!-- Настройки: в нижней панели их место заняли «Базы» -->
+      <Button Name="PhoneGear" Grid.Column="5" Classes="flat press gear" Classes.on="{Binding RailBottom.IsSelected}" Click="OnGear" Margin="8,0,0,0"
+              ToolTip.Tip="{l:Tr 'Настройки'}" AutomationProperties.Name="{l:Tr 'Настройки'}">
+        <c:Icon Kind="Settings" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
     </Grid>
 
     <!-- Компьютер: рельс -->
@@ -159,7 +170,7 @@
             BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="0,18,0,16">
         <c:LogoButton Name="RailLogo" DockPanel.Dock="Top" Classes="rail" HorizontalAlignment="Center" Margin="0,0,0,20"
-                      Command="{Binding Session.RefreshCommand}" IsBusy="{Binding Session.IsRefreshing}" ToolTip.Tip="Обновить (R)" AutomationProperties.Name="Обновить" />
+                      Command="{Binding Session.RefreshCommand}" IsBusy="{Binding Session.IsRefreshing}" ToolTip.Tip="{l:Tr 'Обновить (R)'}" AutomationProperties.Name="{l:Tr 'Обновить'}" />
         <ContentControl DockPanel.Dock="Bottom" Content="{Binding RailBottom}" HorizontalAlignment="Center" />
         <ItemsControl ItemsSource="{Binding RailItems}" HorizontalAlignment="Center">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -192,6 +203,9 @@
       </ItemsControl>
     </Border>
 
+    <!-- Лист «Добавить»: поверх всего, вместе с шапкой и нижней панелью -->
+    <views:AddSheetView Grid.RowSpan="3" Grid.ColumnSpan="2" DataContext="{Binding Adding}" IsVisible="{Binding IsOpen}" />
+
     <!-- Всплывающее сообщение -->
     <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="toast" IsVisible="{Binding HasToast}" Background="{DynamicResource Text}"
             CornerRadius="22" Padding="18,11" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20,0,20,20"
@@ -208,16 +222,16 @@
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel>
-                <TextBlock Text="Справка" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
-                <TextBlock Text="Клавиши и команды терминала" Classes="sub" Margin="1,3,0,0" />
+                <TextBlock Text="{l:Tr 'Справка'}" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
+                <TextBlock Text="{l:Tr 'Клавиши и команды терминала'}" Classes="sub" Margin="1,3,0,0" />
               </StackPanel>
               <Button Grid.Column="1" Classes="flat press" Width="40" Height="40" CornerRadius="20"
                       Background="{DynamicResource Surface2}" HorizontalContentAlignment="Center" Command="{Binding ToggleHelpCommand}"
-                      AutomationProperties.Name="Закрыть">
+                      AutomationProperties.Name="{l:Tr 'Закрыть'}">
                 <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
               </Button>
             </Grid>
-            <TextBlock Text="ГОРЯЧИЕ КЛАВИШИ" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
+            <TextBlock Text="{l:Tr 'ГОРЯЧИЕ КЛАВИШИ'}" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
             <ItemsControl Name="KeyList">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="views:HelpRow">
@@ -235,7 +249,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Text="КОМАНДНАЯ СТРОКА" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
+            <TextBlock Text="{l:Tr 'КОМАНДНАЯ СТРОКА'}" Classes="label" FontWeight="ExtraBold" LetterSpacing="0.8" Margin="0,14,0,4" />
             <ItemsControl Name="CliList">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="views:HelpRow">
@@ -259,12 +273,12 @@
                 BoxShadow="0 8 20 0 #2E8C3A0C">
           <c:ArcMark Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
-        <TextBlock Text="Вход в Rynda" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center"
+        <TextBlock Text="{l:Tr 'Вход в Rynda'}" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center"
                    Foreground="{DynamicResource Text}" Margin="0,10,0,0" />
         <TextBlock Text="{Binding Session.OfflineReason}" Classes="sub" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                    Margin="0,0,0,10" />
-        <Button Classes="flat primary press" Content="Войти" Command="{Binding RequestSignInCommand}" />
-        <Button Classes="flat btn press" Content="Посмотреть демо" Command="{Binding EnterDemoCommand}" HorizontalAlignment="Center" />
+        <Button Classes="flat primary press" Content="{l:Tr 'Войти'}" Command="{Binding RequestSignInCommand}" />
+        <Button Classes="flat btn press" Content="{l:Tr 'Посмотреть демо'}" Command="{Binding EnterDemoCommand}" HorizontalAlignment="Center" />
       </StackPanel>
     </Panel>
 

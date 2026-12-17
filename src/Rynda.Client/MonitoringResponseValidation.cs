@@ -4,7 +4,7 @@ namespace Rynda.Client;
 
 internal static class MonitoringResponseValidation
 {
-    internal const string Incomplete = "API ответил неполными данными — возможно, его обновляют";
+    internal static string Incomplete => Tr("API ответил неполными данными — возможно, его обновляют");
 
     internal static bool IsComplete(ServersResponse response) => Present(response.Servers);
 

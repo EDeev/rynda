@@ -351,13 +351,13 @@ public sealed class ShellTests : IDisposable
         });
 
     [Fact]
-    public void Shell_has_six_sections_five_on_phone_and_starts_on_servers()
+    public void Shell_has_seven_sections_five_on_phone_and_starts_on_servers()
     {
         using var services = Services();
 
         var shell = services.GetRequiredService<ShellViewModel>();
 
-        Assert.Equal(["Серверы", "Сервисы", "Сайты", "Алерты", "История", "Настройки"], shell.Items.Select(i => i.Title));
+        Assert.Equal(["Серверы", "Сервисы", "Сайты", "Базы", "Алерты", "История", "Настройки"], shell.Items.Select(i => i.Title));
         Assert.DoesNotContain(shell.PhoneItems, i => i.Section == Section.Services);
         Assert.Equal(Section.Settings, shell.RailBottom.Section);
         Assert.IsType<ServersViewModel>(shell.Page);
@@ -445,6 +445,38 @@ public sealed class ShellTests : IDisposable
         Assert.False(login.MustChange);
         Assert.Equal(("temp", "постоянный"), account.Changed);
         Assert.False(session.NeedsSignIn);
+    }
+
+    [Fact]
+    public async Task First_start_asks_for_the_server_then_restarts_with_it()
+    {
+        using var session = new AppSession(Fixture(), new ScriptedAccount(), new SettingsStore(directory), post: a => a());
+        var changed = 0;
+        session.ServerChanged += (_, _) => changed++;
+        var login = new LoginViewModel(new ScriptedAccount(), session, new ClientOptions(), text =>
+            text == "rynda.test" ? Task.FromResult(new FoundServer(new Uri("https://rynda.test/rynda/api/"))) : Task.FromException<FoundServer>(new ApiUnavailableException("не отвечает")));
+
+        Assert.True(login.AskAddress);
+        Assert.False(login.SubmitCommand.CanExecute(null));
+        login.Address = "other.test";
+        await login.SubmitCommand.ExecuteAsync(null);
+        Assert.Equal("не отвечает", login.Error);
+        Assert.Equal(0, changed);
+
+        login.Address = "rynda.test";
+        await login.SubmitCommand.ExecuteAsync(null);
+        Assert.Equal(1, changed);
+        var saved = new SettingsStore(directory).Load().Settings;
+        Assert.Equal("https://rynda.test/rynda/api/", saved.ApiBase);
+
+        var next = new LoginViewModel(new ScriptedAccount(), session, saved.ToClientOptions(), _ => Task.FromResult(new FoundServer(new Uri(saved.ApiBase!))));
+        Assert.False(next.AskAddress);
+        Assert.Equal("rynda.test", next.Server);
+        next.ChangeAddressCommand.Execute(null);
+        Assert.True(next.AskAddress);
+        await next.SubmitCommand.ExecuteAsync(null);   // тот же адрес - просто назад к паролю
+        Assert.False(next.AskAddress);
+        Assert.Equal(1, changed);
     }
 
     [Fact]

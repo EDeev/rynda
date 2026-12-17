@@ -29,7 +29,7 @@ public sealed class DemoTests : IDisposable
         Assert.NotNull((await demo.AlertsAsync(Ct)).Value);
         Assert.NotNull((await demo.AlertRulesAsync(Ct)).Value);
         Assert.NotNull((await demo.IncidentsAsync(ct: Ct)).Value);
-        foreach (var code in new[] { "spb", "ams", "prg", "msk", "dorm", "sgp" })
+        foreach (var code in new[] { "web", "mail", "files", "apps", "home", "backup" })
             Assert.NotNull((await demo.SeriesAsync(code, Rynda.Core.ChartMetric.Cpu, Rynda.Core.ChartRange.Day, Ct)).Value);
     }
 

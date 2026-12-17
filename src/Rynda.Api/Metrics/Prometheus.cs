@@ -7,10 +7,14 @@ namespace Rynda.Api.Metrics;
 
 public sealed class PrometheusOptions
 {
-    /* Prometheus на SPB: dorm в списке разрешённых адресов prometheus.deev.su (docs/api-design.md §7) */
-    public string Url { get; set; } = "https://prometheus.deev.su/";
-    /* Токен — на случай пути с токеном (как у бота); для prometheus.deev.su не нужен */
+    /* Адрес Prometheus. По умолчанию - на этом же сервере */
+    public string Url { get; set; } = "http://127.0.0.1:9090/";
+    /* Токен, если Prometheus закрыт */
     public string? Token { get; set; }
+    /* Метка, по которой различаются серверы. Не задана - определяется сама: server, если она есть, иначе instance */
+    public string? ServerLabel { get; set; }
+    /* Код сервера, на котором работает сам Prometheus: к нему относятся цели с адресом 127.0.0.1 */
+    public string? Server { get; set; }
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(10);
 }
 
@@ -38,7 +42,7 @@ public sealed class PrometheusClient(HttpClient http, IOptions<PrometheusOptions
         catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException or FormatException
             or ArgumentException or OverflowException)
         {
-            throw new PrometheusUnavailableException($"Prometheus ответил не в том виде: {e.Message}", e);
+            throw new PrometheusUnavailableException(Tr($"Prometheus ответил не в том виде: {e.Message}"), e);
         }
     }
 
@@ -64,15 +68,15 @@ public sealed class PrometheusClient(HttpClient http, IOptions<PrometheusOptions
         try { resp = await http.SendAsync(req, ct); }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            throw new PrometheusUnavailableException($"Prometheus не ответил: {e.Message}", e);
+            throw new PrometheusUnavailableException(Tr($"Prometheus не ответил: {e.Message}"), e);
         }
         using (resp)
         {
             var body = await resp.Content.ReadAsStreamAsync(ct);
             JsonDocument doc;
-            /* Не JSON — чаще всего 403 от Caddy SPB (IP dorm сменился и выпал из списка разрешённых): в журнал — код */
+            /* Не JSON — чаще всего ответил не Prometheus, а прокси перед ним: в журнал — код */
             try { doc = await JsonDocument.ParseAsync(body, cancellationToken: ct); }
-            catch (JsonException e) { throw new PrometheusUnavailableException($"Prometheus ответил не JSON (HTTP {(int)resp.StatusCode}{(resp.StatusCode == System.Net.HttpStatusCode.Forbidden ? " — IP dorm не в списке разрешённых prometheus.deev.su?" : "")})", e); }
+            catch (JsonException e) { throw new PrometheusUnavailableException(Tr($"Prometheus ответил не JSON (HTTP {(int)resp.StatusCode}{(resp.StatusCode == System.Net.HttpStatusCode.Forbidden ? Tr(" — прокси не пускает адрес этого сервера?") : "")})"), e); }
             var ok = doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("status", out var st)
                 && st.ValueKind == JsonValueKind.String && st.GetString() == "success";
             if (!resp.IsSuccessStatusCode || !ok)
@@ -80,7 +84,7 @@ public sealed class PrometheusClient(HttpClient http, IOptions<PrometheusOptions
                 var error = doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out var e)
                     ? e.ToString() : $"HTTP {(int)resp.StatusCode}";
                 doc.Dispose();
-                throw new PrometheusUnavailableException($"Prometheus вернул ошибку: {error}");
+                throw new PrometheusUnavailableException(Tr($"Prometheus вернул ошибку: {error}"));
             }
             return doc;
         }

@@ -290,7 +290,7 @@ internal static class IncidentProjector
         foreach (var outage in supported.DistinctBy(row => row.IncidentId))
         {
             if (await db.Incidents.FindAsync([outage.IncidentId], ct) is not { } node) continue;
-            node.Title = $"Узел {outage.Server} недоступен";
+            node.Title = IncidentTitle.Node(outage.Server);
             node.Service = null;
         }
 

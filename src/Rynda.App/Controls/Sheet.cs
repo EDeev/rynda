@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 
@@ -26,6 +27,36 @@ public class Sheet : ContentControl
         if (scrim is not null) scrim.PointerPressed -= OnScrim;
         scrim = e.NameScope.Find<Border>("PART_Scrim");
         if (scrim is not null) scrim.PointerPressed += OnScrim;
+    }
+
+    // ---------- клавиатура телефона ----------
+
+    TopLevel? top;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        top = TopLevel.GetTopLevel(this);
+        if (top?.InputPane is { } pane) pane.StateChanged += OnKeyboard;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (top?.InputPane is { } pane) pane.StateChanged -= OnKeyboard;
+        top = null;
+        Padding = default;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /* Экранная клавиатура ложится поверх приложения и закрыла бы лист: поднимаем карточку на её высоту (Padding снизу) и
+       возвращаем на вид поле, в которое печатают */
+    void OnKeyboard(object? sender, InputPaneStateEventArgs e)
+    {
+        var rect = e.NewState == InputPaneState.Open ? e.EndRect : default;
+        var above = rect.Height > 0 ? top?.TranslatePoint(new Point(0, rect.Top), this)?.Y : null;
+        Padding = above is { } y ? new Thickness(0, 0, 0, Math.Max(0, Bounds.Height - y)) : default;
+        if (above is not null)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => (top?.FocusManager?.GetFocusedElement() as Control)?.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);
     }
 
     void OnScrim(object? sender, PointerPressedEventArgs e)

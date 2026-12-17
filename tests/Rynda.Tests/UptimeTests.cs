@@ -24,23 +24,35 @@ public sealed class UptimeTests
         [Svc("node_spb", "spb"), Svc("blackbox_ssh", "spb"), Svc("caddy_spb", "spb"), Svc("postgresql_dorm", "dorm"), Svc("blackbox_ssh", null, "SSH · git.deev.su")],
         [Site("https://mb.deev.su/"), Site("https://compilehub.ru/api/health")]);
 
+    /* Чьё событие, говорит сервер (Item); старый сервер молчит - тогда по адресу, но только если подходит одно */
     [Theory]
-    [InlineData("TargetDown", "spb:9100", "node_spb")]
-    [InlineData("TargetDown", "spb:9180", "caddy_spb")]
-    [InlineData("BlackboxProbeFailed", "spb:31415 (SSH)", "blackbox_ssh:spb")]
-    [InlineData("BlackboxProbeFailed", "git.deev.su:27182", "blackbox_ssh:git")]
-    [InlineData("TargetDown", "dorm:9187", "postgresql_dorm")]
-    [InlineData("TargetDown", "dorm:443", "caddy_dorm")]
-    [InlineData("TargetDown", "wg.deev.su", "wg-easy")]
-    [InlineData("WgEasyDown", "sgpwg.deev.su", "wg-easy-sgp")]
-    [InlineData("VpnEntryDown", "что угодно", "remnawave_msk")]
-    [InlineData("VpnProbeBroken", "dorm", "other:vpnprobe")]
-    [InlineData("DaviSomething", "x", "davi.deev.su")]
-    [InlineData("LlmgwFreeQuota80", "x", "llmgw")]
-    [InlineData("HttpBadStatus", "mb.deev.su", "mb.deev.su")]
-    [InlineData("HttpBadStatus", "неизвестный.узел", "other:неизвестный.узел")]
-    public void Event_is_mapped_to_service_or_site(string rule, string target, string key) =>
-        Assert.Equal(key, Uptime.MapEvent(rule, target, new HashSet<string> { "mb.deev.su" }));
+    [InlineData("BackupStale", "spb:9100", "caddy_spb/spb", "caddy_spb/spb")]
+    [InlineData("BackupStale", "spb:9100", "https://mb.deev.su/", "mb.deev.su")]
+    [InlineData("BackupStale", "spb:9100", "other:Ночная копия", "other:Ночная копия")]
+    [InlineData("DiskSpaceCritical", "spb:9100", null, "node_spb/spb")]
+    [InlineData("TargetDown", "spb:9180", null, "caddy_spb/spb")]
+    [InlineData("TargetDown", "dorm:9100", null, "other:dorm:9100")]
+    [InlineData("BackupStale", "", null, "other:BackupStale")]
+    [InlineData("TargetDown", "spb:9100", "gone/spb/1", "node_spb/spb")]
+    [InlineData("TargetDown", "spb:9100", null, "node_spb/spb")]
+    [InlineData("BlackboxProbeFailed", "spb:22 (SSH)", null, "ssh/spb/1")]
+    [InlineData("HttpBadStatus", "compilehub.ru/api/health", null, "compilehub.ru/api/health")]
+    [InlineData("HttpBadStatus", "неизвестный.узел", null, "other:неизвестный.узел")]
+    public void Event_finds_its_service_or_site(string rule, string target, string? item, string key)
+    {
+        var s = Services([Svc("node_spb", "spb"), Svc("caddy_spb", "spb"), new("ssh/spb/1", "SSH · Сервер", "tcp", "spb", true)],
+            [Site("https://mb.deev.su/"), Site("https://compilehub.ru/api/health")]);
+        var report = Uptime.Compute(s, History(Ev(rule, target, 2, 1) with { Item = item }));
+        Assert.Equal(key, Assert.Single(report.Items, i => i.Intervals.Count > 0).Key);
+    }
+
+    /* Новый сервер сказал, что событие ничьё: угадывать по адресу не нужно */
+    [Fact]
+    public void Server_answer_is_not_second_guessed()
+    {
+        var history = History(Ev("UnitFailed", "spb:9100", 2, 1)) with { ItemsKnown = true };
+        Assert.Equal("other:spb:9100", Assert.Single(Uptime.Compute(Basic(), history).Items, i => i.Intervals.Count > 0).Key);
+    }
 
     [Fact]
     public void Site_key_is_host_with_path()
@@ -63,7 +75,7 @@ public sealed class UptimeTests
     {
         var report = Uptime.Compute(Basic(), History(
             Ev("TargetDown", "spb:9100", 5, 3), Ev("TargetDown", "spb:9100", 4, 2), Ev("TargetDown", "spb:9100", 1, 0.5)));
-        var item = report.Find("node_spb")!;
+        var item = report.Find("node_spb/spb")!;
         Assert.Equal(2, item.Failures);
         Assert.Equal(3 * 60 + 30, item.DownMinutes, 1);   // 5…2 ч и 1…0,5 ч
         Assert.Equal(2, item.Down.Count);
@@ -85,27 +97,37 @@ public sealed class UptimeTests
     public void Open_event_means_down_now_and_ends_at_now()
     {
         var report = Uptime.Compute(Basic(), History(Ev("TargetDown", "spb:9100", 2, null)));
-        var item = report.Find("node_spb")!;
+        var item = report.Find("node_spb/spb")!;
         Assert.True(item.NowDown);
         Assert.Equal(120, item.DownMinutes, 1);
         Assert.Null(item.MeanRecoveryMinutes);
         Assert.Equal(1, report.Summary.NowDown);
-        Assert.Contains(report.NowDownItems, i => i.Key == "node_spb");
+        Assert.Contains(report.NowDownItems, i => i.Key == "node_spb/spb");
     }
 
     [Fact]
-    public void Days_are_moscow_days_with_thresholds()
+    public void Days_are_local_days_with_thresholds()
     {
         // 10:00 МСК: сегодня прошло 10 ч. Простой 30 мин вчера — красный, 10 мин позавчера — жёлтый
         var report = Uptime.Compute(Basic(), History(
             Ev("TargetDown", "spb:9100", 20, 19.5), Ev("TargetDown", "spb:9100", 44, 44 - 10.0 / 60)));
-        var days = report.Find("node_spb")!.Days;
+        var days = report.Find("node_spb/spb")!.Days;
         Assert.Equal(30, days.Count);
         Assert.Equal(new DateTimeOffset(2026, 12, 2, 0, 0, 0, TimeSpan.FromHours(3)), days[^1].Start);
         Assert.Equal(DayState.Bad, days[^2].State);
         Assert.Equal(DayState.Warn, days[^3].State);
         Assert.Equal(DayState.Ok, days[^4].State);
         Assert.Equal(30, days[^2].DownMinutes, 1);
+    }
+
+    /* Перевод часов: сутки в 23 и 25 часов, а лента всё равно из тридцати разных дат */
+    [Fact]
+    public void Day_start_survives_clock_change()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+        var t = new DateTimeOffset(2026, 10, 26, 12, 0, 0, TimeSpan.Zero);
+        Assert.Equal(TimeSpan.FromHours(25), LocalClock.DayStart(t, 0, zone) - LocalClock.DayStart(t, -1, zone));
+        Assert.Equal(TimeSpan.FromHours(24), LocalClock.DayStart(t, 1, zone) - LocalClock.DayStart(t, 0, zone));
     }
 
     [Fact]
@@ -135,17 +157,17 @@ public sealed class UptimeTests
     public void Silent_server_turns_last_day_gray_unless_it_has_its_own_alert()
     {
         var report = Uptime.Compute(Basic(), History(Ev("TargetDown", "spb:9100", 2, null)), ["spb"]);
-        Assert.Equal(DayState.None, report.Find("caddy_spb")!.Days[^1].State);
-        Assert.True(report.Find("caddy_spb")!.Stale);
-        Assert.False(report.Find("node_spb")!.Stale);
-        Assert.Equal(DayState.Bad, report.Find("node_spb")!.Days[^1].State);   // свой алерт: 2 ч простоя, день красный
+        Assert.Equal(DayState.None, report.Find("caddy_spb/spb")!.Days[^1].State);
+        Assert.True(report.Find("caddy_spb/spb")!.Stale);
+        Assert.False(report.Find("node_spb/spb")!.Stale);
+        Assert.Equal(DayState.Bad, report.Find("node_spb/spb")!.Days[^1].State);   // свой алерт: 2 ч простоя, день красный
     }
 
     [Fact]
     public void Events_before_window_are_clipped()
     {
         var report = Uptime.Compute(Basic(), History(Ev("TargetDown", "spb:9100", 24 * 40, 24 * 29.5)));
-        var item = report.Find("node_spb")!;
+        var item = report.Find("node_spb/spb")!;
         Assert.True(item.DownMinutes < 24 * 60);   // кусок до начала окна не считается
     }
 
@@ -191,9 +213,9 @@ public sealed class UptimeTests
     [Fact]
     public void Check_down_without_open_alert_is_down_now()
     {
-        var s = Services([new ServiceStatus("node_spb/spb/1", "Node · SPB", "node_spb", "spb", false)], [new SiteStatus("https://mb.deev.su/", "mb", false, 100, null)]);
+        var s = Services([new ServiceStatus("node_spb/spb", "Node · SPB", "node_spb", "spb", false)], [new SiteStatus("https://mb.deev.su/", "mb", false, 100, null)]);
         var report = Uptime.Compute(s, History());
-        Assert.True(report.Find("node_spb")!.NowDown);
+        Assert.True(report.Find("node_spb/spb")!.NowDown);
         Assert.True(report.Find("mb.deev.su")!.NowDown);
         Assert.Equal(2, report.Summary.NowDown);
         Assert.Equal(2, report.NowDownItems.Count());
@@ -202,12 +224,12 @@ public sealed class UptimeTests
     [Fact]
     public void Check_without_result_is_no_data_not_ok_and_not_down()
     {
-        var s = Services([new ServiceStatus("node_spb/spb/1", "Node · SPB", "node_spb", "spb", null), Svc("caddy_spb", "spb")]);
+        var s = Services([new ServiceStatus("node_spb/spb", "Node · SPB", "node_spb", "spb", null), Svc("caddy_spb", "spb")]);
         var report = Uptime.Compute(s, History());
-        var item = report.Find("node_spb")!;
+        var item = report.Find("node_spb/spb")!;
         Assert.True(item.NowNoData);
         Assert.False(item.NowDown);
-        Assert.False(report.Find("caddy_spb")!.NowNoData);
+        Assert.False(report.Find("caddy_spb/spb")!.NowNoData);
         Assert.Equal(1, report.Summary.NoData);
         Assert.Equal(0, report.Summary.NowDown);
         Assert.True(new ServiceRow(item).DotOff);
@@ -230,14 +252,14 @@ public sealed class UptimeTests
     }
 
     [Fact]
-    public void Event_goes_to_instance_of_its_server_when_job_has_many()
+    public void Event_goes_to_the_named_instance_when_job_has_many()
     {
         var s = Services([
-            new ServiceStatus("node_spb/dorm/a", "N · Дом", "node_spb", "dorm", true),
-            new ServiceStatus("node_spb/spb/b", "N · SPB", "node_spb", "spb", true)]);
-        var report = Uptime.Compute(s, History(Ev("TargetDown", "spb:9100", 3, 2)));
-        Assert.Equal(1, report.Find("node_spb/spb/b")!.Failures);
-        Assert.Equal(0, report.Find("node_spb/dorm/a")!.Failures);
+            new ServiceStatus("worker/dorm/a", "N · Дом", "worker", "dorm", true),
+            new ServiceStatus("worker/dorm/b", "N · Дом", "worker", "dorm", true)]);
+        var report = Uptime.Compute(s, History(Ev("TargetDown", "dorm:8001", 3, 2) with { Item = "worker/dorm/b" }));
+        Assert.Equal(1, report.Find("worker/dorm/b")!.Failures);
+        Assert.Equal(0, report.Find("worker/dorm/a")!.Failures);
     }
 
     [Fact]
@@ -263,7 +285,7 @@ public sealed class UptimeTests
         var report = Uptime.Compute(s, History(Ev("TargetDown", "spb:9100", 3, 2)));
         Assert.Equal(0, report.Find("node_spb/spb/a")!.Failures);
         Assert.Equal(0, report.Find("node_spb/spb/b")!.Failures);
-        var unclear = Assert.Single(report.Items, i => i.Kind == UptimeKind.Other && i.Sub.Contains("экземпляр не определён"));
+        var unclear = Assert.Single(report.Items, i => i.Kind == UptimeKind.Other);
         Assert.Equal(1, unclear.Failures);
     }
 
@@ -273,7 +295,7 @@ public sealed class UptimeTests
         var report = Uptime.Compute(Basic(), History(
             Ev("TargetDown", "spb:9100", 10, 9),                            // 60 мин, точно
             Ev("TargetDown", "spb:9100", 8, 4) with { HasGaps = true }));   // 240 мин, с пропусками
-        var item = report.Find("node_spb")!;
+        var item = report.Find("node_spb/spb")!;
         Assert.Equal(2, item.Down.Count);
         Assert.Single(item.Down, i => i.Approx);
         Assert.Equal(60, item.MeanRecoveryMinutes!.Value, 1);
@@ -284,7 +306,7 @@ public sealed class UptimeTests
     {
         var report = Uptime.Compute(Basic(), new AlertHistoryResponse(30, 60, Now.AddDays(-30), Now, [Ev("TargetDown", "spb:9100", 3, 2) with { HasGaps = true }], 45));
         var snap = new UptimeSnapshot(report, [], new Dictionary<string, string>(), new Dictionary<string, string>(), true, Now);
-        var detail = new ServiceDetailViewModel(Session(), new FixtureRyndaData(DataDir()), "node_spb", snap);
+        var detail = new ServiceDetailViewModel(Session(), new FixtureRyndaData(DataDir()), "node_spb/spb", snap);
         Assert.Contains("история неполная", detail.Tiles.First(t => t.Label == "Доступность").Hint);
         Assert.StartsWith("≈", detail.Intervals[0].Duration);
     }
@@ -324,10 +346,11 @@ public sealed class UptimeTests
     {
         var report = Uptime.Compute(Basic(), History(Ev("TargetDown", "spb:9180", 2, null), Ev("TargetDown", "неизвестный.узел", 3, 2)));
         var groups = ServiceList.Group(report.Items, [Server("dorm", "Домашний сервер"), Server("spb", "Санкт-Петербург")], i => new ServiceRow(i));
-        Assert.Equal(["DORM · Домашний сервер", "SPB · Санкт-Петербург", "Сайты", "Прочее"], groups.Select(g => g.Title));
+        Assert.Equal(["DORM · Домашний сервер", "SPB · Санкт-Петербург", "Без сервера", "Сайты", "Прочее"], groups.Select(g => g.Title));
         var spb = groups[1].Rows.Select(r => r.Key).ToList();
-        Assert.Equal("caddy_spb", spb[0]);   // упавший — сверху
+        Assert.Equal("caddy_spb/spb", spb[0]);   // упавший — сверху
         Assert.Equal(3, spb.Count);
-        Assert.Equal(["blackbox_ssh:git", "postgresql_dorm"], groups[0].Rows.Select(r => r.Key).Order());
+        Assert.Equal(["postgresql_dorm/dorm"], groups[0].Rows.Select(r => r.Key));
+        Assert.Equal(["blackbox_ssh/"], groups[2].Rows.Select(r => r.Key));
     }
 }

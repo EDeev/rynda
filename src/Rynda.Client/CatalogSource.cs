@@ -21,11 +21,11 @@ public sealed class CatalogSource(ApiClient api, ResponseCache cache, TimeProvid
                     catalog = await api.CatalogAsync(ct);
                     at = time.GetUtcNow();
                     if (cache.PutCatalog(Key, catalog, at, refresh) == CacheWrite.NeedsRefresh)
-                        cache.CatalogRefreshFailed("другой запрос сохранил снимок во время повторного чтения");
+                        cache.CatalogRefreshFailed(Tr("другой запрос сохранил снимок во время повторного чтения"));
                 }
                 catch (ApiUnavailableException e)
                 {
-                    cache.CatalogRefreshFailed($"не удалось подтвердить снимок повторным запросом: {e.Message}");
+                    cache.CatalogRefreshFailed(Tr($"не удалось подтвердить снимок повторным запросом: {e.Message}"));
                 }
             }
             return (new(catalog, at, DataOrigin.Live), null);

@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.BaseView"
+             x:DataType="vm:BaseViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl#Tiles Border.metric"><Setter Property="Margin" Value="0,0,10,10" /><Setter Property="MinHeight" Value="92" /></Style>
+    <Style Selector="ItemsControl#Charts"><Setter Property="Margin" Value="0,0,-14,0" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ItemsControl#Charts Border.chart"><Setter Property="Margin" Value="0,0,14,14" /></Style>
+    <Style Selector=".phone ItemsControl#Charts"><Setter Property="Margin" Value="0" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector=".phone ItemsControl#Charts Border.chart"><Setter Property="Margin" Value="0,0,0,12" /></Style>
+  </UserControl.Styles>
+  <c:ScreenPage>
+    <StackPanel>
+      <DockPanel Margin="0,4,0,0">
+        <Button DockPanel.Dock="Left" Classes="flat back press in-page" Command="{Binding BackCommand}" AutomationProperties.Name="{l:Tr 'К базам'}" ToolTip.Tip="{l:Tr 'К базам'}"
+                Margin="0,0,14,0" VerticalAlignment="Center">
+          <c:Icon Kind="Back" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Button>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h1" Text="{Binding Title}" TextWrapping="Wrap" />
+          <TextBlock Classes="sub" Text="{Binding Subtitle}" TextWrapping="Wrap" Margin="2,0,0,0" />
+        </StackPanel>
+      </DockPanel>
+      <c:StatusBanner />
+
+      <ItemsControl Name="Tiles" ItemsSource="{Binding Tiles}" Margin="0,16,-10,0">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="160" MaxColumns="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BaseTile">
+            <Border Classes="metric" Classes.bad="{Binding IsBad}" Classes.warn="{Binding IsWarn}" CornerRadius="26">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="ml" Text="{Binding Label}" TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="6">
+                  <TextBlock Classes="mv" Text="{Binding Value}" FontSize="20" TextWrapping="Wrap" />
+                  <TextBlock Classes="note" Text="{Binding Note}" IsVisible="{Binding HasNote}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                </WrapPanel>
+                <c:Meter Height="8" IsVisible="{Binding HasMeter}" Value="{Binding Meter}" Accent="ChartRam" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="banner off" IsVisible="{Binding HasProblem}" Margin="0,4,0,0">
+        <SelectableTextBlock Text="{Binding Problem}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </Border>
+
+      <Grid ColumnDefinitions="*,Auto" Margin="0,22,0,12">
+        <TextBlock Classes="sec" Text="{l:Tr 'Графики'}" VerticalAlignment="Center" />
+        <ListBox Grid.Column="1" Classes="seg" ItemsSource="{Binding PeriodLabels}" SelectedIndex="{Binding PeriodIndex}" HorizontalAlignment="Right" />
+      </Grid>
+      <ItemsControl Name="Charts" ItemsSource="{Binding Charts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ChartModel">
+            <Border Classes="chart" Classes.ram="{Binding IsRam}" CornerRadius="{Binding Corner}">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Ellipse Classes="cd" Width="10" Height="10" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Stats}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Mute}" Margin="0,2,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Top">
+                    <TextBlock Classes="cv" Text="{Binding Current}" />
+                    <TextBlock Classes="cu" Text="{Binding Unit}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                  </StackPanel>
+                </Grid>
+                <c:SeriesChart Model="{Binding}" Margin="0,12,0,0" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- О чём предупреждать; запись из файла меняется только в нём -->
+      <Border Classes="row" Margin="0,8,0,0" Padding="18,14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{l:Tr 'Предупреждать'}" FontSize="14.5" FontWeight="Bold" />
+            <TextBlock Text="{Binding WarnText}" Classes="mute" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+          <Panel Grid.Column="1" IsVisible="{Binding !IsManaged}">
+            <Button Classes="flat btn sm press" Content="{l:Tr 'Изменить'}" Command="{Binding EditCommand}" IsVisible="{Binding Adding.CanAdd}" />
+          </Panel>
+        </Grid>
+      </Border>
+      <Border Classes="row" Margin="0,8,0,0" Padding="18,14" IsVisible="{Binding IsManaged}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{l:Tr 'Запись из файла'}" FontSize="14.5" FontWeight="Bold" />
+            <TextBlock Text="{l:Tr 'Меняется в rynda.yml на сервере, здесь только просмотр'}" Classes="mute" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+          <c:Icon Grid.Column="1" Kind="Lock" Size="20" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+      <Panel IsVisible="{Binding !IsManaged}">
+        <Button Classes="flat btn press" Command="{Binding EditCommand}" IsVisible="{Binding Adding.CanAdd}" Margin="0,14,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Kind="Edit" Size="17" /><TextBlock Text="{l:Tr 'Изменить или убрать базу'}" TextWrapping="NoWrap" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+      </Panel>
+    </StackPanel>
+  </c:ScreenPage>
+</UserControl>

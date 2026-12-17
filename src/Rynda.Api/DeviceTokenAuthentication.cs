@@ -28,13 +28,13 @@ public sealed class DeviceTokenAuthentication(
         string? header = Request.Headers.Authorization;
         if (header is null || !header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return AuthenticateResult.NoResult();
         var token = header["Bearer ".Length..].Trim();
-        if (!DeviceTokens.LooksValid(token)) return AuthenticateResult.Fail("Токен не похож на токен Rynda");
+        if (!DeviceTokens.LooksValid(token)) return AuthenticateResult.Fail(Tr("Токен не похож на токен Rynda"));
 
         var db = Context.RequestServices.GetRequiredService<RyndaDb>();
         var hash = DeviceTokens.Hash(token);
         var device = await db.Devices.AsNoTracking()
             .FirstOrDefaultAsync(d => d.TokenHash == hash && d.RevokedAt == null, Context.RequestAborted);
-        if (device is null) return AuthenticateResult.Fail("Токен не найден или отозван");
+        if (device is null) return AuthenticateResult.Fail(Tr("Токен не найден или отозван"));
 
         var password = await Context.RequestServices.GetRequiredService<PasswordStore>().GetAsync(Context.RequestAborted);
 
@@ -59,15 +59,15 @@ public sealed class DeviceTokenAuthentication(
     {
         Response.Headers.WWWAuthenticate = "Bearer";
         return Request.Headers.Authorization.Count == 0
-            ? Problems.WriteAsync(Context, 401, "auth_required", "Нужен вход",
-                "Войдите в приложении Rynda (POST /auth/login) — дальше запросы идут с токеном устройства.")
-            : Problems.WriteAsync(Context, 401, "token_invalid", "Вход больше не действует",
-                "Токен устройства неверный или отозван (выход, смена пароля, отзыв устройства) — войдите заново.");
+            ? Problems.WriteAsync(Context, 401, "auth_required", Tr("Нужен вход"),
+                Tr("Войдите в приложении Rynda (POST /auth/login) — дальше запросы идут с токеном устройства."))
+            : Problems.WriteAsync(Context, 401, "token_invalid", Tr("Вход больше не действует"),
+                Tr("Токен устройства неверный или отозван (выход, смена пароля, отзыв устройства) — войдите заново."));
     }
 
     protected override Task HandleForbiddenAsync(AuthenticationProperties properties) =>
-        Problems.WriteAsync(Context, 403, "password_change_required", "Смените временный пароль",
-            "Вход выполнен с временным паролем: сначала задайте постоянный (POST /auth/password), потом откроется остальное.");
+        Problems.WriteAsync(Context, 403, "password_change_required", Tr("Смените временный пароль"),
+            Tr("Вход выполнен с временным паролем: сначала задайте постоянный (POST /auth/password), потом откроется остальное."));
 }
 
 public static class Policies

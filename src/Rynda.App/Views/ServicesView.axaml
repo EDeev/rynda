@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              xmlns:views="using:Rynda.App.Views"
@@ -84,28 +85,28 @@
                 <StackPanel VerticalAlignment="Top">
                   <Border Classes="si"><c:Icon Kind="Warning" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                   <c:UnitText Classes="unit" Value="{Binding FailuresText}" />
-                  <TextBlock Classes="sl" Text="сбоев за 30 дней" />
+                  <TextBlock Classes="sl" Text="{l:Tr 'сбоев за 30 дней'}" />
                 </StackPanel>
               </Border>
               <Border Classes="stat t2" Grid.Column="1">
                 <StackPanel>
                   <Border Classes="si"><c:Icon Kind="Clock" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                   <c:UnitText Classes="unit" Value="{Binding DownText}" />
-                  <TextBlock Classes="sl" Text="что-то не работало" />
+                  <TextBlock Classes="sl" Text="{l:Tr 'что-то не работало'}" />
                 </StackPanel>
               </Border>
               <Border Classes="stat t3" Grid.Row="1">
                 <StackPanel>
                   <Border Classes="si"><c:Icon Kind="Bolt" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                   <c:UnitText Classes="unit" Value="{Binding ResponseText}" />
-                  <TextBlock Classes="sl" Text="среднее время ответа сайтов" />
+                  <TextBlock Classes="sl" Text="{l:Tr 'среднее время ответа сайтов'}" />
                 </StackPanel>
               </Border>
               <Border Classes="stat t4" Classes.hot="{Binding NowDownHot}" Grid.Row="1" Grid.Column="1">
                 <StackPanel>
                   <Border Classes="si"><c:Icon Kind="WifiOff" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                   <c:UnitText Classes="unit" Value="{Binding NowDownText}" />
-                  <TextBlock Classes="sl" Text="сейчас не отвечает" />
+                  <TextBlock Classes="sl" Text="{l:Tr 'сейчас не отвечает'}" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -138,10 +139,10 @@
 
           <!-- Легенда одной строкой -->
           <StackPanel Classes="legend" Orientation="Horizontal">
-            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="норма" /></StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="медленно" /></StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="простой" /></StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="нет данных" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="{l:Tr 'норма'}" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="{l:Tr 'медленно'}" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="{l:Tr 'простой'}" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="{l:Tr 'нет данных'}" /></StackPanel>
           </StackPanel>
 
           <!-- Список по группам -->
@@ -171,7 +172,7 @@
                               <TextBlock Classes="meta" Text="{Binding Sub}" IsVisible="{Binding HasSub}" TextTrimming="CharacterEllipsis" />
                               <StackPanel Orientation="Horizontal" IsVisible="{Binding IsSite}">
                                 <TextBlock Classes="meta" Text="{Binding Ms}" />
-                                <TextBlock Classes="meta" Text=" · сертификат " IsVisible="{Binding HasCert}" />
+                                <TextBlock Classes="meta" Text="{l:Tr ' · сертификат '}" IsVisible="{Binding HasCert}" />
                                 <TextBlock Classes="meta" Classes.cw="{Binding CertWarn}" Classes.cb="{Binding CertBad}"
                                            Text="{Binding Cert}" IsVisible="{Binding HasCert}" />
                               </StackPanel>
@@ -189,7 +190,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock IsVisible="{Binding IsEmpty}" Text="Здесь пусто. Под выбранные фильтры ничего не попало." Classes="mute"
+          <TextBlock IsVisible="{Binding IsEmpty}" Text="{l:Tr 'Здесь пусто. Под выбранные фильтры ничего не попало.'}" Classes="mute"
                      HorizontalAlignment="Center" Margin="0,40" TextWrapping="Wrap" />
         </StackPanel>
       </StackPanel>
@@ -208,9 +209,9 @@
         <StackPanel Spacing="10">
           <Border Width="40" Height="5" CornerRadius="3" Background="{DynamicResource Surface4}" HorizontalAlignment="Center" />
           <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,2">
-            <TextBlock Text="Сервер" Classes="h2" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'Сервер'}" Classes="h2" VerticalAlignment="Center" />
             <Button Grid.Column="1" Classes="flat press" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Surface2}"
-                    HorizontalContentAlignment="Center" Click="OnCloseSheet" AutomationProperties.Name="Закрыть">
+                    HorizontalContentAlignment="Center" Click="OnCloseSheet" AutomationProperties.Name="{l:Tr 'Закрыть'}">
               <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
             </Button>
           </Grid>

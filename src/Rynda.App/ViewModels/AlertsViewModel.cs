@@ -41,7 +41,7 @@ public sealed record HistoryDay(string Label, int Count, IReadOnlyList<HistoryRo
 
 public sealed record RuleRow(string Name, bool IsCritical, string Description, string Condition, int Hits)
 {
-    public string Level => IsCritical ? "критичное" : "предупреждение";
+    public string Level => IsCritical ? Tr("критичное") : Tr("предупреждение");
     public bool IsQuiet => Hits == 0;
 }
 
@@ -83,8 +83,8 @@ public sealed partial class SilenceForm(IReadOnlyList<Choice> servers, IReadOnly
 /* Раздел «Алерты»: четыре вкладки — что горит сейчас, история, правила, заглушки */
 public sealed partial class AlertsViewModel : ScreenViewModel
 {
-    public static readonly IReadOnlyList<Choice> DurationChoices =
-        [new("1", "1 час"), new("4", "4 часа"), new("morning", "до утра"), new("24", "сутки")];
+    public static IReadOnlyList<Choice> DurationChoices =>
+        [new("1", Tr("1 час")), new("4", Tr("4 часа")), new("morning", Tr("до утра")), new("24", Tr("сутки"))];
 
     const int FirstRules = 12;
     const int PageRows = 30;
@@ -101,12 +101,12 @@ public sealed partial class AlertsViewModel : ScreenViewModel
     public AlertsViewModel(AppSession session, IRyndaData data, IServiceProvider? services = null) : base(session, data)
     {
         this.services = services;
-        Tabs = [new("Сейчас"), new("История"), new("Правила"), new("Заглушки")];
-        Ranges = [new("1 д", 1), new("7 д", 7), new("30 д", 30)];
+        Tabs = [new(Tr("Сейчас")), new(Tr("История")), new(Tr("Правила")), new(Tr("Заглушки"))];
+        Ranges = [new(Tr("1 д"), 1), new(Tr("7 д"), 7), new(Tr("30 д"), 30)];
         HistoryRange = 1;
     }
 
-    public override string Title => "Алерты";
+    public override string Title => Tr("Алерты");
 
     public IReadOnlyList<SegItem> Tabs { get; }
     public IReadOnlyList<SegItem> Ranges { get; }
@@ -245,13 +245,13 @@ public sealed partial class AlertsViewModel : ScreenViewModel
 
         Active = overview.Firing.OrderBy(a => a.Severity == "critical" ? 0 : 1).ThenBy(a => a.Since)
             .Select(a => Card(a, overview.At)).ToList();
-        Tabs[0].Label = Active.Count > 0 ? $"Сейчас · {Active.Count}" : "Сейчас";
+        Tabs[0].Label = Active.Count > 0 ? Tr($"Сейчас · {Active.Count}") : Tr("Сейчас");
         Summary = $"{allRules.Count} {Labels.Plural(allRules.Count, "правило", "правила", "правил")} · {Session.UpdatedText}";
-        CalmText = $"Активных алертов нет. Сейчас следят {allRules.Count} {Labels.Plural(allRules.Count, "правило", "правила", "правил")}, все в порядке.";
+        CalmText = Tr($"Активных алертов нет. Сейчас следят {allRules.Count} {Labels.Plural(allRules.Count, "правило", "правила", "правил")}, все в порядке.");
         CalmRules = allRules.Count.ToString();
         CalmTargets = overview.TargetsTotal.ToString();
         var last = events.Where(e => !e.Open).OrderByDescending(e => e.End).FirstOrDefault();
-        LastEnded = last is null ? null : $"Последний алерт закончился {Labels.ShortDate(last.End)}, {Labels.Time(last.End)}";
+        LastEnded = last is null ? null : Tr($"Последний алерт закончился {Labels.ShortDate(last.End)}, {Labels.Time(last.End)}");
         LastEndedRule = last is null ? null : RuleName(last.Rule);
 
         BuildHistory();
@@ -261,18 +261,19 @@ public sealed partial class AlertsViewModel : ScreenViewModel
 
     string RuleName(string rule) => ruleText.TryGetValue(rule, out var text) && text.Length > 0 ? text : rule;
 
-    /* Код сервера, к которому относится цель: из метки server или адреса «dorm:9100» */
-    string? ServerOf(string target, IReadOnlyDictionary<string, string>? labels = null)
+    /* Код сервера, к которому относится цель: его назвал API, иначе - из метки server или адреса «web:9100» */
+    string? ServerOf(string target, IReadOnlyDictionary<string, string>? labels = null, string? known = null)
     {
+        if (known is not null && servers.ContainsKey(known)) return known;
         if (labels is not null && labels.TryGetValue("server", out var s) && servers.ContainsKey(s)) return s;
         var host = target.Split(':', 2)[0];
-        return servers.ContainsKey(host) ? host : null;
+        return servers.ContainsKey(host) ? host : ServerCodes.From(target) is { } code && servers.ContainsKey(code) ? code : null;
     }
 
     ActiveAlert Card(AlertStatus a, DateTimeOffset at)
     {
-        var server = ServerOf(a.Target, a.Labels);
-        var since = $"с {Labels.SinceText(a.Since, at)} · {Labels.Duration(at - a.Since)}";
+        var server = ServerOf(a.Target, a.Labels, a.Server);
+        var since = Tr($"с {Labels.SinceText(a.Since, at)} · {Labels.Duration(at - a.Since)}");
         return new(a, a.Summary, RuleName(a.Rule), server, server is null ? null : Labels.Code(server), since, a.Rule,
             a.Severity == "critical");
     }
@@ -310,9 +311,9 @@ public sealed partial class AlertsViewModel : ScreenViewModel
         var server = ServerOf(e.Target);
         var name = server is null ? e.Target : $"{servers[server]} · {Labels.Code(server)}";
         var many = list.Count > 1;
-        var duration = many ? $"в сумме {Labels.Duration(minutes)}" : e.Open ? "идёт" : Labels.Duration(minutes);
-        var time = many ? $"последний в {Labels.Time(e.Start)}"
-            : $"{Labels.Time(e.Start)} — {(e.Open ? "сейчас" : Labels.Time(e.End))}";
+        var duration = many ? Tr($"в сумме {Labels.Duration(minutes)}") : e.Open ? Tr("идёт") : Labels.Duration(minutes);
+        var time = many ? Tr($"последний в {Labels.Time(e.Start)}")
+            : $"{Labels.Time(e.Start)} — {(e.Open ? Tr("сейчас") : Labels.Time(e.End))}";
         return new(RuleName(e.Rule), $"{name} · {e.Rule}", duration, time, e.Severity == "critical", list.Count);
     }
 
@@ -325,23 +326,24 @@ public sealed partial class AlertsViewModel : ScreenViewModel
         var shown = query.Length > 0 || ShowAllRules ? found : found.Take(FirstRules).ToList();
         Rules = shown.Select(r => new RuleRow(r.Name, r.Severity == "critical", RuleName(r.Name), Condition(r), r.Hits30Days)).ToList();
         RulesHasMore = shown.Count < found.Count;
-        RulesMoreText = $"Показать все {found.Count}";
+        RulesMoreText = Tr($"Показать все {found.Count}");
     }
 
     static string Condition(AlertRuleStatus r) =>
-        $"{r.Threshold} · {(r.ForSeconds > 0 ? "держится " + Labels.Duration(r.ForSeconds / 60) : "сразу")}";
+        $"{r.Threshold} · {(r.ForSeconds > 0 ? Tr("держится ") + Labels.Duration(r.ForSeconds / 60) : Tr("сразу"))}";
 
     SilenceRow SilenceLine(AlertSilence s, DateTimeOffset at)
     {
         string? Value(params string[] names) => s.Matchers.FirstOrDefault(m => names.Contains(m.Name) && m.Value.Length > 0)?.Value;
         var rule = Value("alertname");
-        var target = Value("server", "instance");
+        /* Метка сервера у каждого своя: не server и не instance - первая, что не о правиле */
+        var target = Value("server", "instance") ?? s.Matchers.FirstOrDefault(m => m.Value.Length > 0 && m.Name is not ("alertname" or "job" or "severity"))?.Value;
         var code = target is null ? null : ServerOf(target);
-        var where = code is not null ? Labels.Code(code) : target ?? "все серверы";
+        var where = code is not null ? Labels.Code(code) : target ?? Tr("все серверы");
         var left = s.EndsAt - at;
-        var until = $"до {Labels.Time(s.EndsAt)} · ещё {Labels.Duration(left)}";
+        var until = Tr($"до {Labels.Time(s.EndsAt)} · ещё {Labels.Duration(left)}");
         var comment = string.IsNullOrWhiteSpace(s.Comment) ? "" : " · " + s.Comment.Trim();
-        return new(Guid.TryParse(s.Id, out var id) ? id : Guid.Empty, $"{rule ?? "Любое правило"} · {where}", until + comment);
+        return new(Guid.TryParse(s.Id, out var id) ? id : Guid.Empty, $"{rule ?? Tr("Любое правило")} · {where}", until + comment);
     }
 
     // ---------- действия ----------
@@ -353,15 +355,15 @@ public sealed partial class AlertsViewModel : ScreenViewModel
         labels.TryAdd("alertname", alert.Rule);
         if (!labels.ContainsKey("instance") && !labels.ContainsKey("server") && !labels.ContainsKey("name"))
             labels["instance"] = alert.Source.Target;
-        await Act(() => Data.CreateSilenceAsync(new("alert", HoursFor(duration), "Заглушено из приложения", labels)), "Заглушка создана");
+        await Act(() => Data.CreateSilenceAsync(new("alert", HoursFor(duration), Tr("Заглушено из приложения"), labels)), Tr("Заглушка создана"));
     }
 
     [RelayCommand]
     void NewSilence(ActiveAlert? alert)
     {
-        var servs = new List<Choice> { new("all", "Все") };
+        var servs = new List<Choice> { new("all", Tr("Все")) };
         servs.AddRange(servers.Keys.Select(k => new Choice(k, Labels.Code(k))));
-        var rules = new List<Choice> { new("any", "Любое правило") };
+        var rules = new List<Choice> { new("any", Tr("Любое правило")) };
         rules.AddRange(allRules.OrderByDescending(r => r.Hits30Days).ThenBy(r => r.Name, StringComparer.CurrentCulture)
             .Select(r => new Choice(r.Name, r.Name)));
         var form = new SilenceForm(servs, rules, CreateSilenceAsync, () => Form = null);
@@ -384,21 +386,21 @@ public sealed partial class AlertsViewModel : ScreenViewModel
         if (Form is not { } form) return;
         var server = form.Servers[form.ServerIndex].Key;
         var rule = form.Rules[form.RuleIndex].Key;
-        if (server == "all" && rule == "any") { form.Error = "Выберите сервер или правило."; return; }
-        if (server != "all" && rule != "any") { form.Error = "Заглушка действует на сервер или на правило — выберите что-то одно."; return; }
-        if (string.IsNullOrWhiteSpace(form.Reason)) { form.Error = "Напишите причину, например «обновление dorm»."; return; }
+        if (server == "all" && rule == "any") { form.Error = Tr("Выберите сервер или правило."); return; }
+        if (server != "all" && rule != "any") { form.Error = Tr("Заглушка действует на сервер или на правило — выберите что-то одно."); return; }
+        if (string.IsNullOrWhiteSpace(form.Reason)) { form.Error = Tr("Напишите причину, например «обновление сервера»."); return; }
         form.Error = null;
         var target = server != "all" ? "node:" + server : "rule:" + rule;
         var hours = HoursFor(form.Durations[form.DurationIndex].Key);
-        if (await Act(() => Data.CreateSilenceAsync(new(target, hours, form.Reason.Trim()), CancellationToken.None), "Заглушка создана"))
+        if (await Act(() => Data.CreateSilenceAsync(new(target, hours, form.Reason.Trim()), CancellationToken.None), Tr("Заглушка создана")))
             Form = null;
         else form.Error = Notice;
     }
 
     public Task ExtendAsync(SilenceRow row, double hours) =>
-        Act(() => Data.ExtendSilenceAsync(row.Id, hours, "Продлено из приложения"), "Заглушка продлена");
+        Act(() => Data.ExtendSilenceAsync(row.Id, hours, Tr("Продлено из приложения")), Tr("Заглушка продлена"));
 
-    public Task RemoveAsync(SilenceRow row) => Act(() => Data.RemoveSilenceAsync(row.Id), "Заглушка снята");
+    public Task RemoveAsync(SilenceRow row) => Act(() => Data.RemoveSilenceAsync(row.Id), Tr("Заглушка снята"));
 
     async Task<bool> Act(Func<Task> action, string done)
     {

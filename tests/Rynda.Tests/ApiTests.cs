@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Rynda.Tests;
 
-public sealed class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class ApiTests(WebApplicationFactory<Rynda.Api.Data.RyndaDb> factory) : IClassFixture<WebApplicationFactory<Rynda.Api.Data.RyndaDb>>
 {
     readonly HttpClient http = factory.CreateClient();
 

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Отправка в Firebase и язык посредника: общие у сервера Rynda и у посредника (Rynda.Relay). Без пакетов: посредник
+       собирается в машинный код (AOT), и лишнее в него не берём -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rynda.Tests" />
+  </ItemGroup>
+</Project>

@@ -40,11 +40,11 @@ public partial class StatePill : UserControl
         var pill = this.FindControl<Border>("Pill")!;
         pill.Classes.Set("bad", State == ConnectionState.Problem);
         pill.Classes.Set("off", State == ConnectionState.Offline);
-        this.FindControl<TextBlock>("Label")!.Text = IsSnapshot ? "Снимок" : IsDemo ? "Демо" : State switch
+        this.FindControl<TextBlock>("Label")!.Text = IsSnapshot ? Tr("Снимок") : IsDemo ? Tr("Демо") : State switch
         {
-            ConnectionState.Problem => "Есть сбой",
-            ConnectionState.Offline => "Нет связи",
-            _ => "В сети",
+            ConnectionState.Problem => Tr("Есть сбой"),
+            ConnectionState.Offline => Tr("Нет связи"),
+            _ => Tr("В сети"),
         };
     }
 }

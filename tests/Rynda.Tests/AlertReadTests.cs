@@ -53,7 +53,7 @@ public sealed class AlertReadTests
             }
         })) { BaseAddress = new Uri("https://prom.example/") };
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), am, cache, new FixedClock());
+        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), am, cache, new FixedClock(), Layouts(cache));
 
         var overview = await read.OverviewAsync(Ct);
 
@@ -79,6 +79,7 @@ public sealed class AlertReadTests
             var uri = request.RequestUri!;
             if (uri.AbsolutePath.EndsWith("/query", StringComparison.Ordinal))
                 return HistoryMetadata(uri, 60, 60);
+            if (uri.AbsolutePath.EndsWith("/rules", StringComparison.Ordinal)) return Json("""{"status":"success","data":{"groups":[]}}""");
             Assert.EndsWith("/query_range", uri.AbsolutePath);
             var args = System.Web.HttpUtility.ParseQueryString(uri.Query);
             Assert.Equal("60", args["step"]);
@@ -102,7 +103,7 @@ public sealed class AlertReadTests
         using var cache = new MemoryCache(new MemoryCacheOptions());
         using var client = new HttpClient(prom) { BaseAddress = new Uri("https://prom.example/") };
         var read = new AlertReadService(new ClientFactory(client), Options.Create(new PrometheusOptions()),
-            null!, cache, new FixedClock());
+            null!, cache, new FixedClock(), Layouts(cache));
 
         var history = await read.HistoryAsync(60, Ct);
 
@@ -151,7 +152,7 @@ public sealed class AlertReadTests
                 HistorySeries("dorm", last - 480, last - 420, last - 180, last - 120),
                 HistorySeries(null, last - 480, last - 420, last - 180, last - 120, observedQuietMinute ? last - 60 : last - 120));
         })) { BaseAddress = new Uri("https://prom.example/") };
-        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), null!, cache, new FixedClock());
+        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), null!, cache, new FixedClock(), Layouts(cache));
 
         var history = await read.HistoryAsync(30, Ct);
         var episode = Assert.Single(history.Events);
@@ -196,7 +197,7 @@ public sealed class AlertReadTests
             var firing = covered.SkipLast(1).Where((_, i) => i % evaluationMinutes < lookbackMinutes).ToArray();
             return HistoryResult(HistorySeries("dorm", firing), HistorySeries(null, covered));
         })) { BaseAddress = new Uri("https://prom.example/") };
-        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), null!, cache, new FixedClock());
+        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), null!, cache, new FixedClock(), Layouts(cache));
 
         var history = await read.HistoryAsync(30, Ct);
         var episode = Assert.Single(history.Events);
@@ -206,6 +207,60 @@ public sealed class AlertReadTests
         Assert.Equal(!intervalSeconds.HasValue, episode.HasGaps);
         Assert.Equal(intervalSeconds.HasValue, history.MissingMinutes.HasValue);
         Assert.Equal(1, Assert.Single((await read.RulesAsync(Ct)).Rules).Hits30Days);
+    }
+
+    /* Пояснения правил не прочитались: прежние годятся, а без них история не показывается с чужими сбоями */
+    [Fact]
+    public async Task Unreadable_rule_notes_do_not_move_events_to_another_service()
+    {
+        var last = Now.ToUnixTimeSeconds();
+        var broken = false;
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        using var prom = new HttpClient(new FakeHttp((request, _) =>
+        {
+            var uri = request.RequestUri!;
+            var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+            if (uri.AbsolutePath.EndsWith("/rules", StringComparison.Ordinal))
+                return broken ? Json("{}", HttpStatusCode.ServiceUnavailable)
+                    : Json("""{"status":"success","data":{"groups":[{"rules":[{"type":"alerting","name":"TargetDown","annotations":{"rynda_service":"Копия"}}]}]}}""");
+            if (uri.AbsolutePath.EndsWith("/query", StringComparison.Ordinal))
+                return HistoryMetadata(uri, query["query"]!.Contains("[7d]", StringComparison.Ordinal) ? 7 : 30, 60);
+            return long.Parse(query["end"]!) != last ? HistoryResult() : HistoryResult(HistorySeries("web", last - 60), HistorySeries(null, last - 60, last));
+        })) { BaseAddress = new Uri("https://prom.example/") };
+        var read = new AlertReadService(new ClientFactory(prom), Options.Create(new PrometheusOptions()), null!, cache, new FixedClock(), Layouts(cache));
+
+        broken = true;
+        await Assert.ThrowsAsync<PrometheusUnavailableException>(() => read.HistoryAsync(30, Ct));
+        broken = false;
+        Assert.Equal("other:Копия", Assert.Single((await read.HistoryAsync(30, Ct)).Events).Item);
+        broken = true;
+        var later = await read.HistoryAsync(7, Ct);
+        Assert.True(later.ItemsKnown);
+        Assert.Equal("other:Копия", Assert.Single(later.Events).Item);
+    }
+
+    /* По http - без токена куда угодно (домашняя сеть), с токеном - только к этому же серверу */
+    [Theory]
+    [InlineData("http://127.0.0.1:9093", null, true)]
+    [InlineData("https://am.example/scope", null, true)]
+    [InlineData("http://am.example", "t", false)]
+    [InlineData("http://localhost.evil.example", "t", false)]
+    [InlineData("http://192.168.1.10:9093", null, true)]
+    [InlineData("https://am.example", "два слова", false)]
+    [InlineData(null, "t", false)]
+    public async Task Alertmanager_address_rules(string? url, string? token, bool allowed)
+    {
+        var asked = 0;
+        using var client = new HttpClient(new FakeHttp((request, _) =>
+        {
+            asked++;
+            Assert.Equal(token, request.Headers.Authorization?.Parameter);
+            return Json("[]");
+        }));
+        var am = new Alertmanager(client, Options.Create(new AlertmanagerOptions { Url = url, Token = token }));
+        if (allowed) Assert.Empty(await AlertReadSource.GetAlertmanagerAlertsAsync(am, Ct));
+        else await Assert.ThrowsAsync<AlertmanagerUnavailableException>(() => AlertReadSource.GetAlertmanagerAlertsAsync(am, Ct));
+        Assert.Equal(allowed ? 1 : 0, asked);
     }
 
     [Fact]
@@ -234,7 +289,7 @@ public sealed class AlertReadTests
     static HttpResponseMessage HistoryMetadata(Uri uri, int days, int? evaluationSeconds)
     {
         var query = System.Web.HttpUtility.ParseQueryString(uri.Query)["query"];
-        if (query == PromQueries.AllUp) return HistoryResult();
+        if (query == PromQueries.AllUp || query!.StartsWith("sum_over_time((count by (job, server) (up)", StringComparison.Ordinal)) return HistoryResult();
         Assert.Equal($$"""max(max_over_time(prometheus_rule_group_interval_seconds{job="prometheus"}[{{days}}d] @ {{Now.ToUnixTimeSeconds()}}))""", query);
         return evaluationSeconds is { } seconds
             ? Json($$$"""{"status":"success","data":{"result":[{"metric":{},"value":[0,"{{{seconds}}}"]}]}}""")
@@ -257,6 +312,13 @@ public sealed class AlertReadTests
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             reply(request, cancellationToken);
+    }
+
+    /* Раскладка Prometheus известна заранее: в этих проверках её узнавать незачем */
+    internal static PromLayouts Layouts(IMemoryCache cache, PromLayout? layout = null)
+    {
+        cache.Set(nameof(PromLayouts), layout ?? PromLayout.Default);
+        return new(null!, Options.Create(new PrometheusOptions()), cache, Microsoft.Extensions.Logging.Abstractions.NullLogger<PromLayouts>.Instance);
     }
 
     internal sealed class ClientFactory(HttpClient client) : IHttpClientFactory

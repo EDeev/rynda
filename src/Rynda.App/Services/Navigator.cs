@@ -1,7 +1,7 @@
 namespace Rynda.App.Services;
 
-/* Разделы приложения; номера клавиш на компьютере — по порядку (1…6) */
-public enum Section { Servers, Services, Sites, Alerts, History, Settings }
+/* Разделы приложения; номера клавиш на компьютере — по порядку (1…7) */
+public enum Section { Servers, Services, Sites, Bases, Alerts, History, Settings }
 
 /* Как сменилась страница: от этого зависит анимация (вперёд и назад — сдвиг с прозрачностью, между разделами — плавная смена) */
 public enum NavigationKind { Switch, Forward, Back, Expand, Collapse }

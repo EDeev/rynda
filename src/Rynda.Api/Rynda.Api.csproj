@@ -1,23 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- API Rynda на dorm: шлюз к Prometheus и Alertmanager, каталог, алерты; публикуется как panel.deev.su/rynda/api/ (#14).
-       На dorm — служба systemd на хосте (база rynda пускает только с localhost, #9), сборка самодостаточная: .NET на dorm
-       не ставим -->
+  <!-- API Rynda: шлюз к Prometheus и Alertmanager, каталог, алерты. Работает службой systemd рядом со своей базой;
+       сборка самодостаточная: .NET на сервер ставить не нужно -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>rynda-api</AssemblyName>
     <RootNamespace>Rynda.Api</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- dorm слабый: обычный сборщик мусора, а не серверный (тот держит по куче на ядро и занимает в разы больше) -->
+    <!-- Сервер может быть слабым: обычный сборщик мусора, а не серверный (тот держит по куче на ядро и занимает в разы больше) -->
     <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Rynda.Config\Rynda.Config.csproj" />
     <ProjectReference Include="..\Rynda.Core\Rynda.Core.csproj" />
+    <ProjectReference Include="..\Rynda.Push\Rynda.Push.csproj" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="MySqlConnector" />
+    <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
     <!-- явно: иначе Npgsql тянет EF Core 10.0.4, а Design — 10.0.14, и тесты получают разные версии -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
-    <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -25,5 +27,9 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Rynda.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Tr("...") - текст для человека: по-русски или по словарю Rynda.Core/Lang/en.json -->
+    <Using Include="Rynda.Core.L" Static="true" />
   </ItemGroup>
 </Project>

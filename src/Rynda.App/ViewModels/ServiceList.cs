@@ -48,12 +48,12 @@ public static class ServiceList
     /* Число элементов под каждый вид фильтра (при выбранном сервере счётчики не меняются — как в макете) */
     public static int Count(IEnumerable<UptimeItem> items, ServiceFilter kind) => items.Count(i => Matches(i, kind, "all"));
 
-    /* Группы: по серверам (в порядке списка серверов), затем «Сайты», затем «Прочее». Внутри — упавшие сверху, потом по имени */
+    /* Группы: по серверам (в порядке списка серверов), затем службы и порты без сервера, «Сайты» и «Прочее». Внутри — упавшие сверху, потом по имени */
     public static List<ServiceGroup> Group(IEnumerable<UptimeItem> items, IReadOnlyList<ServerStatus> servers, Func<UptimeItem, ServiceRow> row)
     {
         var list = items.ToList();
         var codes = servers.Select(s => s.Id).ToList();
-        foreach (var c in list.Where(i => i.Kind == UptimeKind.Service).Select(i => i.Group))
+        foreach (var c in list.Where(i => i.Kind == UptimeKind.Service).Select(i => i.Server).OfType<string>())
             if (!codes.Contains(c)) codes.Add(c);
 
         var groups = new List<ServiceGroup>();
@@ -66,10 +66,13 @@ public static class ServiceList
         {
             var title = servers.FirstOrDefault(s => s.Id == code)?.Title;
             Add(title is null ? code.ToUpperInvariant() : $"{code.ToUpperInvariant()} · {title}", null,
-                list.Where(i => i.Kind == UptimeKind.Service && i.Group == code));
+                list.Where(i => i.Kind == UptimeKind.Service && i.Server == code));
         }
-        Add("Сайты", null, list.Where(i => i.Kind == UptimeKind.Site));
-        Add("Прочее", "проверки и цели, которых нет в текущем списке", list.Where(i => i.Kind == UptimeKind.Other));
+        Add(Tr("Без сервера"), null, list.Where(i => i.Kind == UptimeKind.Service && i.Group == "none"));
+        Add(Tr("Базы"), null, list.Where(i => i.Kind == UptimeKind.Service && i.Group == "bases"));
+        Add(Tr("Порты и адреса"), null, list.Where(i => i.Kind == UptimeKind.Service && i.Group == "ports"));
+        Add(Tr("Сайты"), null, list.Where(i => i.Kind == UptimeKind.Site));
+        Add(Tr("Прочее"), Tr("проверки и цели, которых нет в текущем списке"), list.Where(i => i.Kind == UptimeKind.Other));
         return groups;
     }
 }

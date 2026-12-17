@@ -58,6 +58,13 @@ sealed class FakePrometheus : HttpMessageHandler
         if (q == PromQueries.PrometheusUptime && !Override.ContainsKey(q))
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(
                 """{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1794394422,"86400"]}]}}""", Encoding.UTF8, "application/json") });
+        /* Имена заданий - обычные, как в снимке */
+        string[]? jobs = q == PromLayouts.Nodes || q == PromLayouts.NodesWithServer ? ["node_spb"] : q == PromLayouts.WebProbes ? ["blackbox_http"]
+            : q == PromLayouts.AllProbes ? ["blackbox_http", "blackbox_ssh"] : q == PromLayouts.Selfs ? ["prometheus"] : null;
+        if (jobs is not null && !Override.ContainsKey(q))
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(
+                $$$"""{"status":"success","data":{"resultType":"vector","result":[{{{string.Join(",", jobs.Select(j =>
+                    $$"""{"metric":{"job":"{{j}}"},"value":[1794394422,"1"]}"""))}}}]}}""", Encoding.UTF8, "application/json") });
         string body;
         if (req.RequestUri.AbsolutePath.EndsWith("query_range"))
         {

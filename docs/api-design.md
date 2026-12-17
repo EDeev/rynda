@@ -70,7 +70,10 @@ Rynda.Api ◀──читает алерты и управляет заглуш�
 | `POST /catalog/items` · `PATCH /catalog/items/{id}` · `DELETE /catalog/items/{id}?version=<версия>` | создание, изменение и удаление ссылок | #12 |
 | `POST /catalog/groups` · `PATCH /catalog/groups/{id}` · `DELETE /catalog/groups/{id}?version=<версия>` | создание, изменение и удаление разделов | #12 |
 | `GET /settings` · `PATCH /settings` | общие настройки (тема, тихие часы, день и час сводки) | #23 |
-| `PUT /devices/current/push` | регистрация FCM для текущего Android-устройства. Пропущенные `firing` и `resolved` сохраняют прежние значения, изначально оба включены. Значение `fcmToken: null` снимает регистрацию. Ответ 204 | #13, #21 |
+| `PUT /devices/current/push` | регистрация FCM для текущего Android-устройства. Пропущенные `firing` и `resolved` сохраняют прежние значения, изначально оба включены. `key` - 32 байта в base64, ключ закрытого текста (с 2.0). Значение `fcmToken: null` снимает регистрацию. Ответ 204 | #13, #21 |
+| `GET /settings/push` · `PUT /settings/push` `{relay}` | как уведомления уходят на телефон: `direct` (свой Firebase), `relay` (через сервис Rynda) или `off`, и почему не ушло последнее | 2.0 |
+| `POST /settings/push/test` | пробное уведомление на этот телефон; `problem: null` - ушло | 2.0 |
+| `POST /auth/pair/check` · `POST /auth/pair` | подключение по коду из `rynda-setup` | 2.0 |
 | `GET /notifications/{id}` | содержимое уведомления по токену устройства. Доступно в течение 15 минут устройству с действующей регистрацией FCM, для которого создана доставка и чьи текущие настройки разрешают этот тип события. Для остальных запросов с действующим токеном устройства ответ 404 | #13, #21 |
 | `/hub` (SignalR) | подключение по токену устройства, событие `alert` для открытых клиентов | #13, #21 |
 
@@ -149,6 +152,24 @@ Rynda.Api ◀──читает алерты и управляет заглуш�
 сервер возвращает HTTP 409 с кодом `incident_changed`, после чего чтение можно начать сначала.
 Прежние ссылки на инциденты, объединённые после нового наблюдения, открывают общую карточку.
 
+### Наблюдаемое (2.0)
+
+Вид записи: `site`, `port`, `server` или `database`. Пароль базы принимается в поле `password` и никогда не возвращается, вместо него
+`hasPassword`. Сохранённый пароль не отправляется на новый адрес, с другим именем и с более слабым шифрованием: API отвечает 400
+`password_needed`.
+
+| Метод | Что делает |
+| --- | --- |
+| `GET /watches` | Добавленные сайты, порты и серверы, итог последней проверки, спрашивает ли Prometheus список целей |
+| `POST /watches/check` | Проверка до сохранения по шагам: адрес, порт, сертификат, страница |
+| `POST /watches`, `PATCH /watches/{id}`, `DELETE /watches/{id}?version=` | Добавить, изменить, убрать. Запись из `rynda.yml` отвечает 409 `managed_by_file` |
+| `GET /watches/export` | Всё добавленное в виде `rynda.yml` |
+| `GET /watches/{id}/series?metric=&range=` | График проверки: `time` (время ответа, мс) или `connections` (соединения базы) |
+| `GET /watches/source?target=` | С какого адреса Rynda приходит к этой цели: для команды, которая создаёт пользователя базы |
+| `GET /settings/prometheus` | Связь с Prometheus для настроек приложения |
+| `GET /prometheus/targets` | Список целей для Prometheus (HTTP service discovery), вход по отдельному токену |
+| `GET /prometheus/probe/{id}` | Результат проверки одной записи с именами показателей `blackbox_exporter`. Без токена: номер записи известен только из списка целей |
+
 ## 4. Схема PostgreSQL (база `rynda` на dorm)
 
 | Таблица | Поля (главное) | Зачем |
@@ -157,6 +178,7 @@ Rynda.Api ◀──читает алерты и управляет заглуш�
 | `catalog_groups` | `id` uuid, `code`, `title`, `sort`, `version`, `change_seq`, `updated_at`, `deleted_at`, `create_fingerprint` | разделы каталога со стабильными кодами |
 | `catalog_items` | `id` uuid, `group_id`, `title`, `url`, `note`, `tags` text[], `sort`, `check_kind`, `check_target`, `version`, `change_seq`, `updated_at`, `deleted_at`, `create_fingerprint` | 31 ссылка из действующей панели при начальной загрузке |
 | `catalog_clock` | `id`, `cursor` | одна строка со счётчиком ревизий каталога |
+| `watches` | `id`, `kind` (site, port, server), `title`, `target`, `status`, `word`, `every_seconds`, `server`, `managed`, `version` | за чем следит сама Rynda; `managed` значит запись из `rynda.yml` |
 | `alert_events` | `id`, `fingerprint`, `alertname`, `server`, `service`, `severity`, `status` (firing/resolved), `starts_at`, `ends_at`, `received_at`, `labels` jsonb | каждое «Проблема» и «В норме» из Alertmanager, без повторов (уникальность по `fingerprint` + `starts_at` + `status`) |
 | `incidents` | `id`, `key`, `title`, `server`, `service`, `started_at`, `resolved_at`, `confirmed_at`, `flaps`, `merged_into_id` | история сбоя и повторов. После подтверждённого объединения прежний идентификатор ведёт к общей карточке |
 | `incident_events` | `incident_id`, `alert_event_id` | какие события в инциденте; событие — в одном инциденте; удаление инцидента со связями запрещено (история — навсегда) |
@@ -210,6 +232,9 @@ Rynda.Api ◀──читает алерты и управляет заглуш�
 - В тихие часы событие содержит `silent: true` для показа без звука. Начальные параметры задаются в
   `Notifications__QuietHours__Start`, `Notifications__QuietHours__End` (формат `HH:mm`) и
   `Notifications__QuietHours__TimeZone` (часовой пояс IANA), пока нет значения `quietHours` в таблице `settings`.
+- С версии 2.0 текст едет внутри уведомления в закрытом виде (`PushEnvelope`, AES-256-GCM ключом телефона). Номер события
+  остаётся для приложений старше 2.0 и на случай, если текст не открылся. Без своего Firebase сервер отправляет через посредника,
+  его описание в `packaging/relay/README.md`.
 - Для рабочей доставки FCM нужны `Firebase__ProjectId` и `Firebase__ServiceAccountFile` с абсолютным путём к
   закрытому файлу учётных данных на сервере. Получение уведомлений на телефоне проверяется отдельно в #21.
 

@@ -28,7 +28,7 @@ public partial class AlertsView : UserControl
     {
         if (Model is not { } model || sender is not Button { DataContext: SilenceRow row } button) return;
         var menu = new MenuFlyout();
-        foreach (var (label, hours) in new[] { ("на 1 час", 1.0), ("на 4 часа", 4.0), ("на сутки", 24.0) })
+        foreach (var (label, hours) in new[] { (Tr("на 1 час"), 1.0), (Tr("на 4 часа"), 4.0), (Tr("на сутки"), 24.0) })
         {
             var item = new MenuItem { Header = label };
             item.Click += async (_, _) => await model.ExtendAsync(row, hours);

@@ -15,7 +15,7 @@ public static class Problems
     public static Task WriteAsync(HttpContext http, int status, string code, string title, string detail) =>
         Of(status, code, title, detail).ExecuteAsync(http);
 
-    public static IResult BadRequest(string detail) => Of(400, "invalid_request", "Неверный запрос", detail);
+    public static IResult BadRequest(string detail) => Of(400, "invalid_request", Tr("Неверный запрос"), detail);
 
     internal static IResult AlertmanagerUnavailable(string detail, IReadOnlyList<string>? confirmedIds = null)
     {
@@ -25,7 +25,7 @@ public static class Problems
             extensions["confirmedIds"] = confirmedIds;
             extensions["outcomeUnknown"] = true;
         }
-        return Results.Problem(statusCode: 503, title: "Alertmanager недоступен", detail: detail, extensions: extensions);
+        return Results.Problem(statusCode: 503, title: Tr("Alertmanager недоступен"), detail: detail, extensions: extensions);
     }
 
     /* Ответы, которые пишет сам ASP.NET (неверное тело, неизвестный адрес, не тот метод), — тоже с кодом и по-русски */
@@ -35,11 +35,11 @@ public static class Problems
         if (p.Extensions.ContainsKey("code")) return;
         (p.Extensions["code"], p.Title, p.Detail) = p.Status switch
         {
-            400 => ("invalid_request", "Неверный запрос", "Тело запроса не разобрано: нужен JSON с полями метода."),
-            404 => ("not_found", "Не найдено", "Такого адреса в API нет."),
-            405 => ("method_not_allowed", "Метод не подходит", "У этого адреса нет такого метода."),
-            413 => ("too_large", "Слишком большой запрос", "Запрос больше допустимого."),
-            415 => ("unsupported_media_type", "Неверный формат", "Тело запроса — JSON (Content-Type: application/json)."),
+            400 => ("invalid_request", Tr("Неверный запрос"), Tr("Тело запроса не разобрано: нужен JSON с полями метода.")),
+            404 => ("not_found", Tr("Не найдено"), Tr("Такого адреса в API нет.")),
+            405 => ("method_not_allowed", Tr("Метод не подходит"), Tr("У этого адреса нет такого метода.")),
+            413 => ("too_large", Tr("Слишком большой запрос"), Tr("Запрос больше допустимого.")),
+            415 => ("unsupported_media_type", Tr("Неверный формат"), Tr("Тело запроса — JSON (Content-Type: application/json).")),
             _ => ("error", p.Title, p.Detail),
         };
     }
@@ -56,7 +56,7 @@ public static class Problems
 }
 
 /* Исключения → ответ:
-   - нет связи с базой (dorm перегружен, PostgreSQL перезапускается, база недоступна) — 503 «попробуйте позже», а не
+   - нет связи с базой (сервер перегружен, PostgreSQL перезапускается, база недоступна) — 503 «попробуйте позже», а не
      401: приложение не должно решить, что токен плохой, и выкинуть владельца из входа;
    - конфликт версий (правку сделали на другом устройстве) — 409;
    - неверное тело запроса — 400;
@@ -70,47 +70,47 @@ public sealed class ErrorHandler(ILogger<ErrorHandler> log) : IExceptionHandler
         if (ex is OperationCanceledException && http.RequestAborted.IsCancellationRequested) return true;
         if (ex is BadHttpRequestException { StatusCode: 413 })
         {
-            await Problems.WriteAsync(http, 413, "too_large", "Слишком большой запрос", "Тело запроса больше 64 КБ.");
+            await Problems.WriteAsync(http, 413, "too_large", Tr("Слишком большой запрос"), Tr("Тело запроса больше 64 КБ."));
             return true;
         }
         if (ex is BadHttpRequestException bad)
         {
-            await Problems.WriteAsync(http, bad.StatusCode, "invalid_request", "Неверный запрос",
-                "Тело запроса не разобрано: нужен JSON с полями метода.");
+            await Problems.WriteAsync(http, bad.StatusCode, "invalid_request", Tr("Неверный запрос"),
+                Tr("Тело запроса не разобрано: нужен JSON с полями метода."));
             return true;
         }
         if (ex is Alerts.AlertmanagerUnavailableException)
         {
             log.LogWarning("Alertmanager недоступен при обращении к {Path}", http.Request.Path);
             var detail = HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method)
-                ? "Alertmanager не ответил корректно. Обновите данные через минуту."
-                : "Результат изменения неизвестен. Проверьте список заглушек перед повторной попыткой.";
+                ? Tr("Alertmanager не ответил корректно. Обновите данные через минуту.")
+                : Tr("Результат изменения неизвестен. Проверьте список заглушек перед повторной попыткой.");
             await Problems.AlertmanagerUnavailable(detail).ExecuteAsync(http);
             return true;
         }
         if (ex is Metrics.PrometheusUnavailableException pu)
         {
             log.LogWarning("Prometheus недоступен: {Message}", pu.Message);
-            await Problems.WriteAsync(http, 502, "prometheus_unavailable", "Мониторинг недоступен",
-                "Prometheus на SPB не ответил — попробуйте через минуту. Приложение показывает последние сохранённые данные.");
+            await Problems.WriteAsync(http, 502, "prometheus_unavailable", Tr("Мониторинг недоступен"),
+                Tr("Prometheus не ответил — попробуйте через минуту. Приложение показывает последние сохранённые данные."));
             return true;
         }
         if (IsDatabaseDown(ex))
         {
             log.LogWarning(ex, "База недоступна: {Path}", http.Request.Path);
-            await Problems.WriteAsync(http, 503, "db_unavailable", "База недоступна",
-                "API не достучался до своей базы — попробуйте через минуту. Приложение показывает последние сохранённые данные.");
+            await Problems.WriteAsync(http, 503, "db_unavailable", Tr("База недоступна"),
+                Tr("API не достучался до своей базы — попробуйте через минуту. Приложение показывает последние сохранённые данные."));
             return true;
         }
         if (ex is DbUpdateConcurrencyException)
         {
-            await Problems.WriteAsync(http, 409, "conflict", "Изменено на другом устройстве",
-                "Запись успели изменить с другого устройства — обновите данные и повторите.");
+            await Problems.WriteAsync(http, 409, "conflict", Tr("Изменено на другом устройстве"),
+                Tr("Запись успели изменить с другого устройства — обновите данные и повторите."));
             return true;
         }
         log.LogError(ex, "Ошибка API: {Method} {Path}", http.Request.Method, http.Request.Path);
-        await Problems.WriteAsync(http, 500, "internal", "Внутренняя ошибка API",
-            "Что-то пошло не так на стороне API — подробности в журнале службы rynda-api на dorm.");
+        await Problems.WriteAsync(http, 500, "internal", Tr("Внутренняя ошибка API"),
+            Tr("Что-то пошло не так на стороне API — подробности в журнале службы rynda-api на сервере."));
         return true;
     }
 

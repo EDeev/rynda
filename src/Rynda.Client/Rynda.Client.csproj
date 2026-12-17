@@ -8,4 +8,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Tr("...") - текст для человека: по-русски или по словарю Rynda.Core/Lang/en.json -->
+    <Using Include="Rynda.Core.L" Static="true" />
+  </ItemGroup>
 </Project>

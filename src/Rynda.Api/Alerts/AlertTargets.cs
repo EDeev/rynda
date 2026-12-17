@@ -9,10 +9,15 @@ internal sealed class AlertTargets
     readonly IReadOnlyList<PromSample> samples;
     readonly Dictionary<string, string> nodesByHost;
 
-    public AlertTargets(IReadOnlyList<PromSample> samples)
+    readonly PromLayout layout;
+    readonly string? home;      // сервер, на котором работает сам Prometheus
+
+    public AlertTargets(IReadOnlyList<PromSample> samples, PromLayout? layout = null, string? home = null)
     {
         this.samples = samples;
-        var nodeTargets = samples.Where(s => s.Labels.GetValueOrDefault("job", "").StartsWith("node_", StringComparison.Ordinal))
+        this.layout = layout ?? PromLayout.Default;
+        this.home = home;
+        var nodeTargets = samples.Where(s => this.layout.IsNode(s.Labels.GetValueOrDefault("job", "")))
             .Select(s => (Node: s.Labels.GetValueOrDefault("server", ""),
                 Host: Address(s.Labels.GetValueOrDefault("instance", "")).Host))
             .Where(t => ServerCodes.IsValid(t.Node)).ToArray();
@@ -27,14 +32,33 @@ internal sealed class AlertTargets
     public IReadOnlyList<string> Nodes { get; }
     public IReadOnlyList<string> Instances { get; }
 
-    public IEnumerable<string> UnlabelledInstances(string node) => samples.Where(s => string.IsNullOrEmpty(s.Labels.GetValueOrDefault("server")))
-        .Select(s => s.Labels.GetValueOrDefault("instance", ""))
-        .Where(s => s.Length != 0 && nodesByHost.GetValueOrDefault(Address(s).Host) == node)
-        .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+    /* Чем отличить алерты этого сервера: по его метке как она есть в Prometheus, а у целей без неё - по адресу */
+    public IReadOnlyList<IReadOnlyDictionary<string, string>> LabelsOf(string node)
+    {
+        var label = layout.ServerLabel;
+        string Own(PromSample s) => s.Labels.GetValueOrDefault(label, "");
+        IEnumerable<string> Sorted(IEnumerable<string> values) => values.Where(v => v.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+        var here = samples.Where(s => NodeOf(s.Labels.GetValueOrDefault("instance", "")) == node);
+        /* Серверы различаются самим адресом: это все цели на нём */
+        if (label == "instance") return Sorted(here.Concat(samples.Where(s => layout.ServerOf(s.Labels) == node)).Select(Own)).Select(v => Labels(("instance", v))).ToArray();
+        var named = label == "server" ? [node] : Sorted(samples.Where(s => layout.ServerOf(s.Labels) == node).Select(Own));
+        return [.. named.Select(v => Labels((label, v))),
+            .. Sorted(here.Where(s => Own(s).Length == 0).Select(s => s.Labels.GetValueOrDefault("instance", ""))).Select(v => Labels(("instance", v), (label, "")))];
+
+        static IReadOnlyDictionary<string, string> Labels(params (string Name, string Value)[] pairs) => pairs.ToDictionary(p => p.Name, p => p.Value);
+    }
+
+    /* О каком сервере этот набор меток; null - не о сервере или не узнать */
+    public string? ServerOf(IReadOnlyDictionary<string, string> labels)
+    {
+        var instance = labels.GetValueOrDefault("instance", "");
+        if (layout.ServerLabel != "instance" && layout.ServerOf(labels) is { } named) return named;
+        return IsWebAddress(instance) ? null : NodeOf(instance);
+    }
 
     public string Display(IReadOnlyDictionary<string, string> labels)
     {
-        var server = labels.GetValueOrDefault("server", "");
+        var server = layout.ServerOf(labels) ?? "";
         if (labels.GetValueOrDefault("name") is { Length: > 0 } name)
             return server.Length > 0 ? $"{server} · {name}" : name;
         if (labels.GetValueOrDefault("instance") is not { Length: > 0 } instance)
@@ -43,11 +67,13 @@ internal sealed class AlertTargets
             return (url.Authority + url.PathAndQuery).TrimEnd('/');
         var (host, port) = Address(instance);
         var node = nodesByHost.GetValueOrDefault(host);
-        if (node is null && (host == "localhost" || host == "127.0.0.1") && server is "" or "spb") node = "spb";
+        if (node is null && home is not null && (host == "localhost" || host == "127.0.0.1") && (server.Length == 0 || server == home)) node = home;
         if (node is null) return instance;
         if (port.Length == 0) return node;
-        return port == "31415" ? $"{node}:{port} (SSH)" : $"{node}:{port}";
+        return TargetIds.IsSsh(labels.GetValueOrDefault("job", ""), instance) ? $"{node}:{port} (SSH)" : $"{node}:{port}";
     }
+
+    public string? NodeOf(string instance) => nodesByHost.GetValueOrDefault(Address(instance).Host);
 
     static bool IsWebAddress(string value) => value.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
         || value.StartsWith("http://", StringComparison.OrdinalIgnoreCase);

@@ -18,7 +18,7 @@ public static class AlertReadSource
         {
             var items = doc.RootElement.EnumerateArray().Select(ReadAlert).ToArray();
             if (items.DistinctBy(a => a.Fingerprint, StringComparer.Ordinal).Count() != items.Length)
-                throw new FormatException("Повторяющийся идентификатор алерта.");
+                throw new FormatException(Tr("Повторяющийся идентификатор алерта."));
             return items;
         });
     }
@@ -46,14 +46,25 @@ public static class AlertReadSource
             .Where(r => StringField(r, "type") == "alerting").Select(ReadRule).ToArray());
     }
 
+    /* Правило - служба, за которой оно следит (пояснение rynda_service) */
+    internal static async Task<IReadOnlyDictionary<string, string>> RuleServicesAsync(PrometheusClient prom, CancellationToken ct)
+    {
+        using var doc = await prom.GetAsync("api/v1/rules?type=alert", ct);
+        return PrometheusClient.Parse(() => doc.RootElement.GetProperty("data").GetProperty("groups").EnumerateArray()
+            .SelectMany(g => g.GetProperty("rules").EnumerateArray()).Where(r => StringField(r, "type") == "alerting")
+            .Select(r => (Name: StringField(r, "name"), Service: OptionalStringMap(r, "annotations")?.GetValueOrDefault("rynda_service")))
+            .Where(r => !string.IsNullOrWhiteSpace(r.Service)).DistinctBy(r => r.Name, StringComparer.Ordinal)
+            .ToDictionary(r => r.Name, r => r.Service!, StringComparer.Ordinal));
+    }
+
     internal static AlertSilence ReadSilence(JsonElement item)
     {
         var state = StringField(item.GetProperty("status"), "state");
-        if (state is not ("active" or "pending" or "expired")) throw new FormatException("Неизвестное состояние заглушки.");
+        if (state is not ("active" or "pending" or "expired")) throw new FormatException(Tr("Неизвестное состояние заглушки."));
         var matchers = item.GetProperty("matchers").EnumerateArray().Select(m => new SilenceMatcher(StringField(m, "name"),
-            m.GetProperty("value").GetString() ?? throw new FormatException("Нет значения метки заглушки."),
+            m.GetProperty("value").GetString() ?? throw new FormatException(Tr("Нет значения метки заглушки.")),
             m.GetProperty("isRegex").GetBoolean(), !m.TryGetProperty("isEqual", out var equal) || equal.GetBoolean())).ToArray();
-        if (matchers.Length == 0) throw new FormatException("Нет меток заглушки.");
+        if (matchers.Length == 0) throw new FormatException(Tr("Нет меток заглушки."));
         return new AlertSilence(Alertmanager.ReadId(item, "id"), matchers, OptionalString(item, "comment") ?? "",
             OptionalString(item, "createdBy") ?? "", item.GetProperty("startsAt").GetDateTimeOffset(),
             item.GetProperty("endsAt").GetDateTimeOffset(), state);
@@ -63,10 +74,10 @@ public static class AlertReadSource
     {
         var status = item.GetProperty("status");
         var state = StringField(status, "state");
-        if (state is not ("active" or "suppressed" or "unprocessed")) throw new FormatException("Неизвестное состояние алерта.");
+        if (state is not ("active" or "suppressed" or "unprocessed")) throw new FormatException(Tr("Неизвестное состояние алерта."));
         var startsAt = item.GetProperty("startsAt").GetDateTimeOffset();
         var endsAt = item.GetProperty("endsAt").GetDateTimeOffset();
-        if (startsAt <= DateTimeOffset.MinValue || endsAt < startsAt) throw new FormatException("Неверный период действия алерта.");
+        if (startsAt <= DateTimeOffset.MinValue || endsAt < startsAt) throw new FormatException(Tr("Неверный период действия алерта."));
         return new AlertmanagerAlert(StringField(item, "fingerprint"), startsAt, endsAt, ReadLabels(item), OptionalStringMap(item, "annotations"),
             new AlertmanagerAlertStatus(state, Strings(status, "silencedBy"), Strings(status, "inhibitedBy")));
     }
@@ -74,10 +85,12 @@ public static class AlertReadSource
     static AlertRuleStatus ReadRule(JsonElement item)
     {
         var name = StringField(item, "name");
-        var (description, threshold) = RuleDescriptions.Get(name) ??
-            (OptionalStringMap(item, "annotations")?.GetValueOrDefault("summary") ?? "", StringField(item, "query"));
+        /* Описание и порог словами - из пояснений самого правила (description, threshold). Нет их - summary и выражение PromQL */
+        var notes = OptionalStringMap(item, "annotations");
+        var description = notes?.GetValueOrDefault("description") ?? notes?.GetValueOrDefault("summary") ?? "";
+        var threshold = notes?.GetValueOrDefault("threshold") ?? OptionalString(item, "query") ?? "";
         var duration = item.TryGetProperty("duration", out var d) ? d.GetDouble() : 0;
-        if (!double.IsFinite(duration) || duration < 0) throw new FormatException("Неверная длительность правила.");
+        if (!double.IsFinite(duration) || duration < 0) throw new FormatException(Tr("Неверная длительность правила."));
         return new AlertRuleStatus(name, OptionalString(item, "state") ?? "inactive", OptionalString(item, "health"),
             OptionalStringMap(item, "labels")?.GetValueOrDefault("severity") ?? "warning", description, threshold, duration, 0);
     }
@@ -85,7 +98,7 @@ public static class AlertReadSource
     static IReadOnlyDictionary<string, string> ReadLabels(JsonElement item)
     {
         var labels = StringMap(item.GetProperty("labels"));
-        if (string.IsNullOrWhiteSpace(labels.GetValueOrDefault("alertname"))) throw new FormatException("Алерт без имени правила.");
+        if (string.IsNullOrWhiteSpace(labels.GetValueOrDefault("alertname"))) throw new FormatException(Tr("Алерт без имени правила."));
         return labels;
     }
 
@@ -93,15 +106,15 @@ public static class AlertReadSource
         item.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null ? StringMap(value) : null;
 
     static IReadOnlyDictionary<string, string> StringMap(JsonElement value) => value.EnumerateObject().ToDictionary(p => p.Name,
-        p => p.Value.GetString() ?? throw new FormatException("Нет значения метки."), StringComparer.Ordinal);
+        p => p.Value.GetString() ?? throw new FormatException(Tr("Нет значения метки.")), StringComparer.Ordinal);
 
     static string StringField(JsonElement item, string name) => item.GetProperty(name).GetString() is { Length: > 0 } value
-        ? value : throw new FormatException("Нет обязательной строки.");
+        ? value : throw new FormatException(Tr("Нет обязательной строки."));
 
     static string? OptionalString(JsonElement item, string name) => item.TryGetProperty(name, out var value) ? value.GetString() : null;
 
     static string[] Strings(JsonElement item, string name) => item.GetProperty(name).EnumerateArray()
-        .Select(value => value.GetString() ?? throw new FormatException("Нет значения идентификатора.")).ToArray();
+        .Select(value => value.GetString() ?? throw new FormatException(Tr("Нет значения идентификатора."))).ToArray();
 }
 
 internal sealed record PrometheusAlert(IReadOnlyDictionary<string, string> Labels, string State, DateTimeOffset ActiveAt,

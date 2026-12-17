@@ -18,13 +18,12 @@ public sealed record UptimeInterval(DateTimeOffset Start, DateTimeOffset End, bo
 public sealed record UptimeDay(DateTimeOffset Start, double DownMinutes, double DegradedMinutes, int Events, DayState State);
 
 /* Сервис, сайт или «Прочее» (то, чего нет в нынешнем списке) с рассчитанной доступностью за окно.
-   Group — код сервера, "sites" или "other". Up — ответ проверки сейчас (для сервисов и сайтов) */
+   Group — код сервера, "ports" (порты и адреса без сервера), "bases" (базы), "none" (служба без сервера), "sites" или "other". Up — ответ проверки сейчас (для сервисов и сайтов) */
 public sealed record UptimeItem(string Key, UptimeKind Kind, string Name, string Sub, string? Server, string Group, string? Url,
     double? ResponseMs, double? CertDaysLeft)
 {
     /* Ответ проверки сейчас: true / false / null (проверки нет); для «Прочего» всегда null */
     public bool? Up { get; init; }
-    public string? InstanceId { get; init; }
     public IReadOnlyList<UptimeDay> Days { get; init; } = [];
     public IReadOnlyList<UptimeInterval> Intervals { get; init; } = [];   // новые сверху
     public double DownMinutes { get; init; }
@@ -68,19 +67,11 @@ public static partial class Uptime
     public const int WindowDays = 30;
     /* Сутки с простоем от 20 минут — красные */
     public const double BadDayMinutes = 20;
-    static readonly TimeSpan Moscow = TimeSpan.FromHours(3);
-    static readonly HashSet<string> DownRules = ["TargetDown", "BlackboxProbeFailed", "HttpBadStatus", "WgEasyDown"];
+    static readonly HashSet<string> DownRules = ["TargetDown", "BlackboxProbeFailed", "HttpBadStatus"];
 
     /* Недоступность: правила из списка, критичные и всё, что кончается на Down; остальное — ухудшение */
     public static bool IsDown(string rule, string severity) =>
         DownRules.Contains(rule) || severity == "critical" || rule.EndsWith("Down", StringComparison.Ordinal);
-
-    /* Начало московских суток, в которые попадает момент t (Москва — UTC+3 без перевода часов) */
-    public static DateTimeOffset MoscowDay(DateTimeOffset t)
-    {
-        var local = t.ToOffset(Moscow);
-        return new DateTimeOffset(local.Year, local.Month, local.Day, 0, 0, 0, Moscow);
-    }
 
     /* Хост сайта вместе с путём без хвостового «/»: ключ сайта и цель его событий */
     public static string HostOf(string url)
@@ -90,45 +81,19 @@ public static partial class Uptime
         return u.Authority + path;
     }
 
-    static readonly Dictionary<string, string> WgMap = new()
-    {
-        ["wg.deev.su"] = "wg-easy", ["prgwg.deev.su"] = "wg-easy-prg", ["sgpwg.deev.su"] = "wg-easy-sgp",
-    };
+    /* Сервер API старше 2.0 не говорит, чьё это событие, и в старых снимках этого тоже нет: сайт узнаём по адресу, остальное -
+       по серверу и порту в цели. Подошло несколько - не угадываем */
+    [GeneratedRegex(@"^([\w.-]+):(\d+)( \(SSH\))?$")] private static partial Regex PortTarget();
+    static readonly Dictionary<string, string> Exporters = new() { ["9100"] = "node", ["9180"] = "caddy", ["9187"] = "postgres" };
 
-    [GeneratedRegex(@"^(\w+):31415 \(SSH\)$")] private static partial Regex SshTarget();
-    [GeneratedRegex(@"^(\w+):9100$")] private static partial Regex NodeTarget();
-    [GeneratedRegex(@"^(\w+):9180$")] private static partial Regex CaddyTarget();
-
-    /* Ключ сервиса или сайта, которому принадлежит событие; не опознанное — "other:<цель>". hosts — хосты сайтов */
-    public static string MapEvent(string rule, string target, ISet<string> hosts)
+    static int? ByTarget(AlertHistoryEvent e, IReadOnlyList<(UptimeItem Item, List<AlertHistoryEvent> Events)> items)
     {
-        if (rule is "VpnEntryDown" or "VpnEntryDownExtra" or "VpnSubscriptionUnavailable") return "remnawave_msk";
-        if (rule == "VpnProbeBroken") return "other:vpnprobe";
-        if (rule == "VpnBotDownloadLinkBroken") return "other:botlinks";
-        if (rule.StartsWith("Davi", StringComparison.Ordinal)) return "davi.deev.su";
-        if (rule.StartsWith("Llmgw", StringComparison.Ordinal)) return "llmgw";
-        if (rule.StartsWith("YDisk", StringComparison.Ordinal)) return "panel";
-        if (rule is "TargetDown" or "WgEasyDown" && WgMap.TryGetValue(target, out var wg)) return wg;
-        if (SshTarget().Match(target) is { Success: true } ssh) return "blackbox_ssh:" + ssh.Groups[1].Value;
-        if (NodeTarget().Match(target) is { Success: true } node) return "node_" + node.Groups[1].Value;
-        if (CaddyTarget().Match(target) is { Success: true } caddy) return "caddy_" + caddy.Groups[1].Value;
-        switch (target)
-        {
-            case "dorm:9187": return "postgresql_dorm";
-            case "dorm:443": return "caddy_dorm";
-            case "msk:3001": return "remnawave_msk";
-            case "git.deev.su:27182": return "blackbox_ssh:git";
-            case "127.0.0.1:9212": return "finance_dorm";
-            case "10.10.0.3:8320": return "llmgw";
-        }
-        return hosts.Contains(target) ? target : "other:" + target;
+        Func<UptimeItem, bool> fits = i => i.Kind == UptimeKind.Site && HostOf(i.Url!) == e.Target;
+        if (PortTarget().Match(e.Target) is { Success: true } m && (m.Groups[3].Success ? "ssh/" : Exporters.GetValueOrDefault(m.Groups[2].Value)) is { } kind)
+            fits = i => i.Server == m.Groups[1].Value && i.Key.StartsWith(kind, StringComparison.Ordinal);
+        var found = Enumerable.Range(0, items.Count).Where(i => fits(items[i].Item)).Take(2).ToList();
+        return found.Count == 1 ? found[0] : null;
     }
-
-    static readonly Dictionary<string, (string Name, string Sub)> OtherNames = new()
-    {
-        ["other:vpnprobe"] = ("Проверка VPN с dorm", "сама проверка, не VPN"),
-        ["other:botlinks"] = ("Ссылки скачивания в боте VPN", "кнопки «Как подключиться»"),
-    };
 
     /* Слияние событий в периоды: обрезка по началу окна, минимум минута, пересекающиеся и соприкасающиеся — в один */
     public static List<UptimeInterval> Merge(IEnumerable<(DateTimeOffset Start, DateTimeOffset End, bool Open, string Rule, bool Gaps)> events,
@@ -165,76 +130,46 @@ public static partial class Uptime
         IReadOnlyCollection<string>? silentServers = null)
     {
         var now = history.To;
-        var d0 = MoscowDay(now).AddDays(-(WindowDays - 1));
-        var dayStarts = Enumerable.Range(0, WindowDays).Select(i => d0.AddDays(i)).ToList();
+        var dayStarts = Enumerable.Range(0, WindowDays).Select(i => LocalClock.DayStart(now, i - WindowDays + 1)).ToList();
+        var d0 = dayStarts[0];
         var silent = silentServers ?? [];
 
         var items = new List<(UptimeItem Item, List<AlertHistoryEvent> Events)>();
-        /* Старый ключ (job / сервер / хост) → экземпляры под ним. Один экземпляр держит старый ключ, несколько — каждый свой Id */
-        var byLegacy = new Dictionary<string, List<int>>();
-        var ids = new HashSet<string>();
-        var extra = new Dictionary<string, int>();   // «Прочее»
-        void Add(string legacy, UptimeItem item)
-        {
-            if (!byLegacy.TryGetValue(legacy, out var list)) byLegacy[legacy] = list = [];
-            list.Add(items.Count);
-            items.Add((item, []));
-        }
+        var byId = new Dictionary<string, int>(StringComparer.Ordinal);   // номер службы или сайта → его место в списке
+        var extra = new Dictionary<string, int>(StringComparer.Ordinal);  // «Прочее»
 
         foreach (var s in services.Services)
         {
-            if (!ids.Add(s.Id)) continue;
-            var legacy = s.Job == "blackbox_ssh" ? "blackbox_ssh:" + (s.Server ?? "git") : s.Job;
-            var server = s.Server ?? "dorm";
-            var name = s.Server is null ? s.Title : s.Title.Split(" · ")[0];
-            Add(legacy, new(legacy, UptimeKind.Service, name, "", server, server, null, null, null) { Up = s.Up, InstanceId = s.Id });
+            if (!byId.TryAdd(s.Id, items.Count)) continue;
+            var name = s.Server is null ? s.Title : s.Title.LastIndexOf(" · ", StringComparison.Ordinal) is > 0 and var cut ? s.Title[..cut] : s.Title;
+            var group = s.Server ?? (s.Id.StartsWith("ssh/", StringComparison.Ordinal) ? "ports" : s.Id.StartsWith("db/", StringComparison.Ordinal) ? "bases" : "none");
+            items.Add((new(s.Id, UptimeKind.Service, name, "", s.Server, group, null, null, null) { Up = s.Up }, []));
         }
-        var hosts = new HashSet<string>();
-        foreach (var s in services.Sites)
+        /* Ключ сайта — короткий адрес; у двух сайтов он совпал (http и https) — полный */
+        var sites = services.Sites.DistinctBy(s => s.Id).ToList();
+        var twice = sites.GroupBy(s => HostOf(s.Id)).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var s in sites)
         {
-            if (!ids.Add(s.Id)) continue;
+            if (!byId.TryAdd(s.Id, items.Count)) continue;
             var host = HostOf(s.Id);
-            hosts.Add(host);
-            Add(host, new(host, UptimeKind.Site, s.Title, "", null, "sites", s.Id, s.ResponseMs, s.CertDaysLeft(now)) { Up = s.Up, InstanceId = s.Id });
+            items.Add((new(twice.Contains(host) ? s.Id : host, UptimeKind.Site, s.Title, "", null, "sites", s.Id, s.ResponseMs, s.CertDaysLeft(now)) { Up = s.Up }, []));
         }
-        /* Несколько экземпляров под одним ключом: у каждого ключ — его Id */
-        foreach (var list in byLegacy.Values.Where(l => l.Count > 1))
-            foreach (var i in list) items[i] = (items[i].Item with { Key = items[i].Item.InstanceId! }, items[i].Events);
 
+        const string Other = "other:";
+        var listed = items.ToList();
         foreach (var e in history.Events)
         {
-            var key = MapEvent(e.Rule, e.Target, hosts);
-            if (byLegacy.TryGetValue(key, out var list))
+            var named = e.Item is { } own && own.StartsWith(Other, StringComparison.Ordinal);
+            if (!named && (e.Item is { } id && byId.TryGetValue(id, out var at) ? at : history.ItemsKnown ? (int?)null : ByTarget(e, listed)) is { } found)
             {
-                /* Несколько экземпляров: событие получает тот, кого цель называет однозначно. Не опознали — отдельной строкой
-                   «экземпляр не определён», а не каждому (иначе один сбой считался бы у всех) */
-                var pick = list;
-                if (list.Count > 1)
-                {
-                    var host = e.Target.Split(':')[0];
-                    pick = list.Where(i => items[i].Item.InstanceId == e.Target || items[i].Item.Server == host).ToList();
-                }
-                if (pick.Count == 1)
-                {
-                    items[pick[0]].Events.Add(e);
-                    continue;
-                }
-                var unclear = $"other:{key}@{e.Target}";
-                if (!extra.TryGetValue(unclear, out var at))
-                {
-                    extra[unclear] = at = items.Count;
-                    items.Add((new(unclear, UptimeKind.Other, items[list[0]].Item.Name, $"{e.Target} · экземпляр не определён",
-                        null, "other", null, null, null), []));
-                }
-                items[at].Events.Add(e);
+                items[found].Events.Add(e);
                 continue;
             }
-            if (!extra.TryGetValue(key, out var idx))
+            var name = named ? e.Item![Other.Length..] : e.Target.Length > 0 ? e.Target : e.Rule;
+            if (!extra.TryGetValue(name, out var idx))
             {
-                var (name, sub) = OtherNames.TryGetValue(key, out var o) ? o
-                    : (key.StartsWith("other:", StringComparison.Ordinal) ? key[6..] : key, "нет в текущем списке");
-                extra[key] = idx = items.Count;
-                items.Add((new(key, UptimeKind.Other, name, sub, null, "other", null, null, null), []));
+                extra[name] = idx = items.Count;
+                items.Add((new(Other + name, UptimeKind.Other, name, named ? Tr("отдельная проверка") : Tr("нет в текущем списке"), null, "other", null, null, null), []));
             }
             items[idx].Events.Add(e);
         }
@@ -246,9 +181,9 @@ public static partial class Uptime
             (DateTimeOffset, DateTimeOffset, bool, string, bool) Ev(AlertHistoryEvent e) => (e.Start, e.Open ? now : e.End, e.Open, e.Rule, e.HasGaps);
             var down = Merge(x.Events.Where(e => IsDown(e.Rule, e.Severity)).Select(Ev), d0, true);
             var deg = Merge(x.Events.Where(e => !IsDown(e.Rule, e.Severity)).Select(Ev), d0, false);
-            var days = dayStarts.Select(ds =>
+            var days = dayStarts.Select((ds, n0) =>
             {
-                var de = ds.AddDays(1);
+                var de = n0 + 1 < dayStarts.Count ? dayStarts[n0 + 1] : LocalClock.DayStart(now, 1);
                 var dm = Overlap(down, ds, de);
                 var gm = Overlap(deg, ds, de);
                 var n = x.Events.Count(e => e.Start >= ds && e.Start < de);
@@ -296,12 +231,6 @@ public static partial class Uptime
 public static partial class UptimeText
 {
     const string Nbsp = " ";
-    static readonly Dictionary<string, string> Extra = new()
-    {
-        ["LlmgwFreeQuota80"] = "ИИ-шлюз: бесплатный дневной лимит OpenAI израсходован больше чем на 80 % (обнулится в 03:00 МСК)",
-        ["LlmgwUpstreamErrors"] = "ИИ-шлюз: больше половины обращений к провайдеру за 10 минут завершились ошибкой",
-    };
-
     [GeneratedRegex(@"«\{\{[^}]*\}\}»")] private static partial Regex QuotedPlaceholder();
     [GeneratedRegex(@"\{\{[^}]*\}\}")] private static partial Regex Placeholder();
     [GeneratedRegex(@"\s{2,}")] private static partial Regex Spaces();
@@ -309,7 +238,6 @@ public static partial class UptimeText
     /* Описание правила из правил алертов (без подстановок вроде {{ $labels.job }}); нет такого — само имя */
     public static string Describe(string rule, IReadOnlyDictionary<string, string>? descriptions)
     {
-        if (Extra.TryGetValue(rule, out var e)) return e;
         if (descriptions is null || !descriptions.TryGetValue(rule, out var d)) return rule;
         d = QuotedPlaceholder().Replace(d, "");
         d = Placeholder().Replace(d, "…");
@@ -318,42 +246,40 @@ public static partial class UptimeText
 
     /* «98,80 %», у почти ста — «100 %»; пробел неразрывный, число не рвётся при переносе */
     public static string Percent(double v) =>
-        v >= 99.995 ? "100" + Nbsp + "%" : v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + Nbsp + "%";
+        v >= 99.995 ? "100" + Nbsp + "%" : Decimal(v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)) + Nbsp + "%";
 
     /* «< 1 мин», «45 мин», «3 ч 5 мин», «2 д 20 ч» */
     public static string Duration(double minutes)
     {
         var m = (int)Math.Round(minutes, MidpointRounding.AwayFromZero);
-        if (m < 1) return "< 1" + Nbsp + "мин";
-        if (m < 60) return m + Nbsp + "мин";
+        if (m < 1) return "< 1" + Nbsp + Tr("мин");
+        if (m < 60) return m + Nbsp + Tr("мин");
         var h = m / 60;
         var mm = m % 60;
-        if (h < 24) return h + Nbsp + "ч" + (mm > 0 ? " " + mm + Nbsp + "мин" : "");
+        if (h < 24) return h + Nbsp + Tr("ч") + (mm > 0 ? " " + mm + Nbsp + Tr("мин") : "");
         var d = h / 24;
         var hh = h % 24;
-        return d + Nbsp + "д" + (hh > 0 ? " " + hh + Nbsp + "ч" : "");
+        return d + Nbsp + Tr("д") + (hh > 0 ? " " + hh + Nbsp + Tr("ч") : "");
     }
 
-    static readonly string[] MonthsGen =
-        ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-    static readonly string[] MonthsShort =
-        ["янв", "февр", "мар", "апр", "мая", "июн", "июл", "авг", "сент", "окт", "нояб", "дек"];
-    static readonly TimeSpan Msk = TimeSpan.FromHours(3);
+    static string[] MonthsGen =>
+        [Tr("января"), Tr("февраля"), Tr("марта"), Tr("апреля"), Tr("мая"), Tr("июня"), Tr("июля"), Tr("августа"), Tr("сентября"), Tr("октября"), Tr("ноября"), Tr("декабря")];
+    static string[] MonthsShort =>
+        [Tr("янв"), Tr("февр"), Tr("мар"), Tr("апр"), Tr("мая"), Tr("июн"), Tr("июл"), Tr("авг"), Tr("сент"), Tr("окт"), Tr("нояб"), Tr("дек")];
 
-    /* Дата по Москве: «2 декабря» и коротко «2 дек» */
-    public static string DayLong(DateTimeOffset t) { var m = t.ToOffset(Msk); return $"{m.Day} {MonthsGen[m.Month - 1]}"; }
-    public static string DayShort(DateTimeOffset t) { var m = t.ToOffset(Msk); return $"{m.Day} {MonthsShort[m.Month - 1]}"; }
-    public static string Clock(DateTimeOffset t) => t.ToOffset(Msk).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    /* Дата: «2 декабря» и коротко «2 дек» */
+    public static string DayLong(DateTimeOffset t) { var m = LocalClock.At(t); return $"{m.Day} {MonthsGen[m.Month - 1]}"; }
+    public static string DayShort(DateTimeOffset t) { var m = LocalClock.At(t); return $"{m.Day} {MonthsShort[m.Month - 1]}"; }
+    public static string Clock(DateTimeOffset t) => LocalClock.At(t).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     public static string DateTime(DateTimeOffset t) => $"{DayShort(t)}, {Clock(t)}";
 
     /* «1 дек, 07:11 — 07:21» (в тот же день) или «30 нояб, 22:00 — 1 дек, 01:10»; идущий сейчас — «… — сейчас» */
     public static string Range(DateTimeOffset start, DateTimeOffset end, bool open)
     {
-        var same = Uptime.MoscowDay(start) == Uptime.MoscowDay(end);
-        return $"{DateTime(start)} — {(open ? "сейчас" : same ? Clock(end) : DateTime(end))}";
+        var same = LocalClock.At(start).Date == LocalClock.At(end).Date;
+        return $"{DateTime(start)} — {(open ? Tr("сейчас") : same ? Clock(end) : DateTime(end))}";
     }
 
     /* «1 сбой», «5 сбоев» — по-русски */
-    public static string Plural(int n, string one, string few, string many) =>
-        n % 10 == 1 && n % 100 != 11 ? one : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? few : many;
+    public static string Plural(int n, string one, string few, string many) => Rynda.Core.L.Plural(n, one, few, many);
 }

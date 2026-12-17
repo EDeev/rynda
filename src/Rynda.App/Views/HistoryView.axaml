@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              x:Class="Rynda.App.Views.HistoryView"
@@ -85,13 +86,13 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <Button Name="ServerChip" Grid.Column="1" Classes="flat srvchip press" Classes.on="{Binding ServerIsSet}" Click="OnServer"
-                  AutomationProperties.Name="Фильтр по серверу">
+                  AutomationProperties.Name="{l:Tr 'Фильтр по серверу'}">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <TextBlock Text="{Binding ServerLabel}" TextWrapping="NoWrap" VerticalAlignment="Center" />
               <c:Icon Kind="Chevron" Size="16" Opacity="0.65" RenderTransform="rotate(90deg)" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-          <ToggleSwitch Grid.Column="3" Classes="tgl" IsChecked="{Binding OnlyOpen}" Content="Открытые" />
+          <ToggleSwitch Grid.Column="3" Classes="tgl" IsChecked="{Binding OnlyOpen}" Content="{l:Tr 'Открытые'}" />
         </Grid>
 
         <!-- Пропуски наблюдения за срок: без этой строки пустой или короткий список выглядел бы как «всё было хорошо» -->
@@ -167,7 +168,7 @@
     <!-- Лист: выбор сервера (на телефоне) -->
     <c:Sheet IsVisible="{Binding IsServerSheetOpen}" CloseCommand="{Binding CloseServerSheetCommand}">
       <StackPanel Spacing="10">
-        <TextBlock Text="Сервер" FontSize="21" FontWeight="ExtraBold" />
+        <TextBlock Text="{l:Tr 'Сервер'}" FontSize="21" FontWeight="ExtraBold" />
         <ItemsControl ItemsSource="{Binding ServerChoices}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -199,7 +200,7 @@
             </StackPanel>
           </StackPanel>
           <Button Grid.Column="1" Classes="flat sx press" Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).CloseCardCommand}"
-                  AutomationProperties.Name="Закрыть">
+                  AutomationProperties.Name="{l:Tr 'Закрыть'}">
             <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
           </Button>
         </Grid>
@@ -208,7 +209,7 @@
             <StackPanel Spacing="7">
               <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.8">
                 <c:Icon Kind="Clock" Size="15" />
-                <TextBlock Text="Длительность" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+                <TextBlock Text="{l:Tr 'Длительность'}" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
               </StackPanel>
               <TextBlock Text="{Binding Duration}" Classes="disp" FontSize="20" TextWrapping="Wrap" />
             </StackPanel>
@@ -217,7 +218,7 @@
             <StackPanel Spacing="7">
               <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.7">
                 <c:Icon Kind="Refresh" Size="15" />
-                <TextBlock Text="Повторы" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+                <TextBlock Text="{l:Tr 'Повторы'}" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
               </StackPanel>
               <TextBlock Text="{Binding Repeats}" Classes="disp" FontSize="20" TextWrapping="NoWrap" />
             </StackPanel>
@@ -226,13 +227,13 @@
             <StackPanel Spacing="7">
               <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.7">
                 <c:Icon Kind="Servers" Size="15" />
-                <TextBlock Text="Сервис" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
+                <TextBlock Text="{l:Tr 'Сервис'}" FontSize="12" FontWeight="Bold" TextWrapping="NoWrap" />
               </StackPanel>
               <TextBlock Text="{Binding Service}" Classes="disp" FontSize="16" LineHeight="21" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
         </Grid>
-        <TextBlock Text="Ход событий" FontSize="15" FontWeight="ExtraBold" Margin="0,4,0,8" />
+        <TextBlock Text="{l:Tr 'Ход событий'}" FontSize="15" FontWeight="ExtraBold" Margin="0,4,0,8" />
         <ItemsControl ItemsSource="{Binding Steps}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:TimelineStep">

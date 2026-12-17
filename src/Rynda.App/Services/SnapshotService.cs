@@ -63,33 +63,33 @@ public sealed class SnapshotService
             if (generation != session.SourceGeneration) throw new OperationCanceledException();
             await WriteAsync(localPath, openWrite, buffer.ToArray(), changed.Token);
             Notice?.Invoke(warning is { Length: > 0 }
-                ? $"Снимок сохранён: {name}. Без: {warning}"
-                : $"Снимок сохранён: {name}");
+                ? Tr($"Снимок сохранён: {name}. Без: {warning}")
+                : Tr($"Снимок сохранён: {name}"));
         }
         catch (OperationCanceledException) when (generation != session.SourceGeneration)
         {
-            Notice?.Invoke("Снимок не сохранён: за это время сменился источник данных. Повторите.");
+            Notice?.Invoke(Tr("Снимок не сохранён: за это время сменился источник данных. Повторите."));
         }
         catch (OperationCanceledException) { }
         catch (SignInRequiredException) when (generation == session.SourceGeneration)
         {
             session.ForgetSignIn();
-            Notice?.Invoke("Снимок не сохранён: вход больше не действует.");
+            Notice?.Invoke(Tr("Снимок не сохранён: вход больше не действует."));
         }
         catch (PasswordChangeRequiredException) when (generation == session.SourceGeneration)
         {
             session.RequirePasswordChange();
-            Notice?.Invoke("Снимок не сохранён: смените временный пароль.");
+            Notice?.Invoke(Tr("Снимок не сохранён: смените временный пароль."));
         }
         /* Поздняя ошибка прежнего источника (его уже сменили) — как отменённое сохранение: сеанс не трогаем */
         catch (Exception e) when (e is SignInRequiredException or PasswordChangeRequiredException)
         {
-            Notice?.Invoke("Снимок не сохранён: за это время сменился источник данных. Повторите.");
+            Notice?.Invoke(Tr("Снимок не сохранён: за это время сменился источник данных. Повторите."));
         }
         catch (Exception e) when (e is SnapshotException or ApiException or ApiUnavailableException or TokenStoreException
                                       or IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            Notice?.Invoke($"Снимок не сохранён: {e.Message}");
+            Notice?.Invoke(Tr($"Снимок не сохранён: {e.Message}"));
         }
         finally
         {
@@ -118,7 +118,7 @@ public sealed class SnapshotService
         }
         catch (Exception e) when (started && e is IOException or UnauthorizedAccessException or NotSupportedException or OperationCanceledException)
         {
-            throw new IOException($"{e.Message} Файл мог остаться неполным — сохраните снимок ещё раз.", e);
+            throw new IOException(Tr($"{e.Message} Файл мог остаться неполным — сохраните снимок ещё раз."), e);
         }
     }
 
@@ -132,7 +132,7 @@ public sealed class SnapshotService
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            Notice?.Invoke($"Снимок не открыт: {e.Message}");
+            Notice?.Invoke(Tr($"Снимок не открыт: {e.Message}"));
         }
     }
 
@@ -146,7 +146,7 @@ public sealed class SnapshotService
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            Notice?.Invoke($"Снимок не открыт: {e.Message}");
+            Notice?.Invoke(Tr($"Снимок не открыт: {e.Message}"));
         }
     }
 
@@ -156,7 +156,7 @@ public sealed class SnapshotService
         try { contents = SnapshotArchive.Read(input); }
         catch (Exception e) when (e is SnapshotException or InvalidDataException or System.Text.Json.JsonException)
         {
-            Notice?.Invoke($"Не удалось открыть «{name}»: {e.Message}");
+            Notice?.Invoke(Tr($"Не удалось открыть «{name}»: {e.Message}"));
             return;
         }
         session.OpenSnapshot(contents);

@@ -7,15 +7,15 @@ static partial class Format
 {
     public static void Catalog(TextWriter o, Fetched<CatalogResponse> data, string? reason, CliEnvironment env, bool searching)
     {
-        Header(o, "Каталог", data.Origin, data.At, reason, env);
+        Header(o, Tr("Каталог"), data.Origin, data.At, reason, env);
         if (searching && data.Value.Items.Count == 0)
         {
-            o.WriteLine("Совпадений нет.");
+            o.WriteLine(Tr("Совпадений нет."));
             return;
         }
         if (data.Value.Groups.Count == 0 && data.Value.Items.Count == 0)
         {
-            o.WriteLine("Каталог пуст.");
+            o.WriteLine(Tr("Каталог пуст."));
             return;
         }
 
@@ -23,12 +23,12 @@ static partial class Format
         foreach (var group in data.Value.Groups)
         {
             o.WriteLine($"{Safe(group.Title)} ({Safe(group.Code)})");
-            if (!itemsByGroup.Contains(group.Id)) o.WriteLine("  Нет ссылок.");
+            if (!itemsByGroup.Contains(group.Id)) o.WriteLine(Tr("  Нет ссылок."));
             foreach (var item in itemsByGroup[group.Id]) CatalogItem(o, item);
         }
         if (itemsByGroup.Contains(null))
         {
-            o.WriteLine("Без раздела");
+            o.WriteLine(Tr("Без раздела"));
             foreach (var item in itemsByGroup[null]) CatalogItem(o, item);
         }
     }
@@ -36,12 +36,12 @@ static partial class Format
     public static void CatalogSectionError(TextWriter e, Fetched<CatalogResponse> data, string? reason, CliEnvironment env,
         string name, IReadOnlyList<CatalogGroupEntry> matches)
     {
-        if (data.Origin != DataOrigin.Live) Header(e, "Каталог", data.Origin, data.At, reason, env);
-        e.WriteLine(matches.Count == 0 ? $"Раздел «{Safe(name)}» не найден." : $"Разделов с названием «{Safe(name)}» несколько.");
+        if (data.Origin != DataOrigin.Live) Header(e, Tr("Каталог"), data.Origin, data.At, reason, env);
+        e.WriteLine(matches.Count == 0 ? Tr($"Раздел «{Safe(name)}» не найден.") : Tr($"Разделов с названием «{Safe(name)}» несколько."));
         var available = matches.Count == 0 ? data.Value.Groups : matches;
         if (available.Count > 0)
         {
-            e.WriteLine("Коды разделов:");
+            e.WriteLine(Tr("Коды разделов:"));
             foreach (var group in available) e.WriteLine($"  {Safe(group.Code)} — {Safe(group.Title)}");
         }
     }
@@ -50,12 +50,12 @@ static partial class Format
     {
         var status = item.Status switch
         {
-            CatalogStatus.Ok => "доступен",
-            CatalogStatus.Down => "проверка не прошла",
-            _ => item.Check is null ? "без проверки" : "нет данных проверки",
+            CatalogStatus.Ok => Tr("доступен"),
+            CatalogStatus.Down => Tr("проверка не прошла"),
+            _ => item.Check is null ? Tr("без проверки") : Tr("нет данных проверки"),
         };
         o.WriteLine($"  {Safe(item.Title)} · {status} · {SafeText(item.Url, int.MaxValue)}");
-        if (item.Tags.Count > 0) o.WriteLine($"    Теги: {string.Join(", ", item.Tags.Select(Safe))}");
+        if (item.Tags.Count > 0) o.WriteLine(Tr($"    Теги: {string.Join(", ", item.Tags.Select(Safe))}"));
         if (!string.IsNullOrEmpty(item.Note)) o.WriteLine($"    {Safe(item.Note)}");
     }
 }

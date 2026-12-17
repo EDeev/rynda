@@ -18,37 +18,42 @@ public sealed partial class ShellViewModel : ViewModelBase
     readonly NavItem alertsItem;
     CancellationTokenSource? toastTimer;
 
-    public ShellViewModel(AppSession session, ServersViewModel servers, ServicesViewModel services, SitesViewModel sites,
+    public ShellViewModel(AppSession session, ServersViewModel servers, ServicesViewModel services, SitesViewModel sites, BasesViewModel bases,
         AlertsViewModel alerts, HistoryViewModel history, SettingsViewModel settings, LoginViewModel login,
-        IncidentsViewModel incidents, StartupNotice notice, SnapshotService snapshots)
+        IncidentsViewModel incidents, StartupNotice notice, SnapshotService snapshots, AddViewModel adding)
     {
         Session = session;
         Snapshots = snapshots;
         snapshots.Notice += text => ShowToast(text);
         Login = login;
+        Adding = adding;
+        adding.Said += ShowToast;
         IsPhone = OperatingSystem.IsAndroid();
         navigator = session.Navigator;
         this.incidents = incidents;
 
         var all = new Dictionary<Section, NavItem>
         {
-            [Section.Servers] = new(Section.Servers, "Серверы", "Servers", "1"),
-            [Section.Services] = new(Section.Services, "Сервисы", "Layers", "2"),
-            [Section.Sites] = new(Section.Sites, "Сайты", "Globe", "3"),
-            [Section.Alerts] = new(Section.Alerts, "Алерты", "Bell", "4"),
-            [Section.History] = new(Section.History, "История", "History", "5"),
-            [Section.Settings] = new(Section.Settings, "Настройки", "Settings", "6"),
+            [Section.Servers] = new(Section.Servers, Tr("Серверы"), "Servers", "1"),
+            [Section.Services] = new(Section.Services, Tr("Сервисы"), "Layers", "2"),
+            [Section.Sites] = new(Section.Sites, Tr("Сайты"), "Globe", "3"),
+            [Section.Bases] = new(Section.Bases, Tr("Базы"), "Disk", "4"),
+            [Section.Alerts] = new(Section.Alerts, Tr("Алерты"), "Bell", "5"),
+            [Section.History] = new(Section.History, Tr("История"), "History", "6"),
+            [Section.Settings] = new(Section.Settings, Tr("Настройки"), "Settings", "7"),
         };
         alertsItem = all[Section.Alerts];
         Items = all.Values.ToList();
-        // Телефон: пять пунктов, «Сервисы» открываются с экрана «Серверы». Компьютер: шесть, «Настройки» внизу рельса
-        PhoneItems = Items.Where(i => i.Section != Section.Services).ToList();
+        // Телефон: пять пунктов, «Сервисы» открываются с экрана «Серверы», «Настройки» - шестерёнкой в шапке.
+        // Компьютер: семь, «Настройки» внизу рельса
+        PhoneItems = Items.Where(i => i.Section is not (Section.Services or Section.Settings)).ToList();
         RailItems = Items.Where(i => i.Section != Section.Settings).ToList();
         RailBottom = all[Section.Settings];
 
         navigator.SetRoot(Section.Servers, servers);
         navigator.SetRoot(Section.Services, services);
         navigator.SetRoot(Section.Sites, sites);
+        navigator.SetRoot(Section.Bases, bases);
         navigator.SetRoot(Section.Alerts, alerts);
         navigator.SetRoot(Section.History, history);
         navigator.SetRoot(Section.Settings, settings);
@@ -76,6 +81,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     public AppSession Session { get; }
     public SnapshotService Snapshots { get; }
     public LoginViewModel Login { get; }
+    public AddViewModel Adding { get; }
     public IReadOnlyList<NavItem> Items { get; }
     public IReadOnlyList<NavItem> PhoneItems { get; }
     public IReadOnlyList<NavItem> RailItems { get; }
@@ -186,6 +192,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     public bool GoBack(bool toHome)
     {
         if (IsHelpOpen) IsHelpOpen = false;
+        else if (Adding.CloseOrBack()) { }
         else if (Page is ScreenViewModel screen && screen.CloseSheet()) { }
         else if (navigator.Pop()) { }
         else if (navigator.Current == Section.History && incidents.IsShowingDetail) _ = incidents.ReturnToListAsync();

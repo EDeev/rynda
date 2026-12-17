@@ -36,7 +36,7 @@ public sealed partial class ChartModel(ChartMetric metric, string title, string 
     public partial string Current { get; private set; } = "—";
 
     [ObservableProperty]
-    public partial string Stats { get; private set; } = "нет данных";
+    public partial string Stats { get; private set; } = Tr("нет данных");
 
     [ObservableProperty]
     public partial string YMax { get; private set; } = "";
@@ -77,7 +77,7 @@ public sealed partial class ChartModel(ChartMetric metric, string title, string 
         if (!HasData)
         {
             Current = "—";
-            Stats = "нет данных";
+            Stats = Tr("нет данных");
             YMax = YMin = "";
             TimeLabels = [];
             if (wasData || dirty) Revision++;
@@ -97,7 +97,7 @@ public sealed partial class ChartModel(ChartMetric metric, string title, string 
         Low = low;
         High = high;
         Current = ServerText.Number(values[^1], Decimals);
-        Stats = $"сред. {ServerText.Number(values.Average(), Decimals)} · макс. {ServerText.Number(max, Decimals)}";
+        Stats = Tr($"сред. {ServerText.Number(values.Average(), Decimals)} · макс. {ServerText.Number(max, Decimals)}");
         var axis = Metric == ChartMetric.Load ? 1 : 0;
         YMax = ServerText.Number(high, axis);
         YMin = ServerText.Number(low, axis);

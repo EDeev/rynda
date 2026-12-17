@@ -182,7 +182,7 @@ public sealed class CatalogApiTests
     }
 
     [Fact]
-    public async Task Migration_preserves_existing_rows_and_seeds_only_once()
+    public async Task Migration_preserves_existing_rows_and_adds_nothing()
     {
         var connection = await TestPostgres.NewDatabaseAsync();
         try
@@ -217,13 +217,13 @@ public sealed class CatalogApiTests
             Assert.Equal(9, legacyItem.Version);
             Assert.Equal(when, legacyItem.DeletedAt);
             Assert.Equal(new[] { "old" }, legacyItem.Tags);
-            Assert.Equal(10, groups.Count);
-            Assert.Equal(32, items.Count);
+            Assert.Equal(2, groups.Count);
+            Assert.Single(items);
             var allChanges = groups.Select(row => row.ChangeSeq).Concat(items.Select(row => row.ChangeSeq)).Order();
-            Assert.Equal(Enumerable.Range(1, 42).Select(seq => (long)seq), allChanges);
-            Assert.Equal(42, cursor);
+            Assert.Equal(Enumerable.Range(1, 3).Select(seq => (long)seq), allChanges);
+            Assert.Equal(3, cursor);
 
-            var edited = Assert.Single(groups, row => row.Code == "vpn");
+            var edited = legacyGroup;
             await db.CatalogGroups.Where(row => row.Id == edited.Id)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Title, "Имя владельца"), Ct);
             await migrator.MigrateAsync(cancellationToken: Ct);

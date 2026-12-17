@@ -8,14 +8,14 @@ namespace Rynda.Client;
 /* Что не так со снимком: файл не архив, нет манифеста, формат новее, данные повреждены — словами для человека */
 public sealed class SnapshotException(string message, Exception? inner = null) : Exception(message, inner);
 
-/* Чего не хватает в снимке: часть не загрузилась при сборке (part — «incidents», «series:dorm:disk»; reason — почему) */
+/* Чего не хватает в снимке: часть не загрузилась при сборке (part — «incidents», «series:web:disk»; reason — почему) */
 public sealed record SnapshotMissing(string Part, string Reason);
 
 /* Описание снимка (manifest.json): что за файл, когда сделан и что было открыто в приложении; Missing — что не вошло */
 public sealed record SnapshotManifest(int Format, DateTimeOffset CreatedAt, string App, string Section, string? Server, string Range,
     IReadOnlyList<SnapshotMissing>? Missing = null);
 
-/* Прочитанный снимок: манифест и тексты JSON-файлов без расширения (summary, services, server-dorm…) */
+/* Прочитанный снимок: манифест и тексты JSON-файлов без расширения (summary, services, server-web…) */
 public sealed class SnapshotContents(SnapshotManifest manifest, IReadOnlyDictionary<string, string> entries)
 {
     public SnapshotManifest Manifest { get; } = manifest;
@@ -33,11 +33,12 @@ public static class SnapshotArchive
     public const int FormatVersion = 1;
     public const string ManifestName = "manifest.json";
 
-    public static readonly IReadOnlyList<string> Sections = ["servers", "services", "sites", "alerts", "history", "settings"];
+    public static readonly IReadOnlyList<string> Sections = ["servers", "services", "sites", "bases", "alerts", "history", "settings"];
     public static readonly IReadOnlyList<string> Ranges = ["1h", "24h", "7d", "30d"];
 
-    /* Пределы чтения: снимок — сотни килобайт, а чужой файл может оказаться «бомбой» */
-    const int MaxEntries = 64;
+    /* Пределы чтения: снимок — сотни килобайт, а чужой файл может оказаться «бомбой». Файл - на каждый сервер и по два на базу,
+       а записей у Rynda бывает до 500 */
+    const int MaxEntries = 2000;
     const int MaxEntryBytes = 16 * 1024 * 1024;
     const int MaxTotalBytes = 64 * 1024 * 1024;
 
@@ -78,7 +79,7 @@ public static class SnapshotArchive
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 
-    /* «история инцидентов, графики dorm» — для предупреждения «Снимок сохранён без: …» */
+    /* «история инцидентов, графики web» — для предупреждения «Снимок сохранён без: …» */
     public static string MissingText(IReadOnlyList<SnapshotMissing>? missing)
     {
         if (missing is not { Count: > 0 }) return "";
@@ -87,9 +88,10 @@ public static class SnapshotArchive
         {
             var text = m.Part switch
             {
-                "services" => "сервисы и сайты", "certs" => "сертификаты", "catalog" => "каталог",
-                "alerts-history" => "история алертов", "alerts-rules" => "правила алертов", "incidents" => "история инцидентов",
-                var p when p.StartsWith("series:", StringComparison.Ordinal) => "графики " + p.Split(':')[1],
+                "services" => Tr("сервисы и сайты"), "certs" => Tr("сертификаты"), "catalog" => Tr("каталог"),
+                "alerts-history" => Tr("история алертов"), "alerts-rules" => Tr("правила алертов"), "incidents" => Tr("история инцидентов"),
+                "watches" => Tr("базы"), var p when p.StartsWith("watch:", StringComparison.Ordinal) => Tr("графики базы ") + p["watch:".Length..],
+                var p when p.StartsWith("series:", StringComparison.Ordinal) => Tr("графики ") + p.Split(':')[1],
                 var p => p,
             };
             if (!parts.Contains(text)) parts.Add(text);
@@ -117,11 +119,11 @@ public static class SnapshotArchive
         try { zip = new ZipArchive(input, ZipArchiveMode.Read, leaveOpen: true); }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException or IOException)
         {
-            throw new SnapshotException("Файл не похож на снимок Rynda: это не архив .rynda или он повреждён.", e);
+            throw new SnapshotException(Tr("Файл не похож на снимок Rynda: это не архив .rynda или он повреждён."), e);
         }
         using (zip)
         {
-            if (zip.Entries.Count > MaxEntries) throw new SnapshotException("Файл не похож на снимок Rynda: в нём слишком много файлов.");
+            if (zip.Entries.Count > MaxEntries) throw new SnapshotException(Tr("Файл не похож на снимок Rynda: в нём слишком много файлов."));
             var texts = new Dictionary<string, string>();
             long total = 0;
             try
@@ -131,19 +133,19 @@ public static class SnapshotArchive
                     if (entry.FullName.EndsWith('/') || !entry.FullName.EndsWith(".json", StringComparison.Ordinal)) continue;
                     var name = entry.FullName[..^".json".Length];
                     if (!ValidName(name) && name != "manifest") continue;
-                    if (texts.ContainsKey(name)) throw new SnapshotException($"Снимок повреждён: «{entry.FullName}» встречается дважды.");
+                    if (texts.ContainsKey(name)) throw new SnapshotException(Tr($"Снимок повреждён: «{entry.FullName}» встречается дважды."));
                     using var stream = entry.Open();
                     var text = ReadBounded(stream, ref total);
                     try { JsonDocument.Parse(text).Dispose(); }
-                    catch (JsonException e) { throw new SnapshotException($"Снимок повреждён: «{entry.FullName}» — не JSON.", e); }
+                    catch (JsonException e) { throw new SnapshotException(Tr($"Снимок повреждён: «{entry.FullName}» — не JSON."), e); }
                     texts[name] = text;
                 }
             }
-            catch (InvalidDataException e) { throw new SnapshotException("Снимок повреждён: архив не читается до конца.", e); }
-            catch (IOException e) { throw new SnapshotException("Снимок повреждён: архив не читается до конца.", e); }
+            catch (InvalidDataException e) { throw new SnapshotException(Tr("Снимок повреждён: архив не читается до конца."), e); }
+            catch (IOException e) { throw new SnapshotException(Tr("Снимок повреждён: архив не читается до конца."), e); }
 
             if (!texts.Remove("manifest", out var manifestText))
-                throw new SnapshotException("Файл не похож на снимок Rynda: в архиве нет manifest.json.");
+                throw new SnapshotException(Tr("Файл не похож на снимок Rynda: в архиве нет manifest.json."));
             var manifest = ParseManifest(manifestText);
             ValidateSummary(texts.GetValueOrDefault("summary"));
             ValidateTyped(texts);
@@ -151,7 +153,7 @@ public static class SnapshotArchive
         }
     }
 
-    /* Имя файла данных: summary, services, server-dorm… — только строчные латиница, цифры, «_» и «-» */
+    /* Имя файла данных: summary, services, server-web… — только строчные латиница, цифры, «_» и «-» */
     static bool ValidName(string name) =>
         name.StartsWith("server-", StringComparison.Ordinal) ? ServerCodes.IsValid(name["server-".Length..]) : ServerCodes.IsValid(name);
 
@@ -165,35 +167,35 @@ public static class SnapshotArchive
             buffer.Write(chunk, 0, n);
             total += n;
             if (buffer.Length > MaxEntryBytes || total > MaxTotalBytes)
-                throw new SnapshotException("Файл не похож на снимок Rynda: данные в нём слишком велики.");
+                throw new SnapshotException(Tr("Файл не похож на снимок Rynda: данные в нём слишком велики."));
         }
         try { return new UTF8Encoding(false, true).GetString(buffer.ToArray()); }
-        catch (DecoderFallbackException e) { throw new SnapshotException("Снимок повреждён: файл в архиве не в кодировке UTF-8.", e); }
+        catch (DecoderFallbackException e) { throw new SnapshotException(Tr("Снимок повреждён: файл в архиве не в кодировке UTF-8."), e); }
     }
 
     static SnapshotManifest ParseManifest(string text)
     {
         SnapshotManifest? manifest;
         try { manifest = JsonSerializer.Deserialize<SnapshotManifest>(text, Json); }
-        catch (JsonException e) { throw new SnapshotException("Снимок повреждён: manifest.json не читается.", e); }
-        if (manifest is null) throw new SnapshotException("Снимок повреждён: manifest.json пуст.");
+        catch (JsonException e) { throw new SnapshotException(Tr("Снимок повреждён: manifest.json не читается."), e); }
+        if (manifest is null) throw new SnapshotException(Tr("Снимок повреждён: manifest.json пуст."));
         if (manifest.Format > FormatVersion)
-            throw new SnapshotException($"Снимок сделан более новой версией Rynda (формат {manifest.Format}). Обновите приложение.");
+            throw new SnapshotException(Tr($"Снимок сделан более новой версией Rynda (формат {manifest.Format}). Обновите приложение."));
         if (manifest.Format != FormatVersion)
-            throw new SnapshotException($"Неизвестный формат снимка: {manifest.Format}.");
-        if (!Sections.Contains(manifest.Section)) throw new SnapshotException($"Снимок повреждён: неизвестный раздел «{manifest.Section}».");
-        if (!Ranges.Contains(manifest.Range)) throw new SnapshotException($"Снимок повреждён: неизвестный период «{manifest.Range}».");
+            throw new SnapshotException(Tr($"Неизвестный формат снимка: {manifest.Format}."));
+        if (!Sections.Contains(manifest.Section)) throw new SnapshotException(Tr($"Снимок повреждён: неизвестный раздел «{manifest.Section}»."));
+        if (!Ranges.Contains(manifest.Range)) throw new SnapshotException(Tr($"Снимок повреждён: неизвестный период «{manifest.Range}»."));
         if (manifest.Missing is { } missing && missing.Any(m => m is null || m.Part is null || m.Reason is null))
-            throw new SnapshotException("Снимок повреждён: неверный перечень недостающего в манифесте.");
+            throw new SnapshotException(Tr("Снимок повреждён: неверный перечень недостающего в манифесте."));
         if (manifest.Server is not null && !ServerCodes.IsValid(manifest.Server))
-            throw new SnapshotException("Снимок повреждён: неверный код сервера в манифесте.");
+            throw new SnapshotException(Tr("Снимок повреждён: неверный код сервера в манифесте."));
         return manifest;
     }
 
     /* Без сводки (серверы и алерты) приложению нечего показать: лучше сказать сразу, чем упасть на экране */
     static void ValidateSummary(string? text)
     {
-        if (text is null) throw new SnapshotException("Снимок неполный: в нём нет summary.json.");
+        if (text is null) throw new SnapshotException(Tr("Снимок неполный: в нём нет summary.json."));
         using var doc = JsonDocument.Parse(text);
         var root = doc.RootElement;
         var ok = root.ValueKind == JsonValueKind.Object
@@ -202,7 +204,7 @@ public static class SnapshotArchive
             && Dig(root, "servers", "at") is not null
             && Dig(root, "alerts", "data") is { ValueKind: JsonValueKind.Object }
             && Dig(root, "alerts", "at") is not null;
-        if (!ok) throw new SnapshotException("Снимок повреждён: в summary.json нет серверов или алертов.");
+        if (!ok) throw new SnapshotException(Tr("Снимок повреждён: в summary.json нет серверов или алертов."));
     }
 
     static JsonElement? Dig(JsonElement e, params string[] names)
@@ -236,13 +238,15 @@ public static class SnapshotArchive
                     case "alerts-history": Reply<AlertHistoryResponse>(root, h => Present(h.Events)); break;
                     case "alerts-rules": Reply<AlertRulesResponse>(root, r => Present(r.Rules)); break;
                     case "incidents": Reply<IncidentsResponse>(root, i => Present(i.Incidents)); break;
+                    case "watches": Reply<WatchesResponse>(root, w => Present(w.Items) && w.Items.All(i => i.Title.Length > 0 && i.Target.Length > 0)); break;
+                    case var n when n.StartsWith("watch-", StringComparison.Ordinal): Reply<SeriesResponse>(root, x => Present(x.Points)); break;
                     case var n when n.StartsWith("server-", StringComparison.Ordinal): ServerFile(root); break;
                 }
             }
             catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException
                                           or NullReferenceException or ArgumentException)
             {
-                throw new SnapshotException($"Снимок повреждён: «{name}.json» не соответствует формату данных Rynda.", e);
+                throw new SnapshotException(Tr($"Снимок повреждён: «{name}.json» не соответствует формату данных Rynda."), e);
             }
         }
     }
@@ -253,19 +257,19 @@ public static class SnapshotArchive
     static void Reply<T>(JsonElement reply, Func<T, bool> check)
     {
         _ = reply.GetProperty("at").GetDateTimeOffset();
-        if (reply.GetProperty("data").Deserialize<T>(Strict) is not { } value || !check(value)) throw new JsonException("неполные данные");
+        if (reply.GetProperty("data").Deserialize<T>(Strict) is not { } value || !check(value)) throw new JsonException(Tr("неполные данные"));
     }
 
     static void ServerFile(JsonElement reply)
     {
         _ = reply.GetProperty("at").GetDateTimeOffset();
         var data = reply.GetProperty("data");
-        _ = data.GetProperty("range").GetString() ?? throw new JsonException("нет периода");
+        _ = data.GetProperty("range").GetString() ?? throw new JsonException(Tr("нет периода"));
         var series = data.GetProperty("series");
         foreach (var metric in MetricNames)
         {
             var one = series.GetProperty(metric);
-            if (one.GetProperty("points").Deserialize<List<ChartPoint>>(Strict) is not { } points || !Present(points)) throw new JsonException("нет точек");
+            if (one.GetProperty("points").Deserialize<List<ChartPoint>>(Strict) is not { } points || !Present(points)) throw new JsonException(Tr("нет точек"));
             _ = one.GetProperty("at").GetDateTimeOffset();
             _ = one.GetProperty("from").GetDateTimeOffset();
             _ = one.GetProperty("to").GetDateTimeOffset();

@@ -114,6 +114,35 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     /* Нажали «Войти» на экране «Нужен вход» (Android): платформе показать родной диалог */
     public event EventHandler? SignInRequested;
 
+    /* Сменился адрес сервера: он записан в настройки, приложение собирает службы и экраны заново уже с ним */
+    public event EventHandler? ServerChanged;
+
+    /* Сменился язык: экраны собираются заново, а смотреть человек продолжает то же - демо или открытый снимок */
+    public event EventHandler? LanguageChanged;
+
+    SnapshotContents? opened;
+
+    public void Continue(AppSession previous)
+    {
+        if (previous.IsDemo) EnterDemo();
+        if (previous.opened is { } snapshot) OpenSnapshot(snapshot);
+    }
+
+    public bool UseServer(Uri api, string? pin = null)
+    {
+        if (!Update(s => s with { ApiBase = api.AbsoluteUri, ApiPin = pin })) return false;
+        ServerChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /* Язык: тексты экраны берут при создании, поэтому приложение собирается заново */
+    public bool UseLanguage(string language)
+    {
+        if (!Update(s => s with { Language = language })) return false;
+        LanguageChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     public void RequestSignIn() => SignInRequested?.Invoke(this, EventArgs.Empty);
 
     /* Номер источника данных: растёт при каждой смене (демо, снимок, вход отозван). Ответ, начатый при прежнем номере,
@@ -173,9 +202,9 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     public bool IsOffline => State == ConnectionState.Offline;
 
     /* «обновлено в 23:27» или, если связи нет, «данные от 23:27» */
-    public string UpdatedText => UpdatedAt is not { } at ? "загрузка…"
-        : IsSnapshot ? $"снимок от {TimeText(at)}"
-        : $"{(State == ConnectionState.Offline ? "данные от" : "обновлено в")} {TimeText(at)}";
+    public string UpdatedText => UpdatedAt is not { } at ? Tr("загрузка…")
+        : IsSnapshot ? Tr($"снимок от {TimeText(at)}")
+        : $"{(State == ConnectionState.Offline ? Tr("данные от") : Tr("обновлено в"))} {TimeText(at)}";
 
     public string TimeText(DateTimeOffset at) =>
         TimeZoneInfo.ConvertTime(at, time.LocalTimeZone).ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -193,7 +222,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         if (!IsDemo && !IsSnapshot && !account.IsSignedIn)
         {
             NeedsSignIn = true;
-            OfflineReason = "Войдите, чтобы увидеть данные.";
+            OfflineReason = Tr("Войдите, чтобы увидеть данные.");
             State = ConnectionState.Offline;
             Refreshed?.Invoke(this, EventArgs.Empty);
             return;
@@ -253,7 +282,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     {
         MustChangePassword = true;
         NeedsSignIn = true;
-        OfflineReason = "Смените временный пароль.";
+        OfflineReason = Tr("Смените временный пароль.");
         State = ConnectionState.Offline;
     }
 
@@ -277,7 +306,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         {
             // Нет связи: показываем сохранённое «от» самого раннего из ответов; нет ничего — время не трогаем
             if (replies.Count > 0) UpdatedAt = replies.Min(r => r.At);
-            OfflineReason = replies.Select(r => r.Reason).FirstOrDefault(r => r is not null) ?? error?.Message ?? "Нет связи с API.";
+            OfflineReason = replies.Select(r => r.Reason).FirstOrDefault(r => r is not null) ?? error?.Message ?? Tr("Нет связи с API.");
         }
         else
         {
@@ -303,6 +332,8 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         IsLocked = false;
         NeedsSignIn = false;
         MustChangePassword = false;
+        OfflineReason = null;                // «Войдите, чтобы увидеть данные» больше не так: данные уже загружаются
+        State = ConnectionState.Online;
         SignedIn?.Invoke(this, EventArgs.Empty);
         _ = RefreshCommand.ExecuteAsync(null);
     }
@@ -320,7 +351,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         IsLocked = true;
         NeedsSignIn = true;
         ChangeSource();
-        OfflineReason = problem is null ? "Вход больше не действует. Войдите заново." : $"Вход больше не действует. Войдите заново. {problem}";
+        OfflineReason = problem is null ? Tr("Вход больше не действует. Войдите заново.") : Tr($"Вход больше не действует. Войдите заново. {problem}");
         State = ConnectionState.Offline;
     }
 
@@ -351,10 +382,11 @@ public sealed partial class AppSession : ObservableObject, IDisposable
        манифеста восстанавливает оболочка по событию SnapshotOpened */
     public void OpenSnapshot(SnapshotContents snapshot)
     {
-        if (Data is not SwitchableRyndaData data) throw new InvalidOperationException("Снимок открывается только через переключатель данных");
+        if (Data is not SwitchableRyndaData data) throw new InvalidOperationException(Tr("Снимок открывается только через переключатель данных"));
         data.Snapshot = SnapshotFiles.Open(snapshot);
+        opened = snapshot;
         IsSnapshot = true;
-        SnapshotTitle = "Снимок от " + SnapshotTime(snapshot.Manifest.CreatedAt);
+        SnapshotTitle = Tr("Снимок от ") + SnapshotTime(snapshot.Manifest.CreatedAt);
         IsLocked = false;
         NeedsSignIn = false;
         MustChangePassword = false;
@@ -368,6 +400,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
     {
         if (!IsSnapshot) return;
         if (Data is SwitchableRyndaData data) data.Snapshot = null;
+        opened = null;
         IsSnapshot = false;
         SnapshotTitle = null;
         NeedsSignIn = !IsDemo && !account.IsSignedIn;
@@ -376,7 +409,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         _ = RefreshCommand.ExecuteAsync(null);
     }
 
-    static readonly string[] Months = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+    static string[] Months => [Tr("янв"), Tr("фев"), Tr("мар"), Tr("апр"), Tr("мая"), Tr("июн"), Tr("июл"), Tr("авг"), Tr("сен"), Tr("окт"), Tr("ноя"), Tr("дек")];
 
     /* «2 дек, 23:27» — по часам устройства */
     string SnapshotTime(DateTimeOffset at)
@@ -408,7 +441,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     public void SetRefreshSeconds(int seconds)
     {
-        if (!Intervals.Contains(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds), "Допустимо 15, 30, 60 или 300 секунд");
+        if (!Intervals.Contains(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds), Tr("Допустимо 15, 30, 60 или 300 секунд"));
         RefreshSeconds = seconds;
         Save(c => c with { RefreshSeconds = seconds });
         Reschedule();
@@ -429,7 +462,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
 
     public void SetScale(int percent)
     {
-        if (!Scales.Contains(percent)) throw new ArgumentOutOfRangeException(nameof(percent), "Допустимо 90, 100, 110 или 125 %");
+        if (!Scales.Contains(percent)) throw new ArgumentOutOfRangeException(nameof(percent), Tr("Допустимо 90, 100, 110 или 125 %"));
         Scale = percent;
         Save(c => c with { Scale = percent });
     }
@@ -469,7 +502,7 @@ public sealed partial class AppSession : ObservableObject, IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            SaveProblem = $"Настройки не сохранились: {e.Message}";
+            SaveProblem = Tr($"Настройки не сохранились: {e.Message}");
             return false;
         }
     }

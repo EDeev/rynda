@@ -12,7 +12,7 @@ public static class AlertEndpoints
         alerts.MapGet("/history", async (int? days, AlertReadService read, CancellationToken ct) => (days ?? 30) switch
         {
             1 or 7 or 30 or 60 => Results.Ok(await read.HistoryAsync(days ?? 30, ct)),
-            _ => Problems.BadRequest("days — 1, 7, 30 или 60."),
+            _ => Problems.BadRequest(Tr("days — 1, 7, 30 или 60.")),
         });
         alerts.MapGet("/rules", async (AlertReadService read, CancellationToken ct) => Results.Ok(await read.RulesAsync(ct)));
         alerts.MapGet("/silences", async (SilenceService silences, CancellationToken ct) => Results.Ok(await silences.ListAsync(ct)));

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              x:Class="Rynda.App.Views.ServiceDetailView"
@@ -60,7 +61,7 @@
             </Border>
           </StackPanel>
         </StackPanel>
-        <Button Grid.Column="1" Classes="flat sx press" Click="OnClose" AutomationProperties.Name="Закрыть">
+        <Button Grid.Column="1" Classes="flat sx press" Click="OnClose" AutomationProperties.Name="{l:Tr 'Закрыть'}">
           <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
         </Button>
       </Grid>
@@ -85,24 +86,24 @@
       </ItemsControl>
 
       <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,8">
-        <TextBlock Classes="h4" Text="Простой по дням" />
-        <TextBlock Grid.Column="1" Classes="meta" Text="30 дней, время московское" VerticalAlignment="Center" />
+        <TextBlock Classes="h4" Text="{l:Tr 'Простой по дням'}" />
+        <TextBlock Grid.Column="1" Classes="meta" Text="{l:Tr '30 дней'}" VerticalAlignment="Center" />
       </Grid>
       <c:DowntimeBars Large="True" Days="{Binding Days}" Labels="{Binding DayLabels}" HorizontalAlignment="Stretch" />
       <Grid ColumnDefinitions="*,*,*" Margin="0,6,0,0">
         <TextBlock Classes="meta" FontSize="10.5" Text="{Binding AxisStart}" />
         <TextBlock Classes="meta" FontSize="10.5" Grid.Column="1" Text="{Binding AxisMiddle}" HorizontalAlignment="Center" />
-        <TextBlock Classes="meta" FontSize="10.5" Grid.Column="2" Text="сегодня" HorizontalAlignment="Right" />
+        <TextBlock Classes="meta" FontSize="10.5" Grid.Column="2" Text="{l:Tr 'сегодня'}" HorizontalAlignment="Right" />
       </Grid>
       <StackPanel Classes="legend" Orientation="Horizontal" Spacing="12" Margin="0,10,0,0">
-        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="норма" /></StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="медленно" /></StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="простой" /></StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="нет данных" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw" /><TextBlock Text="{l:Tr 'норма'}" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw w" /><TextBlock Text="{l:Tr 'медленно'}" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw b" /><TextBlock Text="{l:Tr 'простой'}" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="6"><Border Classes="sw n" /><TextBlock Text="{l:Tr 'нет данных'}" /></StackPanel>
       </StackPanel>
 
       <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,8">
-        <TextBlock Classes="h4" Text="Интервалы" />
+        <TextBlock Classes="h4" Text="{l:Tr 'Интервалы'}" />
         <TextBlock Grid.Column="1" Classes="meta" Text="{Binding IntervalsCount}" VerticalAlignment="Center" />
       </Grid>
       <ItemsControl ItemsSource="{Binding Intervals}" IsVisible="{Binding HasIntervals}">
@@ -129,8 +130,8 @@
       <Button Classes="flat soft press" Content="{Binding ShowAllText}" IsVisible="{Binding CanShowAll}" Click="OnShowAll"
               HorizontalAlignment="Center" Margin="0,12,0,0" />
       <StackPanel IsVisible="{Binding !HasIntervals}" Margin="0,18" Spacing="4" HorizontalAlignment="Center">
-        <TextBlock Text="За 30 дней сбоев не было" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
-        <TextBlock Classes="mute" Text="Сервис отвечал без перебоев." HorizontalAlignment="Center" />
+        <TextBlock Text="{l:Tr 'За 30 дней сбоев не было'}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+        <TextBlock Classes="mute" Text="{l:Tr 'Сервис отвечал без перебоев.'}" HorizontalAlignment="Center" />
       </StackPanel>
   </StackPanel>
 </UserControl>

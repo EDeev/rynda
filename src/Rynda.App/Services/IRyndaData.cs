@@ -47,6 +47,17 @@ public interface IRyndaData
     /* Отозвать вход устройства */
     Task RevokeDeviceAsync(Guid id, CancellationToken ct = default);
 
+    /* То, за чем следит сама Rynda (сайты, порты и серверы, добавленные человеком). У демо и снимка такого списка нет */
+    Task<Reply<WatchesResponse>> WatchesAsync(CancellationToken ct = default) =>
+        Task.FromException<Reply<WatchesResponse>>(new ApiException(404, "not_found", Tr("Списка добавленного здесь нет")));
+
+    /* График проверки: time - время ответа, connections - соединения базы */
+    Task<Reply<SeriesResponse>> WatchSeriesAsync(Guid id, string metric, ChartRange range, CancellationToken ct = default) =>
+        Task.FromException<Reply<SeriesResponse>>(new ApiUnavailableException(Tr("Графика здесь нет")));
+
+    /* Добавление и правка; null - менять нечего (демо, снимок) */
+    IEditor? Editor => null;
+
     /* Сохранённые на устройстве данные: размер в байтах и очистка (false — не вышло) */
     long CacheSizeBytes { get; }
     bool ClearCache();

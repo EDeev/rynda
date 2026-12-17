@@ -28,7 +28,7 @@ public abstract class ValueControl : ThemedControl
     public Level Level { get => GetValue(LevelProperty); set => SetValue(LevelProperty, value); }
     /* Имя кисти темы для обычного состояния: ChartCpu, ChartRam, ChartDisk, ChartLoad */
     public string Accent { get => GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
-    /* Ключ памяти значения: один и тот же у «того же» кольца при перерисовках (например, "dorm:cpu") */
+    /* Ключ памяти значения: один и тот же у «того же» кольца при перерисовках (например, "web:cpu") */
     public string? MemoryKey { get => GetValue(MemoryKeyProperty); set => SetValue(MemoryKeyProperty, value); }
     protected double DisplayValue { get => GetValue(DisplayValueProperty); set => SetValue(DisplayValueProperty, value); }
 

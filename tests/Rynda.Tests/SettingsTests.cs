@@ -21,7 +21,28 @@ public sealed class SettingsTests : IDisposable
     {
         var (settings, problem) = Store.Load();
         Assert.Null(problem);
-        Assert.Equal(ClientOptions.DefaultApiBase, settings.ToClientOptions().ApiBase);
+        Assert.False(settings.ToClientOptions().IsSet);
+    }
+
+    /* До 2.0 адрес по умолчанию был в самой программе, в настройках его нет: обновлённая берёт его из файла входа */
+    [Fact]
+    public void Server_is_taken_from_the_saved_sign_in()
+    {
+        new FileTokenStore(dir, new Uri("http://127.0.0.1:5089/rynda/api/"), "cli-token").Set("local");
+        new FileTokenStore(dir, new Uri("https://rynda.test/rynda/api/"), "cli-token").Set("own");
+        Assert.Equal("https://rynda.test/rynda/api/", Store.Load().Settings.ApiBase);
+
+        foreach (var file in Directory.GetFiles(dir, "cli-token-*")) File.Delete(file);   // вышли - адрес уже записан
+        Assert.Equal("https://rynda.test/rynda/api/", Store.Load().Settings.ApiBase);
+    }
+
+    [Fact]
+    public void Foreign_or_broken_sign_in_files_are_ignored()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "token-000000000000"), """{"api":"https://rynda.test/rynda/api/","token":"x"}""");
+        File.WriteAllText(Path.Combine(dir, "token-111111111111"), "{ это не json");
+        Assert.Null(Store.Load().Settings.ApiBase);
     }
 
     [Fact]
@@ -137,6 +158,6 @@ public sealed class SettingsTests : IDisposable
         var main = services.GetRequiredService<MainViewModel>();
 
         Assert.Contains("сброшены", main.Status);
-        Assert.Contains(ClientOptions.DefaultApiBase.ToString(), main.Subtitle);
+        Assert.Contains("сервер не задан", main.Subtitle);
     }
 }

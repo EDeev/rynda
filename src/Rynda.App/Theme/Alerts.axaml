@@ -222,12 +222,14 @@
       <ControlTemplate>
         <Grid>
           <Border Name="PART_Scrim" Background="{DynamicResource Scrim}" />
+          <Panel Margin="{TemplateBinding Padding}">
           <Border Name="PART_Card" Background="{DynamicResource Bg}" CornerRadius="36" Padding="22,20" MaxWidth="480"
                   VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16" BoxShadow="0 20 50 0 #40000000">
             <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
               <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
             </ScrollViewer>
           </Border>
+          </Panel>
         </Grid>
       </ControlTemplate>
     </Setter>

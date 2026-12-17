@@ -26,6 +26,29 @@ public sealed class FileTokenStore(string directory, Uri api, string prefix = "t
 
     string File => Path.Combine(directory, $"{prefix}-{ApiFiles.Suffix(api)}");
 
+    /* Адреса, для которых на этом устройстве сохранён вход; свежие первыми. До 2.0 адрес мог нигде, кроме файла входа,
+       не записываться: по нему обновлённая программа узнаёт свой сервер и не просит входить заново */
+    internal static IReadOnlyList<Uri> SavedApis(string directory)
+    {
+        var found = new List<(DateTime At, Uri Api)>();
+        try
+        {
+            foreach (var path in new[] { "token-*", "cli-token-*" }.SelectMany(p => Directory.EnumerateFiles(directory, p)))
+            {
+                try
+                {
+                    if (JsonSerializer.Deserialize<Saved>(System.IO.File.ReadAllText(path), ApiClient.Json) is { Token.Length: > 0, Api: { } saved }
+                        && Uri.TryCreate(saved, UriKind.Absolute, out var api) && ClientOptions.Normalize(api) == api
+                        && Path.GetFileName(path).EndsWith("-" + ApiFiles.Suffix(api), StringComparison.Ordinal))
+                        found.Add((System.IO.File.GetLastWriteTimeUtc(path), api));
+                }
+                catch (Exception e) when (e is JsonException or ArgumentException or IOException or UnauthorizedAccessException) { }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return found.OrderByDescending(x => x.At).Select(x => x.Api).Distinct().ToList();
+    }
+
     public string? Get()
     {
         Saved? s;
@@ -37,7 +60,7 @@ public sealed class FileTokenStore(string directory, Uri api, string prefix = "t
         catch (JsonException) { return null; }   // старый или испорченный формат — войти заново
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TokenStoreException($"Файл входа не читается ({e.Message}): {File}", e);
+            throw new TokenStoreException(Tr($"Файл входа не читается ({e.Message}): {File}"), e);
         }
         /* Токен другого API — не наш: не отправлять его этому адресу */
         return s is { Token.Length: > 0 } && s.Api == api.AbsoluteUri ? s.Token : null;
@@ -60,7 +83,7 @@ public sealed class FileTokenStore(string directory, Uri api, string prefix = "t
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TokenStoreException($"Файл входа не записался ({e.Message}): {File}", e);
+            throw new TokenStoreException(Tr($"Файл входа не записался ({e.Message}): {File}"), e);
         }
         finally
         {
@@ -75,7 +98,7 @@ public sealed class FileTokenStore(string directory, Uri api, string prefix = "t
         try { System.IO.File.Delete(File); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new TokenStoreException($"Файл входа не удалился ({e.Message}): {File}", e);
+            throw new TokenStoreException(Tr($"Файл входа не удалился ({e.Message}): {File}"), e);
         }
     }
 }

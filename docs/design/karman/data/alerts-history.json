@@ -4,6 +4,7 @@
   "offlineReason": null,
   "data": {
     "days": 30,
+    "itemsKnown": true,
     "stepSeconds": 60,
     "from": "2026-11-02T07:06:14+00:00",
     "to": "2026-12-02T07:06:14+00:00",
@@ -15,7 +16,8 @@
         "start": "2026-12-02T00:12:14+00:00",
         "end": "2026-12-02T02:02:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_dorm/dorm/3ae9ac18"
       },
       {
         "rule": "VpnProbeBroken",
@@ -24,7 +26,8 @@
         "start": "2026-12-01T07:11:14+00:00",
         "end": "2026-12-01T07:21:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnProbeBroken",
@@ -33,7 +36,8 @@
         "start": "2026-12-01T03:16:14+00:00",
         "end": "2026-12-01T03:18:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnProbeBroken",
@@ -42,7 +46,8 @@
         "start": "2026-12-01T02:26:14+00:00",
         "end": "2026-12-01T02:40:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnProbeBroken",
@@ -51,7 +56,8 @@
         "start": "2026-12-01T01:25:14+00:00",
         "end": "2026-12-01T01:30:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnProbeBroken",
@@ -60,7 +66,8 @@
         "start": "2026-12-01T00:45:14+00:00",
         "end": "2026-12-01T00:46:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnProbeBroken",
@@ -69,7 +76,8 @@
         "start": "2026-11-30T21:46:14+00:00",
         "end": "2026-11-30T22:10:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -78,7 +86,8 @@
         "start": "2026-11-30T14:39:14+00:00",
         "end": "2026-11-30T15:15:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -87,7 +96,8 @@
         "start": "2026-11-30T08:34:14+00:00",
         "end": "2026-11-30T08:35:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -96,7 +106,8 @@
         "start": "2026-11-29T17:09:14+00:00",
         "end": "2026-11-30T14:19:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -105,7 +116,8 @@
         "start": "2026-11-28T19:39:14+00:00",
         "end": "2026-11-29T16:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -114,7 +126,8 @@
         "start": "2026-11-28T16:59:14+00:00",
         "end": "2026-11-28T19:19:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -123,7 +136,8 @@
         "start": "2026-11-28T06:44:14+00:00",
         "end": "2026-11-28T16:39:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -132,7 +146,8 @@
         "start": "2026-11-28T04:34:14+00:00",
         "end": "2026-11-30T15:14:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -141,7 +156,8 @@
         "start": "2026-11-27T22:39:14+00:00",
         "end": "2026-11-28T04:14:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -150,7 +166,8 @@
         "start": "2026-11-27T22:39:14+00:00",
         "end": "2026-11-28T06:24:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -159,7 +176,8 @@
         "start": "2026-11-27T15:13:14+00:00",
         "end": "2026-11-27T15:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -168,7 +186,8 @@
         "start": "2026-11-26T07:49:14+00:00",
         "end": "2026-11-26T08:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -177,7 +196,8 @@
         "start": "2026-11-26T07:49:14+00:00",
         "end": "2026-11-26T08:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "WgEasyDown",
@@ -186,7 +206,8 @@
         "start": "2026-11-26T07:39:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy/ams/6a9adbce"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -195,7 +216,8 @@
         "start": "2026-11-26T07:38:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/ams/853e2643"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -204,7 +226,8 @@
         "start": "2026-11-26T07:38:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.deev.space/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -213,7 +236,8 @@
         "start": "2026-11-26T07:38:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://wg.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -222,7 +246,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/ams/853e2643"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -231,7 +256,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.deev.space/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -240,7 +266,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://wg.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -249,7 +276,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_ams/ams/209317ef"
       },
       {
         "rule": "TargetDown",
@@ -258,7 +286,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T08:00:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_ams/ams/1f949d13"
       },
       {
         "rule": "TargetDown",
@@ -267,7 +296,8 @@
         "start": "2026-11-26T07:33:14+00:00",
         "end": "2026-11-26T07:59:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy/ams/6a9adbce"
       },
       {
         "rule": "TargetDown",
@@ -276,7 +306,8 @@
         "start": "2026-11-26T07:11:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy/ams/6a9adbce"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -285,7 +316,8 @@
         "start": "2026-11-26T07:10:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/ams/853e2643"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -294,7 +326,8 @@
         "start": "2026-11-26T07:10:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.deev.space/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -303,7 +336,8 @@
         "start": "2026-11-26T07:10:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://wg.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -312,7 +346,8 @@
         "start": "2026-11-26T07:10:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_ams/ams/209317ef"
       },
       {
         "rule": "TargetDown",
@@ -321,7 +356,8 @@
         "start": "2026-11-26T07:10:14+00:00",
         "end": "2026-11-26T07:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_ams/ams/1f949d13"
       },
       {
         "rule": "LlmgwFreeQuota80",
@@ -330,7 +366,8 @@
         "start": "2026-11-25T07:06:14+00:00",
         "end": "2026-11-26T00:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "LlmgwUpstreamErrors",
@@ -339,7 +376,8 @@
         "start": "2026-11-24T12:56:14+00:00",
         "end": "2026-11-24T13:06:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "LlmgwUpstreamErrors",
@@ -348,7 +386,8 @@
         "start": "2026-11-24T12:34:14+00:00",
         "end": "2026-11-24T12:55:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "LlmgwUpstreamErrors",
@@ -357,7 +396,8 @@
         "start": "2026-11-24T12:23:14+00:00",
         "end": "2026-11-24T12:33:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "DiskWillFillIn24h",
@@ -366,7 +406,8 @@
         "start": "2026-11-24T12:12:14+00:00",
         "end": "2026-11-24T12:56:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_sgp/sgp/2e027719"
       },
       {
         "rule": "LlmgwUpstreamErrors",
@@ -375,7 +416,8 @@
         "start": "2026-11-24T12:11:14+00:00",
         "end": "2026-11-24T12:22:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -384,7 +426,8 @@
         "start": "2026-11-24T11:24:14+00:00",
         "end": "2026-11-24T11:26:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "LlmgwFreeQuota80",
@@ -393,7 +436,8 @@
         "start": "2026-11-24T07:07:14+00:00",
         "end": "2026-11-25T00:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "LlmgwFreeQuota80",
@@ -402,7 +446,8 @@
         "start": "2026-11-23T20:31:14+00:00",
         "end": "2026-11-24T00:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "llmgw/prg/97af1623"
       },
       {
         "rule": "DaviSlowLLM",
@@ -411,7 +456,8 @@
         "start": "2026-11-23T11:51:14+00:00",
         "end": "2026-11-23T14:21:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "VpnSubscriptionUnavailable",
@@ -420,7 +466,8 @@
         "start": "2026-11-23T08:39:14+00:00",
         "end": "2026-11-24T05:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -429,7 +476,8 @@
         "start": "2026-11-23T08:34:14+00:00",
         "end": "2026-11-24T05:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDown",
@@ -438,7 +486,8 @@
         "start": "2026-11-23T08:29:14+00:00",
         "end": "2026-11-24T05:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -447,7 +496,8 @@
         "start": "2026-11-23T08:26:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -456,7 +506,8 @@
         "start": "2026-11-23T08:26:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -465,7 +516,8 @@
         "start": "2026-11-23T08:26:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -474,7 +526,8 @@
         "start": "2026-11-23T08:26:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -483,7 +536,8 @@
         "start": "2026-11-23T08:26:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "RemnawaveDown",
@@ -492,7 +546,8 @@
         "start": "2026-11-23T08:22:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -501,7 +556,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -510,7 +566,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -519,7 +576,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -528,7 +586,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -537,7 +596,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -546,7 +606,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "TargetDown",
@@ -555,7 +616,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_msk/msk/9f0a0cd2"
       },
       {
         "rule": "TargetDown",
@@ -564,7 +626,8 @@
         "start": "2026-11-23T08:21:14+00:00",
         "end": "2026-11-24T05:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_msk/msk/5f17785d"
       },
       {
         "rule": "VpnSubscriptionUnavailable",
@@ -573,7 +636,8 @@
         "start": "2026-11-22T09:23:14+00:00",
         "end": "2026-11-23T08:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -582,7 +646,8 @@
         "start": "2026-11-22T09:18:14+00:00",
         "end": "2026-11-23T08:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDown",
@@ -591,7 +656,8 @@
         "start": "2026-11-22T09:13:14+00:00",
         "end": "2026-11-23T08:13:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -600,7 +666,8 @@
         "start": "2026-11-22T09:10:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -609,7 +676,8 @@
         "start": "2026-11-22T09:09:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -618,7 +686,8 @@
         "start": "2026-11-22T09:09:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -627,7 +696,8 @@
         "start": "2026-11-22T09:09:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -636,7 +706,8 @@
         "start": "2026-11-22T09:09:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -645,7 +716,8 @@
         "start": "2026-11-22T09:05:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "RemnawaveDown",
@@ -654,7 +726,8 @@
         "start": "2026-11-22T09:05:14+00:00",
         "end": "2026-11-23T08:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -663,7 +736,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -672,7 +746,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -681,7 +756,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -690,7 +766,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "TargetDown",
@@ -699,7 +776,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "TargetDown",
@@ -708,7 +786,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_msk/msk/9f0a0cd2"
       },
       {
         "rule": "TargetDown",
@@ -717,7 +796,8 @@
         "start": "2026-11-22T09:04:14+00:00",
         "end": "2026-11-23T08:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_msk/msk/5f17785d"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -726,7 +806,8 @@
         "start": "2026-11-21T04:16:14+00:00",
         "end": "2026-11-21T05:06:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -735,7 +816,8 @@
         "start": "2026-11-20T12:26:14+00:00",
         "end": "2026-11-20T13:16:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -744,7 +826,8 @@
         "start": "2026-11-20T04:16:14+00:00",
         "end": "2026-11-20T05:06:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -753,7 +836,8 @@
         "start": "2026-11-19T04:15:14+00:00",
         "end": "2026-11-19T05:05:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "YDiskScanStale",
@@ -762,7 +846,8 @@
         "start": "2026-11-18T14:02:14+00:00",
         "end": "2026-11-19T01:02:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -771,7 +856,8 @@
         "start": "2026-11-18T04:15:14+00:00",
         "end": "2026-11-18T05:05:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -780,7 +866,8 @@
         "start": "2026-11-17T11:14:14+00:00",
         "end": "2026-11-17T16:50:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -789,7 +876,8 @@
         "start": "2026-11-17T11:14:14+00:00",
         "end": "2026-11-17T16:50:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -798,7 +886,8 @@
         "start": "2026-11-17T10:30:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cloud.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -807,7 +896,8 @@
         "start": "2026-11-17T10:30:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -816,7 +906,8 @@
         "start": "2026-11-17T10:30:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://fe0.ru/"
       },
       {
         "rule": "WgEasyDown",
@@ -825,7 +916,8 @@
         "start": "2026-11-17T10:30:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy/ams/6a9adbce"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -834,7 +926,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/ams/853e2643"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -843,7 +936,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.deev.space/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -852,7 +946,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -861,7 +956,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -870,7 +966,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -879,7 +976,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -888,7 +986,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -897,7 +996,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://deev.space/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -906,7 +1006,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/dorm/bb586382"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -915,7 +1016,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -924,7 +1026,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://git.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -933,7 +1036,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -942,7 +1046,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -951,7 +1056,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -960,7 +1066,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -969,7 +1076,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mail.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -978,7 +1086,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -987,7 +1096,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -996,7 +1106,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1005,7 +1116,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://new-devs.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1014,7 +1126,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://olcrtc.deev.su/admin"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1023,7 +1136,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://old.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1032,7 +1146,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1041,7 +1156,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/rynda/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1050,7 +1166,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://post.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1059,7 +1176,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/prg/1794372c"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1068,7 +1186,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://prgwg.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1077,7 +1196,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://prometheus.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1086,7 +1206,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://quiz.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1095,7 +1216,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1104,7 +1226,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://tablo.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1113,7 +1236,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1122,7 +1246,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1131,7 +1256,8 @@
         "start": "2026-11-17T10:29:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://wg.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1140,7 +1266,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cloud.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1149,7 +1276,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1158,7 +1286,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://fe0.ru/"
       },
       {
         "rule": "RemnawaveDown",
@@ -1167,7 +1296,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "TargetDown",
@@ -1176,7 +1306,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -1185,7 +1316,8 @@
         "start": "2026-11-17T10:25:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "postgresql_dorm/dorm/b5c34bb4"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1194,7 +1326,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/ams/853e2643"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1203,7 +1336,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.deev.space/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1212,7 +1346,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cdn.newdevs.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1221,7 +1356,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1230,7 +1366,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1239,7 +1376,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1248,7 +1386,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1257,7 +1396,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://deev.space/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1266,7 +1406,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/dorm/bb586382"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1275,7 +1416,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1284,7 +1426,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://git.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1293,7 +1436,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1302,7 +1446,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1311,7 +1456,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1320,7 +1466,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1329,7 +1476,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mail.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1338,7 +1486,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1347,7 +1496,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mintruth.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1356,7 +1506,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/msk/2def766f"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1365,7 +1516,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://new-devs.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1374,7 +1526,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://olcrtc.deev.su/admin"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1383,7 +1536,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://old.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1392,7 +1546,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1401,7 +1556,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/rynda/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1410,7 +1566,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://post.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1419,7 +1576,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/prg/1794372c"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1428,7 +1586,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://prgwg.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1437,7 +1596,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://prometheus.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1446,7 +1606,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://quiz.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1455,7 +1616,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://remna.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1464,7 +1626,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://tablo.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1473,7 +1636,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1482,7 +1646,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1491,7 +1656,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://wg.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -1500,7 +1666,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -1509,7 +1676,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -1518,7 +1686,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -1527,7 +1696,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_ams/ams/209317ef"
       },
       {
         "rule": "TargetDown",
@@ -1536,7 +1706,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_ams/ams/1f949d13"
       },
       {
         "rule": "TargetDown",
@@ -1545,7 +1716,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_dorm/dorm/3ae9ac18"
       },
       {
         "rule": "TargetDown",
@@ -1554,7 +1726,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "TargetDown",
@@ -1563,7 +1736,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_msk/msk/9f0a0cd2"
       },
       {
         "rule": "TargetDown",
@@ -1572,7 +1746,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_msk/msk/5f17785d"
       },
       {
         "rule": "TargetDown",
@@ -1581,7 +1756,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_prg/prg/d5f7e5aa"
       },
       {
         "rule": "TargetDown",
@@ -1590,7 +1766,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_prg/prg/a3a7577e"
       },
       {
         "rule": "TargetDown",
@@ -1599,7 +1776,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy-prg/prg/01fde64a"
       },
       {
         "rule": "TargetDown",
@@ -1608,7 +1786,8 @@
         "start": "2026-11-17T10:24:14+00:00",
         "end": "2026-11-17T11:08:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy/ams/6a9adbce"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1617,7 +1796,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1626,7 +1806,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1635,7 +1816,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1644,7 +1826,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1653,7 +1836,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1662,7 +1846,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1671,7 +1856,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -1680,7 +1866,8 @@
         "start": "2026-11-13T10:15:14+00:00",
         "end": "2026-11-13T10:49:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "HttpBadStatus",
@@ -1689,7 +1876,8 @@
         "start": "2026-11-13T04:48:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/api/health"
       },
       {
         "rule": "HttpBadStatus",
@@ -1698,7 +1886,8 @@
         "start": "2026-11-13T04:48:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/rynda/api/health"
       },
       {
         "rule": "HttpBadStatus",
@@ -1707,7 +1896,8 @@
         "start": "2026-11-13T04:48:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://quiz.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1716,7 +1906,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cloud.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1725,7 +1916,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1734,7 +1926,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/api/health"
       },
       {
         "rule": "HttpBadStatus",
@@ -1743,7 +1936,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1752,7 +1946,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mail.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1761,7 +1956,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1770,7 +1966,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://old.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1779,7 +1976,8 @@
         "start": "2026-11-13T04:47:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://post.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1788,7 +1986,8 @@
         "start": "2026-11-13T04:41:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "HttpBadStatus",
@@ -1797,7 +1996,8 @@
         "start": "2026-11-13T04:41:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://git.deev.su/"
       },
       {
         "rule": "HttpBadStatus",
@@ -1806,7 +2006,8 @@
         "start": "2026-11-13T04:41:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "HttpBadStatus",
@@ -1815,7 +2016,8 @@
         "start": "2026-11-13T04:41:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1824,7 +2026,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cloud.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1833,7 +2036,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T04:38:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1842,7 +2046,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1851,7 +2056,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1860,7 +2066,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/rynda/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1869,7 +2076,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T04:38:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://post.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1878,7 +2086,8 @@
         "start": "2026-11-13T04:32:14+00:00",
         "end": "2026-11-13T04:38:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://quiz.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1887,7 +2096,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/api/health"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1896,7 +2106,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/dorm/bb586382"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1905,7 +2116,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1914,7 +2126,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mail.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1923,7 +2136,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "BlackboxSlowProbe",
@@ -1932,7 +2146,8 @@
         "start": "2026-11-13T04:31:14+00:00",
         "end": "2026-11-13T04:37:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://old.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1941,7 +2156,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://cloud.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1950,7 +2166,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1959,7 +2176,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1968,7 +2186,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1977,7 +2196,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://lovelyalya.ru/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1986,7 +2206,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://panel.deev.su/rynda/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -1995,7 +2216,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://post.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2004,7 +2226,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://quiz.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -2013,7 +2236,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -2022,7 +2246,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -2031,7 +2256,8 @@
         "start": "2026-11-13T04:27:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "postgresql_dorm/dorm/b5c34bb4"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2040,7 +2266,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://compilehub.ru/api/health"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2049,7 +2276,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/dorm/bb586382"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2058,7 +2286,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://git.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2067,7 +2296,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/-/5a6e0b6d"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2076,7 +2306,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2085,7 +2316,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mail.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2094,7 +2326,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://mb.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2103,7 +2336,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://old.deev.su/"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2112,7 +2346,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "TargetDown",
@@ -2121,7 +2356,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -2130,7 +2366,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "finance_dorm/dorm/07cc8f26"
       },
       {
         "rule": "TargetDown",
@@ -2139,7 +2376,8 @@
         "start": "2026-11-13T04:26:14+00:00",
         "end": "2026-11-13T10:09:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_dorm/dorm/3ae9ac18"
       },
       {
         "rule": "VpnProbeBroken",
@@ -2148,7 +2386,8 @@
         "start": "2026-11-12T10:47:14+00:00",
         "end": "2026-11-12T10:51:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Проверка VPN с dorm"
       },
       {
         "rule": "YDiskScanFailed",
@@ -2157,7 +2396,8 @@
         "start": "2026-11-10T01:11:14+00:00",
         "end": "2026-11-10T12:27:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "YDiskScanStale",
@@ -2166,7 +2406,8 @@
         "start": "2026-11-08T14:02:14+00:00",
         "end": "2026-11-09T01:03:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2175,7 +2416,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2184,7 +2426,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2193,7 +2436,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2202,7 +2446,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2211,7 +2456,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "VpnBotDownloadLinkBroken",
@@ -2220,7 +2466,8 @@
         "start": "2026-11-08T10:57:14+00:00",
         "end": "2026-11-08T16:48:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "other:Ссылки скачивания в боте VPN"
       },
       {
         "rule": "YDiskScanFailed",
@@ -2229,7 +2476,8 @@
         "start": "2026-11-08T01:12:14+00:00",
         "end": "2026-11-09T01:01:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "TargetDown",
@@ -2238,7 +2486,8 @@
         "start": "2026-11-06T20:23:14+00:00",
         "end": "2026-11-06T20:34:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "caddy_dorm/dorm/07cc8f26"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2247,7 +2496,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:31:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": null
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2256,7 +2506,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:30:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://olcrtc.deev.su/admin"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2265,7 +2516,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:30:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "ssh/prg/1794372c"
       },
       {
         "rule": "BlackboxProbeFailed",
@@ -2274,7 +2526,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:31:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://prgwg.deev.su/"
       },
       {
         "rule": "TargetDown",
@@ -2283,7 +2536,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:30:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "node_prg/prg/d5f7e5aa"
       },
       {
         "rule": "TargetDown",
@@ -2292,7 +2546,8 @@
         "start": "2026-11-05T21:26:14+00:00",
         "end": "2026-11-05T21:31:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "wg-easy-prg/prg/01fde64a"
       },
       {
         "rule": "DaviNoHealthyModel",
@@ -2301,7 +2556,8 @@
         "start": "2026-11-05T21:11:14+00:00",
         "end": "2026-11-06T10:33:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "https://davi.deev.su/"
       },
       {
         "rule": "YDiskScanStale",
@@ -2310,7 +2566,8 @@
         "start": "2026-11-05T14:02:14+00:00",
         "end": "2026-11-05T14:30:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "YDiskScanFailed",
@@ -2319,7 +2576,8 @@
         "start": "2026-11-05T01:12:14+00:00",
         "end": "2026-11-05T14:29:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "panel/spb/26523953"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -2328,7 +2586,8 @@
         "start": "2026-11-03T23:00:14+00:00",
         "end": "2026-11-03T23:20:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -2337,7 +2596,8 @@
         "start": "2026-11-03T22:05:14+00:00",
         "end": "2026-11-03T22:15:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       },
       {
         "rule": "VpnEntryDownExtra",
@@ -2346,7 +2606,8 @@
         "start": "2026-11-03T21:10:14+00:00",
         "end": "2026-11-03T21:45:14+00:00",
         "open": false,
-        "hasGaps": false
+        "hasGaps": false,
+        "item": "remnawave_msk/msk/399c88a7"
       }
     ],
     "missingMinutes": 0

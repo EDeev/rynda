@@ -10,24 +10,25 @@ namespace Rynda.App.Views;
 
 public partial class ShellView : UserControl
 {
-    static readonly HelpRow[] Hotkeys =
+    static HelpRow[] Hotkeys =>
     [
-        new(["F1"], "Справка"),
-        new(["R", "F5"], "Обновить данные"),
-        new(["Ctrl", "S"], "Сохранить снимок состояния"), new(["Ctrl", "O"], "Открыть снимок"),
-        new(["1"], "Серверы"), new(["2"], "Сервисы"), new(["3"], "Сайты"),
-        new(["4"], "Алерты"), new(["5"], "История"), new(["6"], "Настройки"),
-        new(["Esc"], "Назад или закрыть окно"),
+        new(["F1"], Tr("Справка")),
+        new(["R", "F5"], Tr("Обновить данные")),
+        new(["Ctrl", "S"], Tr("Сохранить снимок состояния")), new(["Ctrl", "O"], Tr("Открыть снимок")),
+        new(["1"], Tr("Серверы")), new(["2"], Tr("Сервисы")), new(["3"], Tr("Сайты")),
+        new(["4"], Tr("Базы")), new(["5"], Tr("Алерты")), new(["6"], Tr("История")), new(["7"], Tr("Настройки")),
+        new(["Esc"], Tr("Назад или закрыть окно")),
     ];
 
-    static readonly HelpRow[] Commands =
+    static HelpRow[] Commands =>
     [
-        new(["rynda"], "Сводка: серверы, сервисы и алерты в одном экране"),
-        new(["rynda watch"], "Следить за состоянием, экран обновляется сам"),
-        new(["rynda server <код>"], "Карточка сервера: показатели и графики"),
-        new(["rynda alerts"], "Активные алерты и история за 30 дней"),
-        new(["rynda incidents"], "Журнал инцидентов: что случилось и сколько длилось"),
-        new(["--json"], "Любая команда выдаст данные в JSON, удобно для скриптов"),
+        new(["rynda"], Tr("Сводка: серверы, сервисы и алерты в одном экране")),
+        new(["rynda watch"], Tr("Следить за состоянием, экран обновляется сам")),
+        new([Tr("rynda server <код>")], Tr("Карточка сервера: показатели и графики")),
+        new(["rynda add site"], Tr("Добавить сайт, порт, сервер, базу или ссылку")),
+        new(["rynda alerts"], Tr("Активные алерты и история за 30 дней")),
+        new(["rynda incidents"], Tr("Журнал инцидентов: что случилось и сколько длилось")),
+        new(["--json"], Tr("Любая команда выдаст данные в JSON, удобно для скриптов")),
     ];
 
     readonly ShiftFadeTransition transition = new();
@@ -92,12 +93,14 @@ public partial class ShellView : UserControl
         if (sender is Button { DataContext: NavItem item }) Model?.SelectSection(item.Section);
     }
 
+    void OnGear(object? sender, RoutedEventArgs e) => Model?.SelectSection(Section.Settings);
+
     void CloseHelp(object? sender, PointerPressedEventArgs e)
     {
         if (Model is { } model) model.IsHelpOpen = false;
     }
 
-    /* Клавиши компьютера: 1–6 — разделы, R и F5 — обновить, Esc — назад, F1 — справка, Ctrl+S и Ctrl+O — снимок */
+    /* Клавиши компьютера: 1–7 — разделы, R и F5 — обновить, Esc — назад, F1 — справка, Ctrl+S и Ctrl+O — снимок */
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (Model is not { } model || e.Handled) return;
@@ -118,9 +121,10 @@ public partial class ShellView : UserControl
             case PhysicalKey.Digit1 or PhysicalKey.NumPad1: model.SelectSection(Section.Servers); break;
             case PhysicalKey.Digit2 or PhysicalKey.NumPad2: model.SelectSection(Section.Services); break;
             case PhysicalKey.Digit3 or PhysicalKey.NumPad3: model.SelectSection(Section.Sites); break;
-            case PhysicalKey.Digit4 or PhysicalKey.NumPad4: model.SelectSection(Section.Alerts); break;
-            case PhysicalKey.Digit5 or PhysicalKey.NumPad5: model.SelectSection(Section.History); break;
-            case PhysicalKey.Digit6 or PhysicalKey.NumPad6: model.SelectSection(Section.Settings); break;
+            case PhysicalKey.Digit4 or PhysicalKey.NumPad4: model.SelectSection(Section.Bases); break;
+            case PhysicalKey.Digit5 or PhysicalKey.NumPad5: model.SelectSection(Section.Alerts); break;
+            case PhysicalKey.Digit6 or PhysicalKey.NumPad6: model.SelectSection(Section.History); break;
+            case PhysicalKey.Digit7 or PhysicalKey.NumPad7: model.SelectSection(Section.Settings); break;
             case PhysicalKey.R or PhysicalKey.F5: Logo()?.Activate(); break;
             case PhysicalKey.Escape: model.Back(); break;
             case PhysicalKey.F1: model.ToggleHelpCommand.Execute(null); break;

@@ -11,12 +11,12 @@ public static partial class CliApp
         CliEnvironment env, Func<ParseResult, Session> open, bool interactiveOutput)
     {
         const int maxSeconds = (int)((uint.MaxValue - 1) / 1000); // предел таймера .NET в целых секундах
-        var interval = new Option<int>("--interval") { Description = "Интервал обновления в секундах", DefaultValueFactory = _ => 15 };
+        var interval = new Option<int>("--interval") { Description = Tr("Интервал обновления в секундах"), DefaultValueFactory = _ => 15 };
         interval.Validators.Add(p =>
         {
-            if (p.GetValue(interval) is < 1 or > maxSeconds) p.AddError($"Интервал должен быть от 1 до {maxSeconds} секунд.");
+            if (p.GetValue(interval) is < 1 or > maxSeconds) p.AddError(Tr($"Интервал должен быть от 1 до {maxSeconds} секунд."));
         });
-        var watch = new Command("watch", "Обновлять сводку Rynda до выхода по Ctrl+C") { interval };
+        var watch = new Command("watch", Tr("Обновлять сводку Rynda до выхода по Ctrl+C")) { interval };
         root.Subcommands.Add(watch);
 
         root.SetAction((p, ct) => Show(p, null, ct));
@@ -41,7 +41,7 @@ public static partial class CliApp
                 {
                     if (repaint && !firstFrame) ClearSummaryScreen();
                     Format.Summary(o, summary, at, env);
-                    if (repaint) o.WriteLine($"\nИнтервал {delay!.Value.TotalSeconds:0} с · Ctrl+C — выход");
+                    if (repaint) o.WriteLine(Tr($"\nИнтервал {delay!.Value.TotalSeconds:0} с · Ctrl+C — выход"));
                     else if (delay.HasValue) o.WriteLine();
                 }
                 o.Flush();

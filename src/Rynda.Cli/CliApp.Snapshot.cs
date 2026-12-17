@@ -10,25 +10,25 @@ public static partial class CliApp
     static void AddSnapshotCommands(RootCommand root, Option<bool> json, TextWriter o, TextWriter e,
         CliEnvironment env, Func<ParseResult, Session> open)
     {
-        var saveFile = new Argument<string>("файл") { Description = $"Куда сохранить снимок, расширение {SnapshotArchive.Extension}" };
+        var saveFile = new Argument<string>(Tr("файл")) { Description = Tr($"Куда сохранить снимок, расширение {SnapshotArchive.Extension}") };
         saveFile.Validators.Add(r =>
         {
             if (r.Tokens.Count == 1 && !r.Tokens[0].Value.EndsWith(SnapshotArchive.Extension, StringComparison.OrdinalIgnoreCase))
-                r.AddError($"Файл снимка должен иметь расширение {SnapshotArchive.Extension}.");
+                r.AddError(Tr($"Файл снимка должен иметь расширение {SnapshotArchive.Extension}."));
         });
-        var server = new Option<string?>("--server") { Description = "Код сервера, который будет открыт при открытии снимка в окне" };
+        var server = new Option<string?>("--server") { Description = Tr("Код сервера, который будет открыт при открытии снимка в окне") };
         server.Validators.Add(r =>
         {
-            if (!ServerCodes.IsValid(r.GetValue(server))) r.AddError("Укажите код сервера строчными латинскими буквами и цифрами. Допустимы _ и -.");
+            if (!ServerCodes.IsValid(r.GetValue(server))) r.AddError(Tr("Укажите код сервера строчными латинскими буквами и цифрами. Допустимы _ и -."));
         });
-        var range = new Option<string>("--range") { Description = "Период графиков в снимке: 1h, 24h, 7d или 30d", DefaultValueFactory = _ => "24h" };
+        var range = new Option<string>("--range") { Description = Tr("Период графиков в снимке: 1h, 24h, 7d или 30d"), DefaultValueFactory = _ => "24h" };
         range.AcceptOnlyFromAmong(SnapshotArchive.Ranges.ToArray());
-        var save = new Command("save", "Сохранить снимок состояния в файл: серверы, сервисы, алерты, инциденты, графики") { saveFile, server, range };
+        var save = new Command("save", Tr("Сохранить снимок состояния в файл: серверы, сервисы, алерты, инциденты, графики")) { saveFile, server, range };
 
-        var showFile = new Argument<string>("файл") { Description = $"Файл снимка {SnapshotArchive.Extension}" };
-        var show = new Command("show", "Показать снимок из файла: без сети и без входа") { showFile };
+        var showFile = new Argument<string>(Tr("файл")) { Description = Tr($"Файл снимка {SnapshotArchive.Extension}") };
+        var show = new Command("show", Tr("Показать снимок из файла: без сети и без входа")) { showFile };
 
-        var snapshot = new Command("snapshot", "Снимок состояния: сохранить данные в файл .rynda и посмотреть сохранённый") { save, show };
+        var snapshot = new Command("snapshot", Tr("Снимок состояния: сохранить данные в файл .rynda и посмотреть сохранённый")) { save, show };
         root.Subcommands.Add(snapshot);
 
         save.SetAction((p, ct) => Guard(e, changes: false, async () =>
@@ -55,7 +55,11 @@ public static partial class CliApp
                 Metric(s.Source.ServersAsync), Pair(alerts.OverviewAsync), Metric(s.Source.ServicesAsync), Metric(s.Source.CertsAsync),
                 Pair(catalog.ReadAsync), Pair(token => alerts.HistoryAsync(SnapshotCollector.HistoryDays, token)), Pair(alerts.RulesAsync),
                 Pair(token => incidents.ListAsync(null, token)),
-                (code, metric, period, token) => s.Source.SeriesAsync(code, metric, period, token));
+                (code, metric, period, token) => s.Source.SeriesAsync(code, metric, period, token))
+            {
+                Watches = async token => (new Fetched<WatchesResponse>(await s.Api.WatchesAsync(token), env.Time.GetUtcNow(), DataOrigin.Live), null),
+                WatchSeries = async (id, metric, period, token) => new Fetched<SeriesResponse>(await s.Api.WatchSeriesAsync(id, metric, period, token), env.Time.GetUtcNow(), DataOrigin.Live),
+            };
 
             var builder = await SnapshotCollector.CollectAsync(sources, "servers", p.GetValue(server), rr, $"{AppInfo.Name} {AppInfo.Version}",
                 env.Time.GetUtcNow(), ct);
@@ -71,9 +75,9 @@ public static partial class CliApp
                 }, Compact));
             else
             {
-                o.WriteLine($"Снимок сохранён: {Format.Safe(path)} — {Format.SnapshotWhen(builder.Manifest.CreatedAt, env)}");
-                if (!live) o.WriteLine("Нет связи с API: в снимок попали сохранённые на устройстве данные, не свежие.");
-                if (builder.Missing.Count > 0) e.WriteLine($"Внимание: снимок сохранён без: {Format.Safe(SnapshotArchive.MissingText(builder.Missing))}.");
+                o.WriteLine(Tr($"Снимок сохранён: {Format.Safe(path)} — {Format.SnapshotWhen(builder.Manifest.CreatedAt, env)}"));
+                if (!live) o.WriteLine(Tr("Нет связи с API: в снимок попали сохранённые на устройстве данные, не свежие."));
+                if (builder.Missing.Count > 0) e.WriteLine(Tr($"Внимание: снимок сохранён без: {Format.Safe(SnapshotArchive.MissingText(builder.Missing))}."));
             }
             /* 5 — как у остальных команд: данные не свежие */
             return live ? Ok : Stale;
@@ -82,7 +86,7 @@ public static partial class CliApp
         show.SetAction((p, ct) => Guard(e, changes: false, () =>
         {
             var path = p.GetValue(showFile)!;
-            if (!File.Exists(path)) { e.WriteLine($"Файл не найден: {Format.Safe(path)}"); return Task.FromResult(Failed); }
+            if (!File.Exists(path)) { e.WriteLine(Tr($"Файл не найден: {Format.Safe(path)}")); return Task.FromResult(Failed); }
             SnapshotContents contents;
             using (var input = File.OpenRead(path)) contents = SnapshotArchive.Read(input);
             var view = SnapshotView.From(contents);
@@ -112,8 +116,8 @@ sealed record SnapshotView(IReadOnlyList<SnapshotMissing> Missing, IReadOnlyList
 
     static T Read<T>(JsonElement e)
     {
-        try { return e.Deserialize<T>(Web) ?? throw new SnapshotException("Снимок повреждён: пустые данные."); }
-        catch (JsonException x) { throw new SnapshotException("Снимок повреждён: данные не читаются.", x); }
+        try { return e.Deserialize<T>(Web) ?? throw new SnapshotException(Tr("Снимок повреждён: пустые данные.")); }
+        catch (JsonException x) { throw new SnapshotException(Tr("Снимок повреждён: данные не читаются."), x); }
     }
 
     static T? Optional<T>(SnapshotContents c, string name) where T : class

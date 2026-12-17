@@ -25,12 +25,32 @@ public sealed partial class ServersViewModel : ScreenViewModel
 
     readonly IServiceProvider? services;
 
-    public ServersViewModel(AppSession session, IRyndaData data, IServiceProvider? services = null) : base(session, data)
+    public ServersViewModel(AppSession session, IRyndaData data, IServiceProvider? services = null, AddViewModel? adding = null) : base(session, data)
     {
         this.services = services;
+        Adding = adding;
     }
 
-    public override string Title => "Серверы";
+    public AddViewModel? Adding { get; }
+
+    /* Серверов нет: вместо сводки «0/0» - приглашение. Nothing - не добавлено вообще ничего */
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasServers))]
+    public partial bool IsBlank { get; private set; }
+    public bool HasServers => !IsBlank;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BlankTitle), nameof(BlankText), nameof(BlankButton))]
+    public partial bool IsNothing { get; private set; }
+    public string BlankTitle => IsNothing ? Tr("Что будем наблюдать?") : Tr("Серверов пока нет");
+    public string BlankText => IsNothing ? Tr("Добавьте первый сайт или сервер. Через минуту здесь появится состояние, а при сбое придёт уведомление.")
+        : Tr("Понадобится одна команда на самом сервере, приложение её покажет.");
+    public string BlankButton => IsNothing ? Tr("Добавить") : Tr("Добавить сервер");
+
+    [RelayCommand]
+    void AddFirst() => Adding?.OpenCommand.Execute(IsNothing ? null : AddKind.Server);
+
+    public override string Title => Tr("Серверы");
 
     public ObservableCollection<ServerCardModel> Cards { get; } = [];
     public ObservableCollection<ChipModel> ServiceChips { get; } = [];
@@ -58,7 +78,7 @@ public sealed partial class ServersViewModel : ScreenViewModel
     public partial string HistoryValue { get; private set; } = "—";
 
     [ObservableProperty]
-    public partial string HistoryLabel { get; private set; } = "инцидентов за неделю";
+    public partial string HistoryLabel { get; private set; } = Tr("инцидентов за неделю");
 
     [ObservableProperty]
     public partial string CertValue { get; private set; } = "—";
@@ -70,7 +90,7 @@ public sealed partial class ServersViewModel : ScreenViewModel
     public partial string AlertValue { get; private set; } = "—";
 
     [ObservableProperty]
-    public partial string AlertLabel { get; private set; } = "активных алертов";
+    public partial string AlertLabel { get; private set; } = Tr("активных алертов");
 
     [ObservableProperty]
     public partial bool AlertHot { get; private set; }
@@ -87,7 +107,7 @@ public sealed partial class ServersViewModel : ScreenViewModel
     [NotifyPropertyChangedFor(nameof(CarouselCaption))]
     public partial int CarouselIndex { get; set; }
 
-    public string CarouselCaption => $"{Math.Min(CarouselIndex + 1, Math.Max(Cards.Count, 1))} из {Cards.Count}";
+    public string CarouselCaption => Tr($"{Math.Min(CarouselIndex + 1, Math.Max(Cards.Count, 1))} из {Cards.Count}");
 
     /* Положение карточки на экране (в координатах окна), чтобы экран сервера «вырос» из неё и вернулся в неё.
        Задаёт вид, пока он показан */
@@ -103,9 +123,13 @@ public sealed partial class ServersViewModel : ScreenViewModel
         var catalogTask = Optional(Data.CatalogAsync(ct));
         var incidentsTask = Optional(Data.IncidentsAsync(null, ct));
         var historyTask = Optional(Data.AlertHistoryAsync(30, ct));
+        var adding = Adding?.LoadAsync(ct) ?? Task.CompletedTask;
         var servers = await serversTask;
         var alerts = await alertsTask;
         Apply(servers, alerts?.Value);
+        await adding;
+        IsNothing = Adding?.Watches is { Items.Count: 0 };
+        IsBlank = servers.IsLive && servers.Value.Servers.Count == 0 && Adding?.CanAdd == true;
         ApplyTiles(alerts?.Value, (await certsTask)?.Value, (await catalogTask)?.Value, await incidentsTask);
         ApplyServices(await servicesTask, await historyTask, servers.IsLive,
             servers.Value.Servers.Where(x => !x.Online).Select(x => x.Id).ToList());
@@ -139,9 +163,9 @@ public sealed partial class ServersViewModel : ScreenViewModel
         TotalCount = Cards.Count;
         OnlineCount = Cards.Count(c => c.Online);
         var remarks = Cards.Count(c => !c.Healthy);
-        if (!reply.IsLive) (HeroKind, HeroSub) = ("off", "По последним данным");
-        else if (remarks > 0) (HeroKind, HeroSub) = ("bad", "Нужно внимание: " + ServerText.Remarks(remarks));
-        else (HeroKind, HeroSub) = ("ok", "Всё спокойно");
+        if (!reply.IsLive) (HeroKind, HeroSub) = ("off", Tr("По последним данным"));
+        else if (remarks > 0) (HeroKind, HeroSub) = ("bad", Tr("Нужно внимание: ") + ServerText.Remarks(remarks));
+        else (HeroKind, HeroSub) = ("ok", Tr("Всё спокойно"));
         OnPropertyChanged(nameof(CarouselCaption));
     }
 
@@ -152,7 +176,7 @@ public sealed partial class ServersViewModel : ScreenViewModel
             var from = incidents.At.AddDays(-7);
             var n = incidents.Value.Incidents.Count(i => i.ResolvedAt is null || (i.ResolvedAt ?? i.StartedAt) >= from || i.StartedAt >= from);
             HistoryValue = n.ToString();
-            HistoryLabel = ServerText.Plural(n, "инцидент", "инцидента", "инцидентов") + " за неделю";
+            HistoryLabel = ServerText.Plural(n, "инцидент", "инцидента", "инцидентов") + Tr(" за неделю");
         }
         if (certs is { Count: > 0 })
         {
@@ -165,9 +189,10 @@ public sealed partial class ServersViewModel : ScreenViewModel
             var n = alerts.Firing.Count;
             AlertValue = n.ToString();
             AlertHot = n > 0;
-            AlertLabel = n == 0 ? "активных алертов" : ServerText.Plural(n, "активный алерт", "активных алерта", "активных алертов");
+            AlertLabel = n == 0 ? Tr("активных алертов") : ServerText.Plural(n, "активный алерт", "активных алерта", "активных алертов");
         }
-        if (catalog is not null) LinksValue = catalog.Items.Count(i => i.DeletedAt is null).ToString();
+        if (catalog is not null)
+            LinksValue = (catalog.Items.Count(i => i.DeletedAt is null) + (Adding?.Watches?.Items.Count(w => w.Kind != WatchKind.Server) ?? 0)).ToString();
     }
 
     /* Карточка «Сервисы и сайты»: доступность и сбои за 30 дней — тем же расчётом, что и на экране сервисов (Uptime),
@@ -179,7 +204,7 @@ public sealed partial class ServersViewModel : ScreenViewModel
         ServiceChips.Clear();
         if (servicesReply is null)
         {
-            ServicesSubtitle = "нет данных";
+            ServicesSubtitle = Tr("нет данных");
             return;
         }
         var all = servicesReply.Value;
@@ -194,27 +219,27 @@ public sealed partial class ServersViewModel : ScreenViewModel
             : report.NowDownItems.Select(i => (i.Name, Server: (string?)i.Server)).ToList();
         var noData = report?.Summary.NoData ?? all.Services.Count(s => s.Up is null) + all.Sites.Count(s => s.Up is null);
         var period = report is null ? "" :
-            $" · за 30 дней {UptimeText.Percent(report.Summary.Availability)}" + (report.Incomplete ? ", история неполная" : "");
+            Tr($" · за 30 дней {UptimeText.Percent(report.Summary.Availability)}") + (report.Incomplete ? Tr(", история неполная") : "");
         var count = report?.Summary.Count ?? total;
-        if (stale) ServicesSubtitle = $"данные от {Session.TimeText(at)}" + (down.Count > 0 ? $" · не отвечало: {down.Count}" : "") + period;
-        else if (down.Count > 0) ServicesSubtitle = $"не отвечает: {down.Count}" + period;
-        else if (noData > 0) ServicesSubtitle = $"{count - noData} из {count} отвечают, без данных проверки: {noData}" + period;
-        else ServicesSubtitle = $"{count} из {count} отвечают" + period;
+        if (stale) ServicesSubtitle = Tr($"данные от {Session.TimeText(at)}") + (down.Count > 0 ? Tr($" · не отвечало: {down.Count}") : "") + period;
+        else if (down.Count > 0) ServicesSubtitle = Tr($"не отвечает: {down.Count}") + period;
+        else if (noData > 0) ServicesSubtitle = Tr($"{count - noData} из {count} отвечают, без данных проверки: {noData}") + period;
+        else ServicesSubtitle = Tr($"{count} из {count} отвечают") + period;
 
         if (down.Count > 0)
             foreach (var d in down.Take(4))
                 ServiceChips.Add(new ChipModel(d.Server is null ? d.Name : $"{d.Name} · {d.Server.ToUpperInvariant()}", "bad", "Warning"));
         else
         {
-            if (stale) ServiceChips.Add(new ChipModel("Данные не свежие", "", "Clock"));
-            else if (noData > 0) ServiceChips.Add(new ChipModel($"Без данных проверки: {noData}", "", "Warning"));
-            else ServiceChips.Add(new ChipModel("Все отвечают", "ok", "Check"));
+            if (stale) ServiceChips.Add(new ChipModel(Tr("Данные не свежие"), "", "Clock"));
+            else if (noData > 0) ServiceChips.Add(new ChipModel(Tr($"Без данных проверки: {noData}"), "", "Warning"));
+            else ServiceChips.Add(new ChipModel(Tr("Все отвечают"), "ok", "Check"));
             if (report is not null)
             {
                 var fails = report.Summary.Failures;
                 ServiceChips.Add(new ChipModel($"{fails}\u00A0{UptimeText.Plural(fails, "сбой", "сбоя", "сбоев")}"));   // «за 30 дней» — уже в подписи карточки
                 if (report.Summary.AverageResponseMs is { } ms)
-                    ServiceChips.Add(new ChipModel($"ответ {Math.Round(ms)}\u00A0мс", "", "Clock"));
+                    ServiceChips.Add(new ChipModel(Tr($"ответ {Math.Round(ms)}\u00A0мс"), "", "Clock"));
             }
         }
     }

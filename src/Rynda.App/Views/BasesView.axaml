@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
+             xmlns:vm="using:Rynda.App.ViewModels"
+             xmlns:c="using:Rynda.App.Controls"
+             x:Class="Rynda.App.Views.BasesView"
+             x:DataType="vm:BasesViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.lk"><Setter Property="Margin" Value="5,0,5,10" /></Style>
+    <Style Selector=".phone Button.lk"><Setter Property="Margin" Value="0,0,0,6" /></Style>
+    <Style Selector="ItemsControl.lrows c|AdaptiveGrid"><Setter Property="Margin" Value="-5,0" /></Style>
+    <Style Selector=".phone ItemsControl.lrows c|AdaptiveGrid"><Setter Property="Margin" Value="0" /></Style>
+  </UserControl.Styles>
+  <c:ScreenPage>
+    <StackPanel>
+      <c:ScreenHeader Title="{Binding Title}" Subtitle="{Binding Subtitle}">
+        <Panel IsVisible="{Binding !IsBlank}">
+          <Button Classes="flat btn pri press" Command="{Binding AddCommand}" IsVisible="{Binding Adding.CanAdd}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="Plus" Size="18" /><TextBlock Text="{l:Tr 'Добавить'}" TextWrapping="NoWrap" VerticalAlignment="Center" /></StackPanel>
+          </Button>
+        </Panel>
+      </c:ScreenHeader>
+      <c:StatusBanner />
+      <Border Classes="banner off" IsVisible="{Binding Adding.HasNotice}" Margin="0,0,0,12">
+        <SelectableTextBlock Text="{Binding Adding.Notice}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel IsVisible="{Binding IsBlank}" HorizontalAlignment="Center" Spacing="6" Margin="0,40,0,10" MaxWidth="360">
+        <c:Icon Kind="Disk" Size="52" HorizontalAlignment="Center" TextElement.Foreground="{DynamicResource Primary}" />
+        <TextBlock Text="{l:Tr 'Баз пока нет'}" FontSize="22" FontWeight="ExtraBold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+        <TextBlock Text="{Binding BlankText}" Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" />
+        <Button Classes="flat btn pri press" Content="{l:Tr 'Добавить базу'}" Command="{Binding AddCommand}" IsVisible="{Binding Adding.CanAdd}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+      </StackPanel>
+
+      <ItemsControl Classes="lrows" ItemsSource="{Binding Rows}" Margin="0,12,0,0">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="380" MaxColumns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BaseRow">
+            <Button Classes="flat lk press" Click="OnRow" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Title}">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="13">
+                <Border Width="44" Height="44" CornerRadius="16" Background="{DynamicResource PrimaryContainer}" VerticalAlignment="Center">
+                  <c:Icon Kind="Disk" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource OnPrimaryContainer}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Subtitle}" Classes="mute" FontSize="12.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <c:Icon Grid.Column="2" Kind="Lock" Size="17" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" IsVisible="{Binding IsManaged}" ToolTip.Tip="{l:Tr 'Запись из файла rynda.yml'}" />
+                <TextBlock Grid.Column="3" Text="{Binding Value}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                <Panel Grid.Column="4" Classes="st" Classes.down="{Binding IsDown}" Classes.nul="{Binding IsNul}" Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,6,0">
+                  <Ellipse Classes="r" Width="18" Height="18" />
+                  <Ellipse Classes="d" Width="10" Height="10" />
+                </Panel>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </c:ScreenPage>
+</UserControl>

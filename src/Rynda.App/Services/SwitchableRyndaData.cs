@@ -43,6 +43,9 @@ public sealed class SwitchableRyndaData(IRyndaData live, Func<IRyndaData> demoFa
 
     public Task RemoveSilenceAsync(Guid id, CancellationToken ct = default) => Current.RemoveSilenceAsync(id, ct);
     public Task RevokeDeviceAsync(Guid id, CancellationToken ct = default) => Current.RevokeDeviceAsync(id, ct);
+    public Task<Reply<WatchesResponse>> WatchesAsync(CancellationToken ct = default) => Current.WatchesAsync(ct);
+    public Task<Reply<SeriesResponse>> WatchSeriesAsync(Guid id, string metric, ChartRange range, CancellationToken ct = default) => Current.WatchSeriesAsync(id, metric, range, ct);
+    public IEditor? Editor => Current.Editor;
     public long CacheSizeBytes => Current.CacheSizeBytes;
     public bool ClearCache() => Current.ClearCache();
 }

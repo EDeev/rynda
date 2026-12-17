@@ -13,7 +13,7 @@ public sealed partial class MainViewModel(ClientOptions client, StartupNotice no
 
     public string Title => AppInfo.Name;
 
-    public string Subtitle => $"Версия {AppInfo.Version} · API {client.ApiBase}";
+    public string Subtitle => Tr($"Версия {AppInfo.Version} · ") + (client.IsSet ? $"API {client.ApiBase}" : Tr("сервер не задан"));
 
     /* Сообщение платформы (уведомление пришло, связь с уведомлениями прервалась): всплывает внизу окна */
     [ObservableProperty]

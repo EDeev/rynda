@@ -45,7 +45,7 @@ public partial class IncidentsViewModel(ClientOptions options, SettingsStore set
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMessage))]
-    public partial string? Message { get; private set; } = "Войдите, чтобы загрузить инциденты.";
+    public partial string? Message { get; private set; } = Tr("Войдите, чтобы загрузить инциденты.");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CacheLabel))]
@@ -119,8 +119,8 @@ public partial class IncidentsViewModel(ClientOptions options, SettingsStore set
         listCachedAt = null;
         CachedAt = null;
         Message = destination is { ByEvent: true }
-            ? "Войдите, чтобы открыть уведомление."
-            : "Войдите, чтобы загрузить инциденты.";
+            ? Tr("Войдите, чтобы открыть уведомление.")
+            : Tr("Войдите, чтобы загрузить инциденты.");
     }
 
     public Task OpenFromNotificationAsync(long eventId) => SelectDetailAsync(eventId, byEvent: true);
@@ -189,7 +189,7 @@ public partial class IncidentsViewModel(ClientOptions options, SettingsStore set
         if (suspended) return Task.CompletedTask;
         if (!ValidateSession() || source is not { } reader || destination is not { } request)
         {
-            Message ??= "Войдите, чтобы открыть инцидент.";
+            Message ??= Tr("Войдите, чтобы открыть инцидент.");
             return Task.CompletedTask;
         }
         return ReadAsync(ct => request.ByEvent ? reader.ForEventAsync(request.Id, ct) : reader.DetailAsync(request.Id, ct),
@@ -201,7 +201,7 @@ public partial class IncidentsViewModel(ClientOptions options, SettingsStore set
         if (suspended) return Task.CompletedTask;
         if (!ValidateSession() || source is not { } reader)
         {
-            Message ??= "Войдите, чтобы загрузить инциденты.";
+            Message ??= Tr("Войдите, чтобы загрузить инциденты.");
             return Task.CompletedTask;
         }
         var selection = filter;
@@ -256,7 +256,7 @@ public partial class IncidentsViewModel(ClientOptions options, SettingsStore set
     sealed class SessionTokenStore(ITokenStore store, string token) : ITokenStore
     {
         public string? Get() => string.Equals(store.Get(), token, StringComparison.Ordinal) ? token
-            : throw new SignInRequiredException("token_invalid", "Вход больше не действует. Войдите заново.");
+            : throw new SignInRequiredException("token_invalid", Tr("Вход больше не действует. Войдите заново."));
 
         public void Set(string value) => throw new NotSupportedException();
         public void Clear() => throw new NotSupportedException();

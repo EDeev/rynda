@@ -73,7 +73,7 @@ public sealed partial class ServerCardModel(string id, int index) : ObservableOb
     public bool Healthy => Problem is null;
     public bool IsWarn => State == Level.Warn;
     public bool IsDown => State == Level.Bad;
-    public string StateWord => State switch { Level.Bad => "не отвечает", Level.Warn => "есть замечание", _ => "в сети" };
+    public string StateWord => State switch { Level.Bad => Tr("не отвечает"), Level.Warn => Tr("есть замечание"), _ => Tr("в сети") };
     /* «Вырез» в одном из углов карточки — по кругу, как c1/c2/c3 макета */
     public CornerRadius Corner => (Index % 3) switch
     {
@@ -82,7 +82,7 @@ public sealed partial class ServerCardModel(string id, int index) : ObservableOb
         _ => new CornerRadius(14, 40, 40, 40),
     };
 
-    public string CpuCaption => Online ? "CPU" : "нет данных";
+    public string CpuCaption => Online ? "CPU" : Tr("нет данных");
 
     public Level CpuLevel => Levels.Cpu(Cpu);
     public Level RamLevel => Levels.Ram(Ram);
@@ -114,10 +114,10 @@ public sealed partial class ServerCardModel(string id, int index) : ObservableOb
         UptimeText = alive && s.Uptime(now) is { } up ? ServerText.Uptime(up) : "—";
         var problems = ServerText.Problems(s);
         Problem = problems.Count > 0 ? problems[0] : null;
-        State = !alive ? Level.Bad : Problem is not null ? Level.Warn : Level.Ok;
-        var since = offlineSince is null ? "" : " с " + offlineSince;
-        NoneText = "Показателей нет: сервер не отвечает" + since;
-        OfflineText = alive ? "" : offlineSince is null ? "Нет связи" : "Сервер не отвечает с " + offlineSince;
+        State = s.Waiting ? Level.Ok : !alive ? Level.Bad : Problem is not null ? Level.Warn : Level.Ok;
+        var since = offlineSince is null ? "" : Tr(" с ") + offlineSince;
+        NoneText = s.Waiting ? Tr("Первые данные появятся через минуту") : Tr("Показателей нет: сервер не отвечает") + since;
+        OfflineText = alive ? "" : s.Waiting ? Tr("Ждём первых данных") : offlineSince is null ? Tr("Нет связи") : Tr("Сервер не отвечает с ") + offlineSince;
         OnPropertyChanged(nameof(CpuLevel));
         OnPropertyChanged(nameof(RamLevel));
         OnPropertyChanged(nameof(DiskLevel));

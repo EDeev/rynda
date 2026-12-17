@@ -14,7 +14,12 @@ public sealed record SnapshotSources(
     Func<CancellationToken, Task<(Fetched<AlertHistoryResponse> Data, string? Reason)>> AlertHistory,
     Func<CancellationToken, Task<(Fetched<AlertRulesResponse> Data, string? Reason)>> AlertRules,
     Func<CancellationToken, Task<(Fetched<IncidentsResponse> Data, string? Reason)>> Incidents,
-    Func<string, ChartMetric, ChartRange, CancellationToken, Task<Fetched<SeriesResponse>>> Series);
+    Func<string, ChartMetric, ChartRange, CancellationToken, Task<Fetched<SeriesResponse>>> Series)
+{
+    /* То, за чем следит сама Rynda, и графики баз; сервер старше 2.0 этого не знает - тогда null */
+    public Func<CancellationToken, Task<(Fetched<WatchesResponse> Data, string? Reason)>>? Watches { get; init; }
+    public Func<Guid, string, ChartRange, CancellationToken, Task<Fetched<SeriesResponse>>>? WatchSeries { get; init; }
+}
 
 /* Собирает файлы снимка в формате docs/design/karman/data и пишет архив .rynda */
 public sealed class SnapshotBuilder(SnapshotManifest baseManifest)
@@ -52,6 +57,15 @@ public sealed class SnapshotBuilder(SnapshotManifest baseManifest)
     public void AlertHistory(Fetched<AlertHistoryResponse> data, string? reason) => Put("alerts-history", data, reason);
     public void AlertRules(Fetched<AlertRulesResponse> data, string? reason) => Put("alerts-rules", data, reason);
     public void Incidents(Fetched<IncidentsResponse> data, string? reason) => Put("incidents", data, reason);
+    /* Имена пользователей баз в снимок не попадают: файлом делятся, а они никому не нужны. Номера записей - новые: по настоящему
+       сервер без входа отвечает Prometheus, как дела у цели */
+    public void Watches(Fetched<WatchesResponse> data, string? reason) => Put("watches", data with
+    {
+        Value = data.Value with { Items = data.Value.Items.Select(w => w with { Id = Masked(w.Id), Database = w.Database is { } d ? d with { User = null, Name = null } : null }).ToList(), FileProblem = null },
+    }, reason);
+    public void WatchSeries(Guid id, string metric, Fetched<SeriesResponse> data) => Put($"watch-{Masked(id)}-{metric}", data, null);
+    readonly Dictionary<Guid, Guid> masked = [];
+    Guid Masked(Guid id) => masked.TryGetValue(id, out var other) ? other : masked[id] = Guid.NewGuid();
     public void Series(string server, ChartMetric metric, Fetched<SeriesResponse> data) => series[(server, metric)] = data;
 
     void Put<T>(string name, Fetched<T> data, string? reason) => entries[name] = Serialize(Wrap(data, reason));
@@ -67,7 +81,7 @@ public sealed class SnapshotBuilder(SnapshotManifest baseManifest)
     public IReadOnlyDictionary<string, string> Build()
     {
         if (servers is not { } s || alerts is not { } a)
-            throw new InvalidOperationException("В снимок нужны хотя бы серверы и алерты");
+            throw new InvalidOperationException(Tr("В снимок нужны хотя бы серверы и алерты"));
         var result = new Dictionary<string, string>(entries)
         {
             ["summary"] = Serialize(new { status = "live", at = baseManifest.CreatedAt, servers = Wrap(s.Data, s.Reason), alerts = Wrap(a.Data, a.Reason) }),
@@ -113,7 +127,7 @@ public static class SnapshotCollector
         var servers = await src.Servers(ct);
         builder.Servers(servers.Data, servers.Reason);
         if (server is not null && servers.Data.Value.Servers.All(x => x.Id != server))
-            throw new SnapshotException($"Сервера «{server}» нет среди показываемых.");
+            throw new SnapshotException(Tr($"Сервера «{server}» нет среди показываемых."));
         var alerts = await src.Alerts(ct);
         builder.Alerts(alerts.Data, alerts.Reason);
 
@@ -123,6 +137,26 @@ public static class SnapshotCollector
         await Optional("alerts-history", async () => { var r = await src.AlertHistory(ct); builder.AlertHistory(r.Data, r.Reason); });
         await Optional("alerts-rules", async () => { var r = await src.AlertRules(ct); builder.AlertRules(r.Data, r.Reason); });
         await Optional("incidents", async () => { var r = await src.Incidents(ct); builder.Incidents(r.Data, r.Reason); });
+
+        if (src.Watches is { } load)
+        {
+            IReadOnlyList<WatchEntry> bases = [];
+            /* Сервер старше 2.0 отвечает, что такого адреса нет: это не пропажа, а отсутствие раздела */
+            await Optional("watches", async () =>
+            {
+                try
+                {
+                    var r = await load(ct);
+                    builder.Watches(r.Data, r.Reason);
+                    bases = r.Data.Value.Items.Where(w => w.Kind == WatchKind.Database).ToList();
+                }
+                catch (ApiException e) when (e.Status == 404) { }
+            });
+            if (src.WatchSeries is { } one)
+                foreach (var w in bases)
+                foreach (var metric in new[] { "time", "connections" })
+                    await Optional($"watch:{w.Title}", async () => builder.WatchSeries(w.Id, metric, await one(w.Id, metric, range, ct)));
+        }
 
         foreach (var s in servers.Data.Value.Servers.Where(x => ServerCodes.IsValid(x.Id)))
         {

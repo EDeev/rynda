@@ -12,7 +12,7 @@ namespace Rynda.App.ViewModels;
 public sealed record DeviceRow(Guid Id, string Name, string Subtitle, string Icon, bool IsCurrent)
 {
     public bool CanRevoke => !IsCurrent;
-    public string Title => IsCurrent ? Name + " · это устройство" : Name;
+    public string Title => IsCurrent ? Name + Tr(" · это устройство") : Name;
 }
 
 /* Настройки. Тема, масштаб и интервал обновления живут в AppSession; переключатели уведомлений и тихие часы пока
@@ -27,31 +27,156 @@ public sealed partial class SettingsViewModel : ScreenViewModel
         this.options = options;
         session.PropertyChanged += OnSession;
         ReadSettings();
-        ApiAddress = options.ApiBase.ToString().TrimEnd('/');
+        ApiAddress = options.IsSet ? options.ApiBase.ToString().TrimEnd('/') : "";
         Refresh();
     }
 
-    public override string Title => "Настройки";
+    public override string Title => Tr("Настройки");
 
     /* Демо-режим: в настройках — плашка «это демо» и выход ко входу */
     public bool IsDemo => Session.IsDemo;
+
+    // ----- Prometheus и rynda.yml (сервер 2.0 и новее) -----
+
+    [ObservableProperty]
+    public partial bool HasMonitoring { get; private set; }
+
+    [ObservableProperty]
+    public partial string MonitoringText { get; private set; } = "";
+
+    [RelayCommand]
+    async Task CheckMonitoringAsync()
+    {
+        MonitoringText = Tr("Проверяю");
+        await LoadMonitoringAsync(CancellationToken.None);
+    }
+
+    async Task LoadMonitoringAsync(CancellationToken ct)
+    {
+        if (Data.Editor is not { } editor) { HasMonitoring = false; return; }
+        try
+        {
+            var p = await editor.PrometheusAsync(ct);
+            var where = p.SameServer ? Tr("на одном сервере с Rynda") : p.Host;
+            MonitoringText = (p.Ok ? Tr($"{where} · на связи · {p.Servers} {UptimeText.Plural(p.Servers, "сервер", "сервера", "серверов")}, {p.Sites} {UptimeText.Plural(p.Sites, "сайт", "сайта", "сайтов")}")
+                : Tr($"{where} · не отвечает")) + (p.Connected == false ? Tr("\nСписок добавленного у Rynda он не спрашивает: нужен блок из команды sudo rynda-setup prometheus") : "");
+            HasMonitoring = true;
+        }
+        catch (ApiException e) when (e is not (SignInRequiredException or PasswordChangeRequiredException)) { HasMonitoring = false; }   // сервер 1.x
+        catch (ApiUnavailableException e) { if (HasMonitoring) MonitoringText = e.Message; }
+    }
+
+    // ----- Уведомления на телефон (сервер 2.0 и новее) -----
+
+    [ObservableProperty]
+    public partial bool HasPush { get; private set; }
+
+    [ObservableProperty]
+    public partial string PushText { get; private set; } = "";
+
+    /* Свой Firebase на сервере переключать нечего: он главнее */
+    [ObservableProperty]
+    public partial bool CanSwitchPush { get; private set; }
+
+    /* Пока прежнее переключение не закончилось, новое не начать: иначе запоздавшее "включить" пересилило бы "выключить" */
+    [ObservableProperty]
+    public partial bool IsPushReady { get; private set; } = true;
+
+    /* Пробное приходит на этот же телефон, окну на компьютере присылать нечего */
+    [ObservableProperty]
+    public partial bool CanTestPush { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPushRelay { get; set; }
+
+    int pushChanges;    // сколько раз переключали: ответ, запрошенный до последнего раза, устарел
+    bool showingPush;   // переключатель двигаем мы, а не человек
+
+    partial void OnIsPushRelayChanged(bool value)
+    {
+        if (!showingPush) _ = SwitchPushAsync(value);
+    }
+
+    void ShowPush(PushInfo p)
+    {
+        PushText = p.Mode switch { "direct" => Tr("Через Firebase этого сервера"), "relay" => Tr("Через сервис Rynda, текст зашифрован"), _ => Tr("Приходят, только пока приложение открыто") }
+            + (p.Mode != "off" && p.Problem is { } why ? Tr($"\nПоследнее не ушло: {why}") : "");
+        (CanSwitchPush, CanTestPush, HasPush) = (p.Mode != "direct", p.Mode != "off" && OperatingSystem.IsAndroid(), true);
+        showingPush = true;
+        IsPushRelay = p.Mode == "relay";
+        showingPush = false;
+    }
+
+    async Task LoadPushAsync(CancellationToken ct)
+    {
+        if (Data.Editor is not { } editor) { HasPush = false; return; }
+        try
+        {
+            var asked = pushChanges;
+            var p = await editor.PushAsync(ct);
+            if (IsPushReady && asked == pushChanges) ShowPush(p);
+        }
+        catch (ApiException e) when (e is not (SignInRequiredException or PasswordChangeRequiredException)) { HasPush = false; }   // сервер старше 2.0
+        catch (ApiUnavailableException) { }
+    }
+
+    async Task SwitchPushAsync(bool on)
+    {
+        if (Data.Editor is not { } editor) return;
+        PushText = on ? Tr("Подключаю") : Tr("Выключаю");
+        pushChanges++;
+        IsPushReady = false;
+        try { ShowPush(await editor.SetPushRelayAsync(on)); }
+        catch (Exception e) when (e is ApiException or ApiUnavailableException)
+        {
+            showingPush = true;
+            IsPushRelay = !on;
+            showingPush = false;
+            PushText = e.Message;
+        }
+        finally { IsPushReady = true; }
+    }
+
+    [RelayCommand]
+    async Task TestPushAsync()
+    {
+        if (Data.Editor is not { } editor) return;
+        PushText = Tr("Отправляю");
+        try { PushText = await editor.TestPushAsync() ?? Tr("Отправлено, придёт через несколько секунд"); }
+        catch (Exception e) when (e is ApiException or ApiUnavailableException) { PushText = e.Message; }
+    }
+
+    /* Текст rynda.yml для окна сохранения; null - не вышло, причина уже показана */
+    public async Task<string?> ExportAsync()
+    {
+        try { return Data.Editor is { } editor ? await editor.ExportAsync() : null; }
+        catch (Exception e) when (e is ApiException or ApiUnavailableException) { MonitoringText = e.Message; return null; }
+    }
 
     [RelayCommand]
     void ExitDemo() => Session.ExitDemo();
 
     /* Снимок состояния: плашка «это снимок» и возврат к своим данным */
     public bool IsSnapshot => Session.IsSnapshot;
-    public string SnapshotBanner => Session.SnapshotTitle is { } title ? $"Это {char.ToLowerInvariant(title[0])}{title[1..]}" : "";
+    public string SnapshotBanner => Session.SnapshotTitle is { } title ? Tr($"Это {char.ToLowerInvariant(title[0])}{title[1..]}") : "";
 
     [RelayCommand]
     void CloseSnapshot() => Session.CloseSnapshot();
 
     // ----- Внешний вид -----
 
-    public IReadOnlyList<SegItem> Themes { get; } = [new("Система", 0), new("Светлая", 1), new("Тёмная", 2)];
+    public IReadOnlyList<SegItem> Themes { get; } = [new(Tr("Система"), 0), new(Tr("Светлая"), 1), new(Tr("Тёмная"), 2)];
+    public IReadOnlyList<SegItem> Languages { get; } = [new("Русский", 0), new("English", 1)];   /* ru */
+    public string LanguageNote => IsEnglish ? "Язык" : "Language";   /* ru */
+    public int LanguageIndex
+    {
+        get => IsEnglish ? 1 : 0;
+        set { if (value >= 0 && value != LanguageIndex) Session.UseLanguage(value == 1 ? English : Russian); }
+    }
+
     public IReadOnlyList<SegItem> Scales { get; } = AppSession.Scales.Select(s => new SegItem($"{s} %", s)).ToList();
     public IReadOnlyList<SegItem> Intervals { get; } = AppSession.Intervals
-        .Select(s => new SegItem(s < 60 ? $"{s} с" : $"{s / 60} мин", s)).ToList();
+        .Select(s => new SegItem(s < 60 ? Tr($"{s} с") : Tr($"{s / 60} мин"), s)).ToList();
 
     /* Индексы сегментов связаны с сеансом: выбрал — сеанс сохранил и применил */
     public int ThemeIndex
@@ -169,22 +294,22 @@ public sealed partial class SettingsViewModel : ScreenViewModel
         {
             var normalized = ClientOptions.Normalize(new Uri(text, UriKind.Absolute));
             ApiHint = Session.Update(s => s with { ApiBase = normalized.ToString() })
-                ? "Адрес сохранён. Он начнёт действовать после перезапуска."
+                ? Tr("Адрес сохранён. Он начнёт действовать после перезапуска.")
                 : Session.SaveProblem;
         }
         catch (Exception e) when (e is ArgumentException or UriFormatException)
         {
-            ApiHint = e is UriFormatException ? "Нужен полный адрес, например https://panel.deev.su/rynda/api" : e.Message;
+            ApiHint = e is UriFormatException ? Tr("Нужен полный адрес, например https://rynda.example.org/rynda/api") : e.Message;
         }
     }
 
     void Refresh()
     {
         IsConnected = Session.State != ConnectionState.Offline;
-        ConnectionLabel = IsConnected ? "Подключено" : "Нет связи";
+        ConnectionLabel = IsConnected ? Tr("Подключено") : Tr("Нет связи");
         ConnectionDetail = IsConnected
-            ? Session.ResponseMs is { } ms ? $"Ответ получен за {Math.Max(ms, 1)} мс" : "Ответ получен"
-            : Session.UpdatedAt is { } at ? $"Последний ответ был в {Session.TimeText(at)}" : "Ответа ещё не было";
+            ? Session.ResponseMs is { } ms ? Tr($"Ответ получен за {Math.Max(ms, 1)} мс") : Tr("Ответ получен")
+            : Session.UpdatedAt is { } at ? Tr($"Последний ответ был в {Session.TimeText(at)}") : Tr("Ответа ещё не было");
     }
 
     // ----- Работа без сети -----
@@ -209,7 +334,7 @@ public sealed partial class SettingsViewModel : ScreenViewModel
     public partial DeviceRow? RevokeTarget { get; private set; }
 
     public bool IsRevokeOpen => RevokeTarget is not null;
-    public string RevokeQuestion => RevokeTarget is { } d ? $"Отозвать «{d.Name}»?" : "";
+    public string RevokeQuestion => RevokeTarget is { } d ? Tr($"Отозвать «{d.Name}»?") : "";
 
     [RelayCommand]
     void AskRevoke(DeviceRow row) => RevokeTarget = row;
@@ -242,7 +367,7 @@ public sealed partial class SettingsViewModel : ScreenViewModel
 
     // ----- О приложении -----
 
-    public string Version => $"Версия {AppInfo.Version}";
+    public string Version => Tr($"Версия {AppInfo.Version}");
 
     [ObservableProperty]
     public partial string Watching { get; private set; } = "";
@@ -250,12 +375,14 @@ public sealed partial class SettingsViewModel : ScreenViewModel
     protected override async Task LoadAsync(CancellationToken ct)
     {
         CacheSize = Labels.Size(Data.CacheSizeBytes);
+        await LoadMonitoringAsync(ct);
+        await LoadPushAsync(ct);
         var servers = Data.ServersAsync(ct);
         var services = Data.ServicesAsync(ct);
         var devices = Data.DevicesAsync(ct);
         await Task.WhenAll(servers, services, devices);
         var n = servers.Result.Value.Servers.Count + services.Result.Value.Services.Count + services.Result.Value.Sites.Count;
-        Watching = $"Следит за {n} серверами, сервисами и сайтами";
+        Watching = Tr($"Следит за {n} серверами, сервисами и сайтами");
         var at = devices.Result.At;
         Devices = devices.Result.Value.Select(d => Row(d, at)).ToList();
         Refresh();
@@ -266,10 +393,10 @@ public sealed partial class SettingsViewModel : ScreenViewModel
         var (platform, icon) = d.Platform switch
         {
             "android" => ("Android", "Phone"),
-            "cli" => ("Командная строка", "Terminal"),
-            _ => ("Компьютер", "Laptop"),
+            "cli" => (Tr("Командная строка"), "Terminal"),
+            _ => (Tr("Компьютер"), "Laptop"),
         };
-        var seen = d.LastSeenAt is { } at ? "был в сети " + Labels.Ago(at, now) : "ещё не был в сети";
+        var seen = d.LastSeenAt is { } at ? Tr("был в сети ") + Labels.Ago(at, now) : Tr("ещё не был в сети");
         return new(d.Id, d.Name, $"{platform} · {seen}", icon, d.Current);
     }
 }

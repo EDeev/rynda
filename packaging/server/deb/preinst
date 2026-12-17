@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+# Обновление: прежняя версия откладывается, чтобы к ней можно было вернуться. Жёсткие ссылки места не занимают: dpkg кладёт
+# новые файлы рядом и переименовывает, старые при этом целы. Копия базы от прошлого обновления к этой версии не подходит.
+# pending - знак rynda-setup upgrade, что новая версия ещё не запускалась
+if [ "$1" = upgrade ] && [ -f /etc/rynda/server.json ]; then mkdir -p /var/backups/rynda; touch /var/backups/rynda/pending; fi
+if [ "$1" = upgrade ] && [ -f /etc/rynda/server.json ] && [ -x /opt/rynda-server/rynda-api ] \
+    && [ ! -f /etc/systemd/system/rynda-server.service.d/rollback.conf ]; then
+    previous=/var/backups/rynda/previous
+    rm -rf "$previous" /var/backups/rynda/before-upgrade.dump
+    cp -al /opt/rynda-server "$previous" 2>/dev/null || { rm -rf "$previous"; cp -a /opt/rynda-server "$previous"; }
+fi
+exit 0

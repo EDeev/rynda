@@ -31,7 +31,7 @@ public partial class StatusBanner : UserControl
     }
 
     static string Alerts(int n) =>
-        $"{n} {(n % 10 == 1 && n % 100 != 11 ? "алерт" : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? "алерта" : "алертов")}";
+        $"{n} {(n % 10 == 1 && n % 100 != 11 ? Tr("алерт") : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? Tr("алерта") : Tr("алертов"))}";
 
     void Update()
     {
@@ -47,16 +47,16 @@ public partial class StatusBanner : UserControl
         if (state == ConnectionState.Offline)
         {
             glyph.Kind = "WifiOff";
-            heading.Text = session.NeedsSignIn ? "Нужен вход" : "Нет связи с API";
-            body.Text = session.UpdatedAt is null ? session.OfflineReason : $"Сохранённые данные от {session.TimeText(session.UpdatedAt.Value)}";
-            action.Content = "Повторить";
+            heading.Text = session.NeedsSignIn ? Tr("Нужен вход") : Tr("Нет связи с API");
+            body.Text = session.UpdatedAt is null ? session.OfflineReason : Tr($"Сохранённые данные от {session.TimeText(session.UpdatedAt.Value)}");
+            action.Content = Tr("Повторить");
         }
         else
         {
             glyph.Kind = "Warning";
-            heading.Text = session.AlertCount > 0 ? $"Есть сбой · {Alerts(session.AlertCount)}" : "Есть сбой";
+            heading.Text = session.AlertCount > 0 ? Tr($"Есть сбой · {Alerts(session.AlertCount)}") : Tr("Есть сбой");
             body.Text = session.ProblemText;
-            action.Content = "Алерты";
+            action.Content = Tr("Алерты");
         }
     }
 }

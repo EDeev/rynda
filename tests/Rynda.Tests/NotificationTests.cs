@@ -11,6 +11,7 @@ using Rynda.Api.Alerts;
 using Rynda.Api.Data;
 using Rynda.Api.Notifications;
 using Rynda.Core;
+using Rynda.Push;
 
 namespace Rynda.Tests;
 
@@ -376,10 +377,10 @@ public sealed class NotificationTests
             result.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(95));
             return result;
         });
-        var sender = new FcmSender(handler, new FirebaseAccessFake(), Options.Create(new FirebaseOptions { ProjectId = "rynda-fixture" }),
-            TimeProvider.System, NullLogger<FcmSender>.Instance);
+        using var http = handler.CreateClient("");
+        var sender = new FcmClient(http, new FirebaseAccessFake(), "rynda-fixture", TimeProvider.System);
 
-        var outcome = await sender.SendAsync("fixture-device-token", 73, "55s", TestContext.Current.CancellationToken);
+        var outcome = await sender.SendAsync("fixture-device-token", new Dictionary<string, string> { ["id"] = "73" }, 55, TestContext.Current.CancellationToken);
         Assert.Equal(FcmDisposition.Retry, outcome.Disposition);
         Assert.Equal(TimeSpan.FromSeconds(95), outcome.RetryAfter);
     }
@@ -393,7 +394,7 @@ public sealed class NotificationTests
         await using var api = await ApiFactory.StartAsync([], services =>
         {
             services.AddSingleton<TimeProvider>(clock);
-            services.AddSingleton<IFcmSender>(sender);
+            services.AddSingleton<IPushSender>(sender);
         });
         using (var scope = api.Services.CreateScope())
         {
@@ -595,13 +596,13 @@ public sealed class NotificationTests
         public override DateTimeOffset GetUtcNow() => Current;
     }
 
-    sealed class FcmRetryFake : IFcmSender
+    sealed class FcmRetryFake : IPushSender
     {
         public List<long> Calls { get; } = [];
 
-        public Task<FcmResult> SendAsync(string token, long eventId, string ttl, CancellationToken ct)
+        public Task<FcmResult> SendAsync(string token, byte[]? key, NotificationEvent message, int ttlSeconds, CancellationToken ct)
         {
-            Calls.Add(eventId);
+            Calls.Add(message.Id);
             var result = Calls.Count == 1 ? new FcmResult(FcmDisposition.Retry, TimeSpan.FromSeconds(95)) : new(FcmDisposition.Delivered);
             return Task.FromResult(result);
         }

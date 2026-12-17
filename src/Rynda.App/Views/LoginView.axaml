@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              x:Class="Rynda.App.Views.LoginView"
@@ -19,23 +20,37 @@
         <Border Classes="banner off" IsVisible="{Binding HasNotice}" Margin="0,0,0,6">
           <TextBlock Text="{Binding Notice}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>
-        <TextBlock Text="{Binding PasswordLabel}" Classes="label" Margin="12,0,0,-4" />
-        <TextBox Classes="field" Text="{Binding Password}" PasswordChar="●" AutomationProperties.Name="Пароль">
-          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
-        </TextBox>
-        <StackPanel Spacing="12" IsVisible="{Binding MustChange}">
-          <TextBlock Text="Новый пароль" Classes="label" Margin="12,0,0,-4" />
-          <TextBox Classes="field" Text="{Binding NewPassword}" PasswordChar="●" AutomationProperties.Name="Новый пароль">
+        <StackPanel Spacing="12" IsVisible="{Binding AskAddress}">
+          <TextBlock Text="{l:Tr 'Код подключения или адрес'}" Classes="label" Margin="12,0,0,-4" />
+          <TextBox Classes="field" Text="{Binding Address}" PlaceholderText="rynda.example.org#4K7M-92XD" AutomationProperties.Name="{l:Tr 'Код подключения или адрес'}">
             <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
           </TextBox>
+        </StackPanel>
+        <StackPanel Spacing="12" IsVisible="{Binding !AskAddress}">
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanChangeAddress}" Margin="12,0,0,-2">
+          <TextBlock Text="{Binding Server}" Classes="sub" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="1" Classes="flat btn press" Content="{l:Tr 'Другой адрес'}" Command="{Binding ChangeAddressCommand}" />
+        </Grid>
+        <TextBlock Text="{Binding PasswordLabel}" Classes="label" Margin="12,0,0,-4" />
+        <TextBox Classes="field" Text="{Binding Password}" PasswordChar="●" AutomationProperties.Name="{l:Tr 'Пароль'}">
+          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
+        </TextBox>
+        <StackPanel Spacing="12" IsVisible="{Binding NeedsSecond}">
+          <TextBlock Text="{Binding SecondLabel}" Classes="label" Margin="12,0,0,-4" />
+          <TextBox Classes="field" Text="{Binding NewPassword}" PasswordChar="●" AutomationProperties.Name="{Binding SecondLabel}">
+            <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
+          </TextBox>
+        </StackPanel>
         </StackPanel>
         <Border Classes="banner err" IsVisible="{Binding HasError}" Margin="0,4,0,0">
           <TextBlock Text="{Binding Error}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>
         <Button Classes="flat primary press" Content="{Binding Button}" Command="{Binding SubmitCommand}" Margin="0,6,0,0" />
         <!-- Без пароля: приложение на встроенном снимке данных (для посетителей сайта, преподавателя) -->
-        <Button Classes="flat btn press" Content="Посмотреть демо" Command="{Binding DemoCommand}" IsVisible="{Binding !MustChange}"
+        <Button Classes="flat btn press" Content="{l:Tr 'Посмотреть демо'}" Command="{Binding DemoCommand}" IsVisible="{Binding !MustChange}"
                 HorizontalAlignment="Center" Margin="0,2,0,0" />
+        <Button Classes="flat btn press" Content="{Binding OtherLanguage}" Command="{Binding SwitchLanguageCommand}" IsVisible="{Binding !NeedsSecond}"
+                HorizontalAlignment="Center" Margin="0,-4,0,0" />
       </StackPanel>
     </ScrollViewer>
   </Panel>

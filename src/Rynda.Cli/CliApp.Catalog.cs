@@ -9,20 +9,20 @@ public static partial class CliApp
     static void AddCatalogCommand(RootCommand root, Option<bool> json, TextWriter o, TextWriter e,
         CliEnvironment env, Func<ParseResult, Session> open)
     {
-        var section = new Argument<string?>("раздел")
+        var section = new Argument<string?>(Tr("раздел"))
         {
-            Arity = ArgumentArity.ZeroOrOne, Description = "Код или полное название раздела",
+            Arity = ArgumentArity.ZeroOrOne, Description = Tr("Код или полное название раздела"),
         };
-        var query = new Argument<string?>("поиск")
+        var query = new Argument<string?>(Tr("поиск"))
         {
-            Arity = ArgumentArity.ZeroOrOne, Description = "Поиск по названию, адресу, тегам и заметке в выбранном разделе",
+            Arity = ArgumentArity.ZeroOrOne, Description = Tr("Поиск по названию, адресу, тегам и заметке в выбранном разделе"),
         };
-        var search = new Option<string?>("--search") { Description = "Поиск по всем разделам" };
-        var command = new Command("catalog", "Каталог сайтов и админок") { section, query, search };
+        var search = new Option<string?>("--search") { Description = Tr("Поиск по всем разделам") };
+        var command = new Command("catalog", Tr("Каталог сайтов и админок")) { section, query, search };
         command.Validators.Add(p =>
         {
             if (p.GetValue(search) is not null && p.GetValue(section) is not null)
-                p.AddError("Укажите либо раздел с поиском, либо --search для поиска по всему каталогу.");
+                p.AddError(Tr("Укажите либо раздел с поиском, либо --search для поиска по всему каталогу."));
         });
         root.Subcommands.Add(command);
 

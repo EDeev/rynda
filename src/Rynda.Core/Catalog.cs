@@ -14,7 +14,7 @@ public sealed record CatalogGroupEntry(
 public sealed record CatalogItemEntry(
     Guid Id, Guid? GroupId, string Title, string Url, string? Note, IReadOnlyList<string> Tags,
     int Sort, CatalogCheck? Check, long Version, DateTimeOffset UpdatedAt, DateTimeOffset? DeletedAt,
-    CatalogStatus? Status = null);
+    CatalogStatus? Status = null, bool Managed = false);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CatalogCheck(string Kind, string? Target);

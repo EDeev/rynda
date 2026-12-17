@@ -1,0 +1,15 @@
+Package: rynda-server
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Installed-Size: @SIZE@
+Depends: libc6, libgcc-s1, libstdc++6, libssl3t64 | libssl3, ca-certificates, adduser, systemd
+Recommends: postgresql-client
+Maintainer: Egor Deev <egordeev.ru@gmail.com>
+Homepage: https://lightearth.ru/rynda
+Description: Rynda - сервер мониторинга для своих серверов, сайтов и баз данных
+ Серверная часть приложения Rynda: проверяет сайты, порты и базы данных, берёт графики
+ из Prometheus и алерты из Alertmanager, рассылает уведомления на телефон и компьютер.
+ После установки запустите sudo rynda-setup: мастер найдёт или поставит PostgreSQL и
+ Prometheus и напечатает код для подключения приложения.

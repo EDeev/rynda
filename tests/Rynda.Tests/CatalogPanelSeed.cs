@@ -1,7 +1,7 @@
-namespace Rynda.Api.Data.Migrations;
+namespace Rynda.Tests;
 
 // Начальный набор ссылок каталога.
-internal static class CatalogPanelSeed
+static class CatalogPanelSeed
 {
     static readonly Guid Providers = new("c49a33b3-22e3-59db-bcef-174c7fa2c26e");
     static readonly Guid Development = new("245fd464-091f-50c0-a5aa-fdbceade23e6");

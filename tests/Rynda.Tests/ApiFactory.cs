@@ -46,9 +46,33 @@ static class TestPostgres
     }
 }
 
+/* Список серверов и каталог, с которыми идут проверки API: новая установка пустая (EmptyInstallTests), а здесь нужны данные */
+static class ParkSeed
+{
+    public static async Task FillAsync(string connection)
+    {
+        await using var conn = new NpgsqlConnection(connection);
+        await conn.OpenAsync();
+        async Task Run(string sql, params object?[] values)
+        {
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            foreach (var v in values) cmd.Parameters.Add(new() { Value = v ?? DBNull.Value });
+            await cmd.ExecuteNonQueryAsync();
+        }
+        (string, string)[] servers = [("spb", "Санкт-Петербург"), ("ams", "Амстердам"), ("prg", "Прага"), ("msk", "Москва"), ("dorm", "Домашний сервер")];
+        foreach (var (i, (name, title)) in servers.Index())
+            await Run("INSERT INTO servers (name, title, sort, hidden, needs_title) VALUES ($1, $2, $3, false, false)", name, title, i + 1);
+        foreach (var g in CatalogPanelSeed.Groups)
+            await Run("INSERT INTO catalog_groups (id, code, title, sort) VALUES ($1, $2, $3, $4)", g.Id, g.Code, g.Title, g.Sort);
+        foreach (var x in CatalogPanelSeed.Items)
+            await Run("INSERT INTO catalog_items (id, group_id, title, url, sort, tags, check_kind, check_target) VALUES ($1, $2, $3, $4, $5, ARRAY[]::text[], $6::text, $7::text)",
+                x.Id, x.GroupId, x.Title, x.Url, x.Sort, x.CheckKind, x.CheckTarget);
+    }
+}
+
 /* API с настоящей базой: миграции применяются при старте, как на dorm. Argon2 — дешёвый, пауза после неверного
    пароля — 0: иначе прогон шёл бы минутами */
-sealed class ApiFactory : WebApplicationFactory<Program>
+sealed class ApiFactory : WebApplicationFactory<Rynda.Api.Data.RyndaDb>
 {
     public string Connection { get; private init; } = "";
 
@@ -56,6 +80,7 @@ sealed class ApiFactory : WebApplicationFactory<Program>
     {
         var f = new ApiFactory { Connection = await TestPostgres.NewDatabaseAsync() };
         _ = f.Services;   // старт приложения и миграции — сейчас, а не в первом запросе
+        await ParkSeed.FillAsync(f.Connection);
         return f;
     }
 
@@ -65,10 +90,11 @@ sealed class ApiFactory : WebApplicationFactory<Program>
     /* Подмена служб для отдельных тестов (Prometheus и т.п.) */
     public Action<IServiceCollection>? TestServices { get; init; }
 
-    public static async Task<ApiFactory> StartAsync(Dictionary<string, string> settings, Action<IServiceCollection>? services = null)
+    public static async Task<ApiFactory> StartAsync(Dictionary<string, string> settings, Action<IServiceCollection>? services = null, bool empty = false)
     {
         var f = new ApiFactory { Connection = await TestPostgres.NewDatabaseAsync(), Settings = settings, TestServices = services };
         _ = f.Services;
+        if (!empty) await ParkSeed.FillAsync(f.Connection);
         return f;
     }
 

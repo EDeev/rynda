@@ -8,11 +8,29 @@ using Rynda.Client;
 
 namespace Rynda.App.Android;
 
-sealed class AndroidTokenStore(Context context, Uri api) : ITokenStore
+/* name - что храним: токен входа или ключ уведомлений (PushKey) */
+sealed class AndroidTokenStore(Context context, Uri api, string name = "api-token") : ITokenStore
 {
     const string CipherName = "AES/GCM/NoPadding";
     const int IvLength = 12;
-    string Entry { get; } = $"api-token-{ApiFiles.Suffix(api)}";
+    string Entry { get; } = $"{name}-{ApiFiles.Suffix(api)}";
+
+    /* Ключ, которым сервер закрывает текст уведомлений для этого телефона. Свой для каждого сервера, появляется при первой подписке */
+    public static byte[] PushKey(Context context, Uri api)
+    {
+        lock (KeyLock)
+        {
+            var store = new AndroidTokenStore(context, api, "push-key");
+            try
+            {
+                if (store.Get() is { } saved) return Convert.FromBase64String(saved);
+            }
+            catch (Exception e) when (e is TokenStoreException or FormatException) { }   // не прочитался - новый уйдёт на сервер при подписке
+            var key = Rynda.Core.PushEnvelope.NewKey();
+            store.Set(Convert.ToBase64String(key));
+            return key;
+        }
+    }
     ISharedPreferences Preferences => context.GetSharedPreferences("rynda-account", FileCreationMode.Private)!;
 
     public string? Get()
@@ -30,7 +48,7 @@ sealed class AndroidTokenStore(Context context, Uri api) : ITokenStore
         }
         catch (Exception e) when (e is GeneralSecurityException or FormatException or Java.IO.IOException)
         {
-            throw new TokenStoreException("Токен устройства не удалось прочитать. Войдите заново.", e);
+            throw new TokenStoreException(Tr("Токен устройства не удалось прочитать. Войдите заново."), e);
         }
     }
 
@@ -41,15 +59,15 @@ sealed class AndroidTokenStore(Context context, Uri api) : ITokenStore
             using var cipher = Cipher.GetInstance(CipherName)!;
             cipher.Init(CipherMode.EncryptMode, GetKey());
             var iv = cipher.GetIV()!;
-            if (iv.Length != IvLength) throw new IOException("Android Keystore вернул неверную длину IV");
+            if (iv.Length != IvLength) throw new IOException(Tr("Android Keystore вернул неверную длину IV"));
             var encrypted = cipher.DoFinal(Encoding.UTF8.GetBytes(token))!;
             using var editor = Preferences.Edit()!;
             if (!editor.PutString(Entry, Convert.ToBase64String([.. iv, .. encrypted]))!.Commit())
-                throw new IOException("Запись настроек не завершилась");
+                throw new IOException(Tr("Запись настроек не завершилась"));
         }
         catch (Exception e) when (e is GeneralSecurityException or IOException or Java.IO.IOException)
         {
-            throw new TokenStoreException("Токен устройства не удалось сохранить", e);
+            throw new TokenStoreException(Tr("Токен устройства не удалось сохранить"), e);
         }
     }
 
@@ -57,7 +75,7 @@ sealed class AndroidTokenStore(Context context, Uri api) : ITokenStore
     {
         using var editor = Preferences.Edit()!;
         if (!editor.Remove(Entry)!.Commit())
-            throw new TokenStoreException("Токен устройства не удалось удалить", new IOException("Запись настроек не завершилась"));
+            throw new TokenStoreException(Tr("Токен устройства не удалось удалить"), new IOException(Tr("Запись настроек не завершилась")));
     }
 
     static readonly object KeyLock = new();

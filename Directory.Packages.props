@@ -21,6 +21,7 @@
     <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.1.0-dev-798" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.Code.Scanner" Version="116.1.0.18" />
     <PackageVersion Include="Xamarin.Firebase.Messaging" Version="125.1.3" />
 
     <!-- Общее: внедрение зависимостей и журнал -->
@@ -35,16 +36,25 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" />
     <PackageVersion Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
-    <PackageVersion Include="Google.Apis.Auth" Version="1.78.0" />
 
     <!-- Клиент: долгоживущий кеш ответов на устройстве (проверен на телефоне в #3) -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
 
+    <!-- Проверка баз MySQL и MariaDB (PostgreSQL - тем же Npgsql, Redis - своим коротким клиентом) -->
+    <PackageVersion Include="MySqlConnector" Version="2.6.2" />
+
+    <!-- Файл rynda.yml: API и команда rynda config -->
+    <!-- QR-код подключения в терминале -->
+    <PackageVersion Include="Net.Codecrete.QrCodeGenerator" Version="3.2.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+
     <!-- Командная строка rynda -->
     <PackageVersion Include="System.CommandLine" Version="2.0.14" />
 
     <!-- Тесты -->
+    <!-- Разбор исходников в LanguageTests: все ли тексты переведены -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />

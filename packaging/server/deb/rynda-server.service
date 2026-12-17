@@ -1,0 +1,42 @@
+[Unit]
+Description=Rynda: мониторинг серверов, сайтов и баз данных
+Documentation=https://github.com/EDeev/rynda
+After=network-online.target postgresql.service
+Wants=network-online.target
+# До мастера rynda-setup настроек нет, запускаться не с чем
+ConditionPathExists=/etc/rynda/server.json
+
+[Service]
+Type=exec
+User=rynda
+Group=rynda
+WorkingDirectory=/opt/rynda-server
+ExecStart=/opt/rynda-server/rynda-api
+Environment=RYNDA_CONFIG=/etc/rynda/server.json ASPNETCORE_ENVIRONMENT=Production DOTNET_gcConcurrent=0 DOTNET_TieredPGO=0
+StateDirectory=rynda
+StateDirectoryMode=0750
+UMask=0077
+Restart=on-failure
+RestartSec=5
+MemoryMax=400M
+# Писать можно только в /var/lib/rynda, смотреть в чужие домашние папки нельзя
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

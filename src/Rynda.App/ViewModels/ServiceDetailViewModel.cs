@@ -119,26 +119,26 @@ public sealed partial class ServiceDetailViewModel : ScreenViewModel
         Name = it.Name;
         ServerCode = it.Server is { } s && it.Kind == UptimeKind.Service ? s.ToUpperInvariant() : null;
         (StatusText, StatusBad, StatusWarn, StatusOk) =
-            it.NowDown ? ("Не отвечает", true, false, false)
-            : it.Stale || it.NowNoData ? ("Нет данных проверки", false, false, false)
-            : it.NowDegraded ? ("Отвечает медленно", false, true, false)
-            : ("В норме", false, false, true);
+            it.NowDown ? (Tr("Не отвечает"), true, false, false)
+            : it.Stale || it.NowNoData ? (Tr("Нет данных проверки"), false, false, false)
+            : it.NowDegraded ? (Tr("Отвечает медленно"), false, true, false)
+            : (Tr("В норме"), false, false, true);
         Tag = it.Kind == UptimeKind.Site ? it.Key : it.Sub.Length > 0 ? it.Sub : null;
 
         var tiles = new List<DetailTile>
         {
-            new("Доступность", UptimeText.Percent(it.Availability), "Check",
-                snapshot.Report.Incomplete ? "за 30 дней, история неполная" : "за 30 дней"),
-            new("Простой", it.DownMinutes > 0 ? UptimeText.Duration(it.DownMinutes) : "нет", "Clock", "суммарный простой за 30 дней"),
-            new("Восстановление", it.MeanRecoveryMinutes is { } m ? UptimeText.Duration(m) : "—", "Refresh",
-                "среднее время восстановления (без периодов с пропусками истории)"),
-            new("Последний сбой", it.LastFailure is { } l ? UptimeText.DayShort(l) : "не было", "Warning", "дата последнего сбоя"),
+            new(Tr("Доступность"), UptimeText.Percent(it.Availability), "Check",
+                snapshot.Report.Incomplete ? Tr("за 30 дней, история неполная") : Tr("за 30 дней")),
+            new(Tr("Простой"), it.DownMinutes > 0 ? UptimeText.Duration(it.DownMinutes) : Tr("нет"), "Clock", Tr("суммарный простой за 30 дней")),
+            new(Tr("Восстановление"), it.MeanRecoveryMinutes is { } m ? UptimeText.Duration(m) : "—", "Refresh",
+                Tr("среднее время восстановления (без периодов с пропусками истории)")),
+            new(Tr("Последний сбой"), it.LastFailure is { } l ? UptimeText.DayShort(l) : Tr("не было"), "Warning", Tr("дата последнего сбоя")),
         };
         if (it.Kind == UptimeKind.Site)
         {
-            if (it.ResponseMs is { } ms) tiles.Add(new("Время ответа", $"{Math.Round(ms)} мс", "Bolt", "среднее время ответа сайта"));
+            if (it.ResponseMs is { } ms) tiles.Add(new(Tr("Время ответа"), Tr($"{Math.Round(ms)} мс"), "Bolt", Tr("среднее время ответа сайта")));
             if (it.CertDaysLeft is { } d)
-                tiles.Add(new("Сертификат", $"{Math.Round(d)} д", "Lock", "до окончания сертификата", Bad: d < 14, Warn: d is >= 14 and < 30));
+                tiles.Add(new(Tr("Сертификат"), Tr($"{Math.Round(d)} д"), "Lock", Tr("до окончания сертификата"), Bad: d < 14, Warn: d is >= 14 and < 30));
         }
         Tiles = tiles;
         OnPropertyChanged(nameof(HasSixTiles));
@@ -149,11 +149,11 @@ public sealed partial class ServiceDetailViewModel : ScreenViewModel
         AxisMiddle = UptimeText.DayShort(it.Days[it.Days.Count / 2].Start);
 
         var n = it.Intervals.Count;
-        IntervalsCount = n == 0 ? "пока пусто" : $"{n} {UptimeText.Plural(n, "запись", "записи", "записей")}";
+        IntervalsCount = n == 0 ? Tr("пока пусто") : $"{n} {UptimeText.Plural(n, "запись", "записи", "записей")}";
         HasIntervals = n > 0;
         Intervals = (ShowAll ? it.Intervals : it.Intervals.Take(FirstShown)).Select(Row).ToList();
         CanShowAll = n > FirstShown && !ShowAll;
-        ShowAllText = $"Показать все {n}";
+        ShowAllText = Tr($"Показать все {n}");
     }
 
     IntervalRow Row(UptimeInterval x)
@@ -161,8 +161,8 @@ public sealed partial class ServiceDetailViewModel : ScreenViewModel
         // Первым называем критичное правило
         var rules = x.Rules.OrderByDescending(r => snapshot.RuleSeverities.GetValueOrDefault(r) == "critical").ToList();
         var title = Describe(rules[0]);
-        var when = UptimeText.Range(x.Start, x.End, x.Open) + (x.Open ? " · идёт сейчас" : "");
-        return new IntervalRow(x.IsDown ? title : "Ухудшение: " + title, when, string.Join(", ", rules),
-            (x.Approx ? "≈\u00A0" : "") + UptimeText.Duration(x.Minutes), x.IsDown ? "простой" : "медленно", !x.IsDown, x.Open);
+        var when = UptimeText.Range(x.Start, x.End, x.Open) + (x.Open ? Tr(" · идёт сейчас") : "");
+        return new IntervalRow(x.IsDown ? title : Tr("Ухудшение: ") + title, when, string.Join(", ", rules),
+            (x.Approx ? "≈\u00A0" : "") + UptimeText.Duration(x.Minutes), x.IsDown ? Tr("простой") : Tr("медленно"), !x.IsDown, x.Open);
     }
 }

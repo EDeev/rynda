@@ -1,0 +1,6 @@
+#!/bin/sh
+# Мастер и служебные команды. После возврата прежней версии (rollback) работает она же: новая переделала бы базу под себя.
+# Перейти на новую - её дело
+app=/opt/rynda-server
+[ "$1" != upgrade ] && [ -f /etc/systemd/system/rynda-server.service.d/rollback.conf ] && app=/var/backups/rynda/previous
+exec "$app/rynda-api" setup "$@"

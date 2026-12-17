@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              x:Class="Rynda.App.Views.ServersView"
@@ -129,10 +130,27 @@
 
   <c:ScreenPage>
     <StackPanel>
-      <c:ScreenHeader Title="{Binding Title}" />
+      <c:ScreenHeader Title="{Binding Title}">
+        <Panel IsVisible="{Binding HasServers}"><Button Classes="flat btn pri press" Command="{Binding Adding.OpenCommand}" IsVisible="{Binding Adding.CanAdd, FallbackValue=False}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Kind="Plus" Size="18" /><TextBlock Text="{l:Tr 'Добавить'}" TextWrapping="NoWrap" VerticalAlignment="Center" /></StackPanel>
+        </Button></Panel>
+      </c:ScreenHeader>
       <c:StatusBanner />
+      <Border Classes="banner off" IsVisible="{Binding Adding.HasNotice, FallbackValue=False}" Margin="0,0,0,4">
+        <SelectableTextBlock Text="{Binding Adding.Notice}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </Border>
 
-      <Grid Name="Bento" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="0" Margin="0,12,0,0">
+      <!-- Серверов ещё нет -->
+      <StackPanel IsVisible="{Binding IsBlank}" HorizontalAlignment="Center" Spacing="6" Margin="0,44,0,30" MaxWidth="380">
+        <Border Width="92" Height="92" CornerRadius="31" Background="{DynamicResource LogoTile}" HorizontalAlignment="Center">
+          <c:ArcMark Width="70" Height="70" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="{Binding BlankTitle}" FontSize="24" FontWeight="ExtraBold" HorizontalAlignment="Center" Margin="0,16,0,0" TextWrapping="Wrap" TextAlignment="Center" />
+        <TextBlock Text="{Binding BlankText}" Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" />
+        <Button Classes="flat btn pri press" Content="{Binding BlankButton}" Command="{Binding AddFirstCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+      </StackPanel>
+
+      <Grid Name="Bento" IsVisible="{Binding HasServers}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="0" Margin="0,12,0,0">
 
         <!-- Сводка -->
         <Border Name="Hero" Classes="hero" Classes.bad="{Binding HeroBad}" Classes.off="{Binding HeroOff}" Grid.Row="0" Grid.Column="0">
@@ -147,7 +165,7 @@
                 <TextBlock Classes="disp big-sm" Text="{Binding TotalCount, StringFormat=/{0}}" />
               </StackPanel>
               <StackPanel Name="HeroText" Spacing="1">
-                <TextBlock Text="серверов в сети" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock Text="{l:Tr 'серверов в сети'}" FontSize="14" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding HeroSub}" FontSize="12.5" FontWeight="Medium" Opacity="0.8" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Cards}" Margin="0,8,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -162,7 +180,7 @@
 
         <!-- «Узлы · 1 из 6» (телефон) -->
         <Grid Name="NodesHeader" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,22,0,10">
-          <TextBlock Classes="sec" Text="Узлы" />
+          <TextBlock Classes="sec" Text="{l:Tr 'Узлы'}" />
           <TextBlock Grid.Column="1" Classes="label" Text="{Binding CarouselCaption}" FontWeight="Bold" VerticalAlignment="Center" />
         </Grid>
 
@@ -190,7 +208,7 @@
                             <Grid.ColumnDefinitions>
                               <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Classes="bl" Text="Память" />
+                            <TextBlock Classes="bl" Text="{l:Tr 'Память'}" />
                             <c:Meter Grid.Column="1" Value="{Binding Ram}" Level="{Binding RamLevel}" Accent="ChartRam" MemoryKey="{Binding KeyRam}" />
                             <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Ram}" Suffix=" %" MemoryKey="{Binding KeyRam}" />
                           </Grid>
@@ -198,7 +216,7 @@
                             <Grid.ColumnDefinitions>
                               <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Classes="bl" Text="Диск" />
+                            <TextBlock Classes="bl" Text="{l:Tr 'Диск'}" />
                             <c:Meter Grid.Column="1" Value="{Binding Disk}" Level="{Binding DiskLevel}" Accent="ChartDisk" MemoryKey="{Binding KeyDisk}" />
                             <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Disk}" Suffix=" %" MemoryKey="{Binding KeyDisk}" />
                           </Grid>
@@ -206,7 +224,7 @@
                             <Grid.ColumnDefinitions>
                               <ColumnDefinition Width="Auto" SharedSizeGroup="L" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" SharedSizeGroup="V" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Classes="bl" Text="Подкачка" />
+                            <TextBlock Classes="bl" Text="{l:Tr 'Подкачка'}" />
                             <c:Meter Grid.Column="1" Value="{Binding Swap}" Level="{Binding SwapLevel}" Accent="ChartLoad" MemoryKey="{Binding KeySwap}" />
                             <c:NumberText Grid.Column="2" Classes="bv" Value="{Binding Swap}" Suffix=" %" MemoryKey="{Binding KeySwap}" />
                           </Grid>
@@ -238,7 +256,7 @@
                             <Border Classes="chip ok" IsVisible="{Binding Healthy}">
                               <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <c:Icon Kind="Check" Size="14" VerticalAlignment="Center" />
-                                <TextBlock Text="Всё в порядке" VerticalAlignment="Center" />
+                                <TextBlock Text="{l:Tr 'Всё в порядке'}" VerticalAlignment="Center" />
                               </StackPanel>
                             </Border>
                             <Border Classes="chip" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsDown}" IsVisible="{Binding !Healthy}">
@@ -264,7 +282,7 @@
 
         <!-- Быстрые плитки -->
         <StackPanel Name="QuickHeader" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,22,0,10">
-          <TextBlock Classes="sec" Text="Быстрый доступ" />
+          <TextBlock Classes="sec" Text="{l:Tr 'Быстрый доступ'}" />
         </StackPanel>
         <Grid Name="Quick" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="12" RowSpacing="12">
           <Button Classes="flat press tile t1" Command="{Binding OpenHistoryCommand}">
@@ -281,8 +299,8 @@
             <Panel>
               <StackPanel Spacing="2">
                 <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="Lock" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                <TextBlock Classes="tv"><Run Text="{Binding CertValue}" /><Run Text=" д" FontSize="14" FontWeight="Medium" /></TextBlock>
-                <TextBlock Classes="tl" Text="до ближайшего сертификата" />
+                <TextBlock Classes="tv"><Run Text="{Binding CertValue}" /><Run Text="{l:Tr ' д'}" FontSize="14" FontWeight="Medium" /></TextBlock>
+                <TextBlock Classes="tl" Text="{l:Tr 'до ближайшего сертификата'}" />
               </StackPanel>
               <c:Icon Classes="go" Kind="Chevron" Size="18" />
             </Panel>
@@ -302,7 +320,7 @@
               <StackPanel Spacing="2">
                 <Border Classes="tile-icon" Margin="0,0,0,4"><c:Icon Kind="Globe" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
                 <TextBlock Classes="tv" Text="{Binding LinksValue}" />
-                <TextBlock Classes="tl" Text="сайтов и админок" />
+                <TextBlock Classes="tl" Text="{l:Tr 'сайтов и админок'}" />
               </StackPanel>
               <c:Icon Classes="go" Kind="Chevron" Size="18" />
             </Panel>
@@ -310,16 +328,16 @@
         </Grid>
 
         <!-- Сервисы и сайты -->
-        <TextBlock Name="SvcHeader" Classes="sec" Text="Сервисы" Grid.Row="6" Grid.ColumnSpan="2" />
+        <TextBlock Name="SvcHeader" Classes="sec" Text="{l:Tr 'Сервисы'}" Grid.Row="6" Grid.ColumnSpan="2" />
         <Button Classes="flat press" HorizontalAlignment="Stretch" Grid.Row="7" Grid.ColumnSpan="2" Command="{Binding OpenServicesCommand}" Background="{DynamicResource Surface1}"
-                BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="32,32,32,12" Padding="16" AutomationProperties.Name="Сервисы и сайты">
+                BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="32,32,32,12" Padding="16" AutomationProperties.Name="{l:Tr 'Сервисы и сайты'}">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
               <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource OkSoft}" TextElement.Foreground="{DynamicResource OnOkSoft}">
                 <c:Icon Kind="Layers" Size="21" HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="Сервисы и сайты" FontSize="16" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
+                <TextBlock Text="{l:Tr 'Сервисы и сайты'}" FontSize="16" FontWeight="ExtraBold" Foreground="{DynamicResource Text}" />
                 <TextBlock Text="{Binding ServicesSubtitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Mute}" TextWrapping="Wrap" />
               </StackPanel>
               <c:Icon Grid.Column="2" Kind="Chevron" Size="20" TextElement.Foreground="{DynamicResource Mute}" VerticalAlignment="Center" />

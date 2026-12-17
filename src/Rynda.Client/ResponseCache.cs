@@ -8,7 +8,7 @@ namespace Rynda.Client;
 internal readonly record struct CacheReadTicket(string CacheId, long Sequence, long Baseline);
 internal enum CacheWrite { Written, Kept, NeedsRefresh }
 
-/* Долгоживущий кеш ответов на устройстве (SQLite): dorm может лежать неделями — приложение и командная строка
+/* Долгоживущий кеш ответов на устройстве (SQLite): сервер может быть недоступен неделями — приложение и командная строка
    показывают последнее полученное с пометкой «данные от …», а не пустой экран. Хранится последний ответ на каждый
    запрос; срока годности нет: решает человек, глядя на время.
    Кеш — подстраховка, а не причина упасть: не пишется или не читается (диск, права, испорченный файл) — работа идёт
@@ -21,6 +21,7 @@ public sealed class ResponseCache(string path)
     bool ready;
 
     public string? LastError { get; private set; }
+    bool passing;
 
     /* Свой файл кеша у каждого адреса API: ответ постороннего или тестового API не покажется как «сохранённые данные»
        настоящего */
@@ -36,7 +37,7 @@ public sealed class ResponseCache(string path)
             SqliteConnection.ClearAllPools();
             File.Delete(path);
             ready = false;
-            LastError = $"файл кеша был испорчен и создан заново: {e.Message}";
+            (LastError, passing) = (Tr($"файл кеша был испорчен и создан заново: {e.Message}"), false);
             return OpenOnce();
         }
     }
@@ -76,10 +77,10 @@ public sealed class ResponseCache(string path)
         or TypeInitializationException or DllNotFoundException;
 
     internal CacheReadTicket? BeginCatalogRead(string key, string? expectedCacheId = null) =>
-        BeginSnapshotRead(key, "каталога", expectedCacheId);
+        BeginSnapshotRead(key, Tr("каталога"), expectedCacheId);
 
     internal CacheReadTicket? BeginIncidentRead(string key, string? expectedCacheId = null) =>
-        BeginSnapshotRead(key, "инцидентов", expectedCacheId);
+        BeginSnapshotRead(key, Tr("инцидентов"), expectedCacheId);
 
     CacheReadTicket? BeginSnapshotRead(string key, string scope, string? expectedCacheId)
     {
@@ -104,10 +105,10 @@ public sealed class ResponseCache(string path)
             cmd.Parameters.AddWithValue("$expected", (object?)expectedCacheId ?? DBNull.Value);
             using var row = cmd.ExecuteReader();
             if (row.Read()) return new(row.GetString(0), row.GetInt64(1), row.GetInt64(2));
-            SnapshotRefreshFailed(scope, "файл кеша сменился во время запроса");
+            SnapshotRefreshFailed(scope, Tr("файл кеша сменился во время запроса"));
             return null;
         }
-        catch (Exception e) when (Expected(e)) { LastError = $"кеш не подготовлен: {e.Message}"; return null; }
+        catch (Exception e) when (Expected(e)) { Failed(Tr($"кеш не подготовлен: {e.Message}")); return null; }
     }
 
     public bool Put<T>(string key, T value, DateTimeOffset at)
@@ -119,14 +120,14 @@ public sealed class ResponseCache(string path)
             Recovered();
             return true;
         }
-        catch (Exception e) when (Expected(e)) { LastError = $"кеш не записался: {e.Message}"; return false; }
+        catch (Exception e) when (Expected(e)) { Failed(Tr($"кеш не записался: {e.Message}")); return false; }
     }
 
     internal CacheWrite PutCatalog(string key, CatalogResponse value, DateTimeOffset at, CacheReadTicket request) =>
-        PutSnapshot(key, value, at, request, "каталога", catalogCursor: value.Cursor);
+        PutSnapshot(key, value, at, request, Tr("каталога"), catalogCursor: value.Cursor);
 
     internal CacheWrite PutIncident<T>(string key, T value, DateTimeOffset at, CacheReadTicket request, bool confirmed = false) =>
-        PutSnapshot(key, value, at, request, "инцидентов", confirmed: confirmed);
+        PutSnapshot(key, value, at, request, Tr("инцидентов"), confirmed: confirmed);
 
     CacheWrite PutSnapshot<T>(string key, T value, DateTimeOffset at, CacheReadTicket request, string scope,
         long? catalogCursor = null, bool confirmed = false)
@@ -151,7 +152,7 @@ public sealed class ResponseCache(string path)
             {
                 if (!row.Read())
                 {
-                    SnapshotRefreshFailed(scope, "файл кеша сменился во время запроса");
+                    SnapshotRefreshFailed(scope, Tr("файл кеша сменился во время запроса"));
                     return CacheWrite.Kept;
                 }
                 var storedSequence = row.GetInt64(0);
@@ -179,11 +180,14 @@ public sealed class ResponseCache(string path)
         !row.IsDBNull(2) && DateTimeOffset.TryParse(row.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.None, out var storedAt)
             ? at.CompareTo(storedAt) : null;
 
-    internal void CatalogRefreshFailed(string reason) => SnapshotRefreshFailed("каталога", reason);
+    internal void CatalogRefreshFailed(string reason) => SnapshotRefreshFailed(Tr("каталога"), reason);
 
-    internal void IncidentRefreshFailed(string reason) => SnapshotRefreshFailed("инцидентов", reason);
+    internal void IncidentRefreshFailed(string reason) => SnapshotRefreshFailed(Tr("инцидентов"), reason);
 
-    void SnapshotRefreshFailed(string scope, string reason) => LastError = $"кеш {scope} не обновлён: {reason}";
+    /* Такая ошибка проходит сама, как только запись или чтение снова удались */
+    void Failed(string text) => (LastError, passing) = (text, true);
+
+    void SnapshotRefreshFailed(string scope, string reason) => Failed(Tr($"кеш {scope} не обновлён: {reason}"));
 
     static void Write<T>(SqliteConnection c, SqliteTransaction? tx, string key, T value, DateTimeOffset at, long? sequence)
     {
@@ -202,7 +206,7 @@ public sealed class ResponseCache(string path)
 
     void Recovered()
     {
-        if (LastError is { } error && error.StartsWith("кеш ", StringComparison.Ordinal)) LastError = null;
+        if (passing) (LastError, passing) = (null, false);
     }
 
     public (T Value, DateTimeOffset At)? Get<T>(string key)
@@ -218,7 +222,7 @@ public sealed class ResponseCache(string path)
             var value = JsonSerializer.Deserialize<T>(r.GetString(1), ApiClient.Json);
             return value is null ? null : (value, DateTimeOffset.Parse(r.GetString(0), System.Globalization.CultureInfo.InvariantCulture));
         }
-        catch (Exception e) when (Expected(e)) { LastError = $"кеш не читается: {e.Message}"; return null; }
+        catch (Exception e) when (Expected(e)) { Failed(Tr($"кеш не читается: {e.Message}")); return null; }
     }
 
     internal void Forget(string key)
@@ -232,7 +236,7 @@ public sealed class ResponseCache(string path)
             cmd.Parameters.AddWithValue("$k", $"{Version}:{key}");
             cmd.ExecuteNonQuery();
         }
-        catch (Exception e) when (Expected(e)) { LastError = $"кеш не обновился: {e.Message}"; }
+        catch (Exception e) when (Expected(e)) { Failed(Tr($"кеш не обновился: {e.Message}")); }
     }
 
     /* Размер файла кеша на диске, байты (нет файла — 0) */
@@ -259,7 +263,7 @@ public sealed class ResponseCache(string path)
         catch (Exception e) when (Expected(e))
         {
             try { SqliteConnection.ClearAllPools(); File.Delete(path); ready = false; return true; }
-            catch (Exception d) when (d is IOException or UnauthorizedAccessException) { LastError = $"кеш не очистился: {e.Message}"; return false; }
+            catch (Exception d) when (d is IOException or UnauthorizedAccessException) { Failed(Tr($"кеш не очистился: {e.Message}")); return false; }
         }
     }
 }

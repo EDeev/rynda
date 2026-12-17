@@ -1,0 +1,103 @@
+# Правила алертов Rynda для Prometheus. Подключаются в prometheus.yml: rule_files: ["/etc/prometheus/rynda-rules.yml"]
+# description и threshold видны в приложении в списке правил, summary приходит в уведомлении.
+groups:
+  - name: rynda
+    rules:
+      - alert: TargetDown
+        # Сайты, порты и базы проверяет сама Rynda: лежит она - об этом один алерт RyndaDown, а не по одному на каждую запись
+        expr: up{job!~"rynda_(site|port|database)"} == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Не отвечает {{ $labels.instance }} ({{ $labels.job }})"
+          description: "Служба на сервере или весь сервер не отвечает"
+          threshold: "5 минут без ответа"
+      - alert: RyndaDown
+        expr: max(up{job=~"rynda_(site|port|database)"}) == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Rynda не отвечает Prometheus: сайты, порты и базы сейчас не проверяются"
+          description: "Служба Rynda остановлена, или Prometheus не может к ней подключиться"
+          threshold: "5 минут без ответа"
+      - alert: SiteDown
+        # up == 0 при живой Rynda: проверка этой записи не уложилась в срок, ответа нет вовсе. То же у портов и баз
+        expr: probe_success{job="rynda_site"} == 0 or (up{job="rynda_site"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Сайт не открывается: {{ $labels.instance }}"
+          description: "Сайт не открывается, отвечает не тем кодом, или на странице пропало нужное слово"
+          threshold: "2 минуты"
+      - alert: PortDown
+        expr: probe_success{job="rynda_port"} == 0 or (up{job="rynda_port"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Порт не отвечает: {{ $labels.instance }}"
+          description: "По этому адресу никто не слушает, или порт закрыт"
+          threshold: "2 минуты"
+      - alert: DatabaseDown
+        expr: probe_success{job="rynda_database"} == 0 or (up{job="rynda_database"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "База данных не отвечает: {{ $labels.instance }}"
+          description: "Rynda не может подключиться к базе: она остановлена, заняты все соединения или сменился пароль"
+          threshold: "2 минуты"
+      - alert: DatabaseConnectionsHigh
+        expr: rynda_database_connections / rynda_database_connections_max >= rynda_database_connections_warn_ratio
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "База {{ $labels.instance }}: занято {{ $value | humanizePercentage }} соединений"
+          description: "Скоро база перестанет принимать новые подключения. Порог меняется у самой базы"
+          threshold: "80 %, у каждой базы свой"
+      - alert: DatabaseReplicaLag
+        expr: rynda_database_replication_lag_seconds > 300 unless rynda_database_replication_running == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Реплика {{ $labels.instance }} отстаёт на {{ $value | humanizeDuration }}"
+          description: "Реплика не успевает за главной базой"
+          threshold: "5 минут"
+      - alert: DatabaseReplicaStopped
+        expr: rynda_database_replication_running == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Реплика {{ $labels.instance }} не получает изменения от главной базы"
+          description: "Репликация остановилась с ошибкой или нет связи с главной базой: данные в реплике стареют"
+          threshold: "5 минут"
+      - alert: SiteSlow
+        expr: probe_duration_seconds{job="rynda_site"} > 6
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Сайт {{ $labels.instance }} отвечает {{ $value | printf \"%.1f\" }} с"
+          description: "Сайт открывается, но медленно"
+          threshold: "6 секунд"
+      - alert: CertificateExpiring
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 10
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Сертификат {{ $labels.instance }} истекает через {{ $value | printf \"%.0f\" }} дн."
+          description: "Если не обновить сертификат, браузеры перестанут открывать сайт"
+          threshold: "10 дней"
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs",mountpoint!~"/boot.*|/run.*|/snap.*"} / node_filesystem_size_bytes < 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "На {{ $labels.instance }} кончается место: {{ $labels.mountpoint }}, свободно {{ $value | humanizePercentage }}"
+          description: "Свободно меньше десятой части диска"
+          threshold: "10 %"
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.08
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "На {{ $labels.instance }} кончается память, свободно {{ $value | humanizePercentage }}"
+          description: "Система может начать закрывать программы"
+          threshold: "8 %"

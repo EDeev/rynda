@@ -151,6 +151,31 @@ public sealed class SnapshotTests : IDisposable
         Assert.NotEmpty((await copy.SeriesAsync("dorm", ChartMetric.Cpu, ChartRange.Day, Ct)).Value.Points);
     }
 
+    /* Базы в снимке: номера записей не настоящие, графики только за сохранённый период, и сколько бы баз ни было, файл открывается */
+    [Fact]
+    public async Task Databases_in_a_snapshot()
+    {
+        var real = Enumerable.Range(0, 120).Select(i => new WatchEntry(Guid.NewGuid(), WatchKind.Database, $"База {i}", $"10.0.0.{i}:5432", new(), null, false, 1,
+            null, new DatabaseOptions(DatabaseType.PostgreSql, "rynda"), true)).ToList();
+        var sources = SnapshotFiles.Sources(Fixture()) with
+        {
+            Watches = _ => Task.FromResult<(Fetched<WatchesResponse>, string?)>((new(new WatchesResponse(real, true), Moment, DataOrigin.Live), null)),
+            WatchSeries = (id, metric, range, _) => Task.FromResult(new Fetched<SeriesResponse>(
+                new SeriesResponse("x", metric, ApiClient.Name(range), 60, [new ChartPoint(Moment, real.FindIndex(w => w.Id == id))], Moment, Moment), Moment, DataOrigin.Live)),
+        };
+        var builder = await SnapshotCollector.CollectAsync(sources, "bases", null, ChartRange.Day, "Rynda test", Moment, Ct);
+        using var buffer = new MemoryStream();
+        builder.Write(buffer);
+        buffer.Position = 0;
+        var contents = SnapshotArchive.Read(buffer);
+        var copy = SnapshotFiles.Open(contents);
+
+        Assert.All(real, w => Assert.DoesNotContain(contents.Entries, e => e.Key.Contains(w.Id.ToString()) || e.Value.Contains(w.Id.ToString())));
+        var seventh = (await copy.WatchesAsync(Ct)).Value.Items[7];
+        Assert.Equal(7, Assert.Single((await copy.WatchSeriesAsync(seventh.Id, "time", ChartRange.Day, Ct)).Value.Points).Value);
+        await Assert.ThrowsAsync<ApiUnavailableException>(() => copy.WatchSeriesAsync(seventh.Id, "time", ChartRange.Week, Ct));
+    }
+
     [Fact]
     public async Task Unknown_server_is_refused_when_collecting()
     {

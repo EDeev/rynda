@@ -14,7 +14,7 @@ public sealed record IncidentRow(long Id, string Title, string? Code, string? Se
     public bool HasCode => Code is not null;
     public bool HasService => Service is not null;
     public bool HasRepeats => Repeats > 0;
-    public string RepeatsText => $"повторов: {Repeats}";
+    public string RepeatsText => Tr($"повторов: {Repeats}");
     /* Закрыт — только подтверждённое восстановление; «неизвестно» (опрос прерывался) — не закрыт */
     public bool IsClosed => !IsOpen && !IsUnknown;
 }
@@ -38,7 +38,7 @@ public sealed record IncidentSheet(long Id, string Title, string? Code, bool IsO
 {
     public bool HasCode => Code is not null;
     public bool IsClosed => !IsOpen && !IsUnknown;
-    public string StateText => IsOpen ? "идёт" : IsUnknown ? "не подтверждён" : "закрыт";
+    public string StateText => IsOpen ? Tr("идёт") : IsUnknown ? Tr("не подтверждён") : Tr("закрыт");
 }
 
 /* Раздел «История»: инциденты за период, по дням. Данные — через IRyndaData; карточка — по нажатию на строку.
@@ -46,7 +46,7 @@ public sealed record IncidentSheet(long Id, string Title, string? Code, bool IsO
 public sealed partial class HistoryViewModel : ScreenViewModel
 {
     const int MaxDays = 30;
-    static readonly Regex Sync = new(@"^forgejo-sync on dorm: no successful run for (.+)$", RegexOptions.Compiled);
+    static readonly Regex Sync = new(@"^(.+?)(?: on (\S+))?: no successful run for (.+)$", RegexOptions.Compiled);
     static readonly Regex Probe = new(@"^Probe failed: (\S+) \((\w+)\)$", RegexOptions.Compiled);
 
     readonly IncidentsViewModel incidents;
@@ -62,12 +62,12 @@ public sealed partial class HistoryViewModel : ScreenViewModel
     public HistoryViewModel(AppSession session, IRyndaData data, IncidentsViewModel incidents) : base(session, data)
     {
         this.incidents = incidents;
-        Periods = [new("24 ч", 24), new("7 д", 168), new("30 д", 720)];
+        Periods = [new(Tr("24 ч"), 24), new(Tr("7 д"), 168), new(Tr("30 д"), 720)];
         PeriodIndex = 2;
         incidents.PropertyChanged += OnIncidents;
     }
 
-    public override string Title => "История";
+    public override string Title => Tr("История");
 
     public IReadOnlyList<SegItem> Periods { get; }
 
@@ -83,11 +83,11 @@ public sealed partial class HistoryViewModel : ScreenViewModel
     public partial bool OnlyOpen { get; set; }
 
     [ObservableProperty]
-    public partial IReadOnlyList<Choice> ServerChoices { get; private set; } = [new("all", "Все")];
+    public partial IReadOnlyList<Choice> ServerChoices { get; private set; } = [new("all", Tr("Все"))];
 
     /* Пункты меню сервера: «Все серверы» и только те, по которым есть инциденты за выбранный период */
     [ObservableProperty]
-    public partial IReadOnlyList<ServerOption> ServerOptions { get; private set; } = [new("all", "Все серверы", "", true)];
+    public partial IReadOnlyList<ServerOption> ServerOptions { get; private set; } = [new("all", Tr("Все серверы"), "", true)];
 
     [ObservableProperty]
     public partial string Subtitle { get; private set; } = "";
@@ -106,11 +106,11 @@ public sealed partial class HistoryViewModel : ScreenViewModel
 
     public bool IsCardOpen => Card is not null;
     public bool IsEmpty => Days.Count == 0;
-    public string ServerLabel => $"Сервер: {(ServerFilter == "all" ? "все" : Labels.Code(ServerFilter))}";
+    public string ServerLabel => Tr($"Сервер: {(ServerFilter == "all" ? Tr("все") : Labels.Code(ServerFilter))}");
     public bool ServerIsSet => ServerFilter != "all";
-    public string EmptyTitle => OnlyOpen ? "Открытых нет" : "Пусто";
-    public string EmptyText => OnlyOpen ? "Все инциденты закрыты."
-        : interrupted ? "Инцидентов не замечено, но наблюдение прерывалось." : "За выбранный срок инцидентов не было.";
+    public string EmptyTitle => OnlyOpen ? Tr("Открытых нет") : Tr("Пусто");
+    public string EmptyText => OnlyOpen ? Tr("Все инциденты закрыты.")
+        : interrupted ? Tr("Инцидентов не замечено, но наблюдение прерывалось.") : Tr("За выбранный срок инцидентов не было.");
 
     /* Пропуски наблюдения за выбранный срок: «Наблюдения не было 5 ч 12 мин» — иначе пустой список выглядел бы как «всё хорошо» */
     [ObservableProperty]
@@ -156,22 +156,22 @@ public sealed partial class HistoryViewModel : ScreenViewModel
     {
         var openCount = all.Count(IsOpen);
         var unknownCount = all.Count(IsUnknown);
-        Subtitle = $"{all.Count} {Labels.Plural(all.Count, "инцидент", "инцидента", "инцидентов")} за 30 дней · "
+        Subtitle = Tr($"{all.Count} {Labels.Plural(all.Count, "инцидент", "инцидента", "инцидентов")} за 30 дней · ")
             + string.Join(", ", new[]
             {
-                openCount > 0 ? $"{openCount} открыто" : null,
-                unknownCount > 0 ? $"{unknownCount} не {Labels.Plural(unknownCount, "подтверждён", "подтверждены", "подтверждены")}" : null,
-            }.Where(t => t is not null).DefaultIfEmpty("все закрыты"));
+                openCount > 0 ? Tr($"{openCount} открыто") : null,
+                unknownCount > 0 ? Tr($"{unknownCount} не {Labels.Plural(unknownCount, "подтверждён", "подтверждены", "подтверждены")}") : null,
+            }.Where(t => t is not null).DefaultIfEmpty(Tr("все закрыты")));
         var from = now.AddHours(Periods[Math.Clamp(PeriodIndex, 0, Periods.Count - 1)].Value * -1);
         // Серверы с инцидентами за период (по порядку серверов)
         var inPeriod = ServersInPeriod();
         var codes = servers.Keys.Where(inPeriod.Contains).Concat(inPeriod.Where(c => !servers.ContainsKey(c)).Order()).ToList();
         ServerOptions =
         [
-            new("all", "Все серверы", "", ServerFilter == "all"),
+            new("all", Tr("Все серверы"), "", ServerFilter == "all"),
             .. codes.Select(c => new ServerOption(c, Labels.Code(c), servers.GetValueOrDefault(c, ""), ServerFilter == c)),
         ];
-        ServerChoices = [new("all", "Все"), .. codes.Select(c => new Choice(c, Labels.Code(c)))];
+        ServerChoices = [new("all", Tr("Все")), .. codes.Select(c => new Choice(c, Labels.Code(c)))];
         GapNote = Gaps(from, now);
         var shown = all.Where(i => InPeriod(i, from)
                 && (ServerFilter == "all" || i.Server == ServerFilter) && (!OnlyOpen || !IsClosed(i)))
@@ -211,8 +211,8 @@ public sealed partial class HistoryViewModel : ScreenViewModel
         interrupted = minutes >= 1;
         var parts = new List<string>();
         if (beforeStart)
-            parts.Add(monitoringSince is { } since ? $"История ведётся с {Labels.DayMonth(since)}" : "Наблюдение ещё не начиналось");
-        if (minutes >= 1) parts.Add($"наблюдения не было {Labels.Duration(minutes)} — в это время инциденты могли пройти незамеченными");
+            parts.Add(monitoringSince is { } since ? Tr($"История ведётся с {Labels.DayMonth(since)}") : Tr("Наблюдение ещё не начиналось"));
+        if (minutes >= 1) parts.Add(Tr($"наблюдения не было {Labels.Duration(minutes)} — в это время инциденты могли пройти незамеченными"));
         if (parts.Count == 0) return null;
         var text = string.Join(", ", parts);
         return char.ToUpperInvariant(text[0]) + text[1..];
@@ -240,28 +240,28 @@ public sealed partial class HistoryViewModel : ScreenViewModel
     {
         var open = IsOpen(i);
         var unknown = IsUnknown(i);
-        var time = open ? $"с {Labels.Time(i.StartedAt)} · идёт" : unknown ? $"{Labels.Time(i.StartedAt)} · не подтверждён" : Labels.Time(i.StartedAt);
+        var time = open ? Tr($"с {Labels.Time(i.StartedAt)} · идёт") : unknown ? Tr($"{Labels.Time(i.StartedAt)} · не подтверждён") : Labels.Time(i.StartedAt);
         return new(i.Id, Humanize(i.Title), i.Server is null ? null : Labels.Code(i.Server), ServiceName(i.Service), i.Repeats,
             DurationOf(i), time, open, unknown);
     }
 
     string? ServiceName(string? job) => job is null ? null
-        : jobs.TryGetValue(job, out var name) ? name : job == "blackbox_http" ? "Проверка сайтов" : null;
+        : jobs.TryGetValue(job, out var name) ? name : job == "blackbox_http" ? Tr("Проверка сайтов") : null;
 
     /* Конец неизвестен — длительность тоже: между наблюдениями сбой мог кончиться и начаться снова */
     string DurationOf(IncidentSummary i) => IsOpen(i) ? Labels.Duration(now - i.StartedAt)
         : i.DurationSeconds is { } s ? Labels.Duration(s / 60.0)
         : i.ResolvedAt is { } r ? Labels.Duration(r - i.StartedAt)
-        : IsUnknown(i) ? "неизвестно" : "—";
+        : IsUnknown(i) ? Tr("неизвестно") : "—";
 
     /* Заголовок для людей: служебные английские формулировки — по-русски */
     public static string Humanize(string title)
     {
         if (Sync.Match(title) is { Success: true } m)
-            return "Зеркалирование репозиториев на dorm: нет успешного запуска уже "
-                + Regex.Replace(Regex.Replace(Regex.Replace(m.Groups[1].Value, @"(\d+)h", "$1\u00A0ч"), @"(\d+)m", "$1\u00A0мин"), @"(\d+)s", "$1\u00A0с");
+            return m.Groups[1].Value + (m.Groups[2].Success ? Tr(" на ") + m.Groups[2].Value : "") + Tr(": нет успешного запуска уже ")
+                + Regex.Replace(Regex.Replace(Regex.Replace(m.Groups[3].Value, @"(\d+)h", Tr("$1\u00A0ч")), @"(\d+)m", Tr("$1\u00A0мин")), @"(\d+)s", Tr("$1\u00A0с"));
         if (Probe.Match(title) is { Success: true } p)
-            return "Сайт не открывается при проверке: " + Labels.Host(p.Groups[1].Value);
+            return Tr("Сайт не открывается при проверке: ") + Labels.Host(p.Groups[1].Value);
         return title;
     }
 
@@ -335,27 +335,27 @@ public sealed partial class HistoryViewModel : ScreenViewModel
         var service = ServiceName(x.Service);
         var steps = new List<(DateTimeOffset At, TimelineStep Step)>
         {
-            (x.StartedAt, new("Проблема", Moment(x.StartedAt, string.Join(" · ", new[] { code, service }.Where(t => t is not null))), "bad")),
+            (x.StartedAt, new(Tr("Проблема"), Moment(x.StartedAt, string.Join(" · ", new[] { code, service }.Where(t => t is not null))), "bad")),
         };
-        steps.AddRange(timeline.Where(t => t.IsRepeat).Select(t => (t.At, new TimelineStep("Сбой повторился", Moment(t.At, null), "mid"))));
+        steps.AddRange(timeline.Where(t => t.IsRepeat).Select(t => (t.At, new TimelineStep(Tr("Сбой повторился"), Moment(t.At, null), "mid"))));
         if (x.LastObservedAt is { } seen && x.StartedAt < seen)
-            steps.Add((seen, new("Последний раз замечена", Moment(seen, null), "mid")));
+            steps.Add((seen, new(Tr("Последний раз замечена"), Moment(seen, null), "mid")));
         // Пропуски наблюдения внутри инцидента: в это время его состояние неизвестно
         var end = open || unknown ? now : End(x);
         foreach (var g in sheetGaps ?? [])
             if (g.To > x.StartedAt && g.From < end)
-                steps.Add((g.From, new("Наблюдения не было", $"{Labels.DateTime(g.From)} — {Labels.DateTime(g.To)}", "mid")));
+                steps.Add((g.From, new(Tr("Наблюдения не было"), $"{Labels.DateTime(g.From)} — {Labels.DateTime(g.To)}", "mid")));
         if (!open)
         {
-            if (x.ResolvedAt is { } r) steps.Add((r, new("В норме", Moment(r, "прошло " + DurationOf(x)), "ok")));
-            if (x.ConfirmedAt is { } c) steps.Add((c, new("Закрытие подтверждено", Moment(c, null), "ok")));
+            if (x.ResolvedAt is { } r) steps.Add((r, new(Tr("В норме"), Moment(r, Tr("прошло ") + DurationOf(x)), "ok")));
+            if (x.ConfirmedAt is { } c) steps.Add((c, new(Tr("Закрытие подтверждено"), Moment(c, null), "ok")));
         }
         var ordered = steps.OrderBy(s => s.At).Select(s => s.Step).ToList();
-        if (open) ordered.Add(new("Всё ещё идёт", "уже " + DurationOf(x), "none"));
-        if (unknown) ordered.Add(new("Закрытие не подтверждено", "опрос алертов прерывался — неизвестно, когда сбой кончился", "none"));
+        if (open) ordered.Add(new(Tr("Всё ещё идёт"), Tr("уже ") + DurationOf(x), "none"));
+        if (unknown) ordered.Add(new(Tr("Закрытие не подтверждено"), Tr("опрос алертов прерывался — неизвестно, когда сбой кончился"), "none"));
         ordered[^1] = ordered[^1] with { IsLast = true };
         return new(x.Id, Humanize(x.Title), code, open, $"№ {x.Id}", DurationOf(x),
-            x.Repeats > 0 ? x.Repeats.ToString() : "не было", service ?? "—", ordered, unknown);
+            x.Repeats > 0 ? x.Repeats.ToString() : Tr("не было"), service ?? "—", ordered, unknown);
     }
 
     static string Moment(DateTimeOffset at, string? extra) =>

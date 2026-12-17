@@ -21,7 +21,7 @@ public sealed partial class CertsViewModel(AppSession session, IRyndaData data) 
     /* Срок жизни сертификата, от которого считается полоска */
     public const int FullDays = 90;
 
-    public override string Title => "Сертификаты";
+    public override string Title => Tr("Сертификаты");
 
     [ObservableProperty]
     public partial IReadOnlyList<CertRow> Rows { get; private set; } = [];
@@ -39,7 +39,7 @@ public sealed partial class CertsViewModel(AppSession session, IRyndaData data) 
     public partial string WarningCount { get; private set; } = "0";
 
     [ObservableProperty]
-    public partial string WarningLabel { get; private set; } = "предупреждений нет";
+    public partial string WarningLabel { get; private set; } = Tr("предупреждений нет");
 
     [ObservableProperty]
     public partial bool HasWarnings { get; private set; }
@@ -51,14 +51,14 @@ public sealed partial class CertsViewModel(AppSession session, IRyndaData data) 
         {
             var warn = c.Warning || c.DaysLeft < WarnDays;
             var level = warn ? Level.Bad : c.DaysLeft < 30 ? Level.Warn : Level.Ok;
-            return new CertRow(Labels.Host(c.Url), "до " + Labels.DateYear(c.ExpiresAt), (int)Math.Round(c.DaysLeft),
+            return new CertRow(Labels.Host(c.Url), Tr("до ") + Labels.DateYear(c.ExpiresAt), (int)Math.Round(c.DaysLeft),
                 Math.Clamp(c.DaysLeft / FullDays * 100, 2, 100), level);
         }).ToList();
         var warnings = Rows.Count(r => r.IsWarning);
         Count = Rows.Count.ToString();
         WarningCount = warnings.ToString();
         HasWarnings = warnings > 0;
-        WarningLabel = warnings > 0 ? "истекают скоро" : "предупреждений нет";
+        WarningLabel = warnings > 0 ? Tr("истекают скоро") : Tr("предупреждений нет");
         NearestDays = Rows.Count > 0 ? Rows[0].Days.ToString() : "—";
         NearestHost = Rows.Count > 0 ? Rows[0].Host : "";
     }

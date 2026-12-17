@@ -1,3 +1,4 @@
+using Rynda.Api.Watches;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Rynda.Api.Alerts;
@@ -27,13 +28,16 @@ internal sealed class AlertMonitor(IServiceScopeFactory scopeFactory, IOptions<N
                 if (time.GetUtcNow() - startedAt < Warmup)
                     throw new InvalidDataException("Alertmanager is starting");
 
-                var snapshot = await AlertReadSource.GetAlertmanagerAlertsAsync(alertmanager, stoppingToken);
+                var snapshot = (await AlertReadSource.GetAlertmanagerAlertsAsync(alertmanager, stoppingToken))
+                    .Named(await scope.ServiceProvider.GetRequiredService<WatchList>().GetAsync(stoppingToken));
                 if (await ReadUptimeAsync(alertmanager, stoppingToken) != startedAt)
                     throw new InvalidDataException("Alertmanager restarted during the poll");
 
                 PrometheusAlertEvidence? evidence = null;
+                PromLayout? layout = null;   // как здесь называется сервер; Prometheus молчит - по метке server
                 try
                 {
+                    layout = await scope.ServiceProvider.GetRequiredService<PromLayouts>().GetAsync();
                     var prom = scope.ServiceProvider.GetRequiredService<AlertReadService>().Prometheus();
                     evidence = await PrometheusAlertEvidence.ReadAsync(prom, stoppingToken);
                     if (prometheusUnavailable) logger.LogInformation("Правила Prometheus снова доступны для подтверждения алертов");
@@ -46,7 +50,7 @@ internal sealed class AlertMonitor(IServiceScopeFactory scopeFactory, IOptions<N
                     prometheusUnavailable = true;
                 }
                 await scope.ServiceProvider.GetRequiredService<AlertStateChanges>()
-                    .ApplyAsync(snapshot, startedAt, time.GetUtcNow(), stoppingToken, interrupted, evidence);
+                    .ApplyAsync(snapshot, startedAt, time.GetUtcNow(), stoppingToken, interrupted, evidence, layout);
                 if (interrupted) logger.LogInformation("Опрос Alertmanager возобновился");
                 interrupted = false;
             }

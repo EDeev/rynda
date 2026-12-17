@@ -12,7 +12,7 @@ public sealed class LoginThrottleOptions
 }
 
 /* Защита от перебора пароля. Два вида счётчиков:
-   - "login" — общий на весь вход, а не на адрес: пользователь один, а адрес клиента за двумя Caddy (SPB → dorm) всё
+   - "login" — общий на весь вход, а не на адрес: пользователь один, а адрес клиента за обратными прокси всё
      равно 127.0.0.1. Цена — посторонний может временно закрыть вход новым устройствам (уже вошедшие работают по своим
      токенам). Успешный вход счётчик не сбрасывает: иначе «9 неверных — вход владельца — ещё 9» обходил бы предел;
    - "password:<устройство>" — смена пароля, у каждого устройства свой: перебор чужого входа не мешает владельцу сменить
@@ -31,7 +31,7 @@ public sealed class LoginThrottle(IOptions<LoginThrottleOptions> options, TimePr
 
     public LoginThrottleOptions Options => options.Value;
 
-    public const string Login = "login";
+    public const string Login = "login", Pairing = "pairing";
     public static string PasswordChange(Guid device) => $"password:{device}";
 
     /* Занять попытку; null — попыток не осталось, retryAfter — сколько ждать */

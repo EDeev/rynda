@@ -20,7 +20,7 @@ using SkiaSharp;
 namespace Rynda.App.Controls;
 
 /* График показателя (.chart макета): линия цветом ряда, лёгкая заливка под ней, две пунктирные линии сетки, подписи оси
-   слева и времени снизу; по наведению и касанию — вертикальная черта, точка и подсказка (значение и время по Москве).
+   слева и времени снизу; по наведению и касанию — вертикальная черта, точка и подсказка (значение и время).
    Рисует LiveCharts2, подсказку и подписи — Avalonia: так подсказка в стиле макета, а масштаб точно известен.
      <c:SeriesChart Model="{Binding}" />   — Model: ChartModel (ряд, границы оси, подписи) */
 public class SeriesChart : Border
@@ -38,6 +38,11 @@ public class SeriesChart : Border
         ZoomMode = ZoomAndPanMode.None,
     };
     readonly Panel plot = new() { Height = PlotHeight, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Cross) };
+    readonly TextBlock empty = new()
+    {
+        Text = Tr("За это время данных нет"), FontSize = 12.5, FontWeight = FontWeight.SemiBold, Opacity = 0.6, IsVisible = false,
+        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+    };
     readonly Canvas overlay = new() { IsHitTestVisible = false, ClipToBounds = false };
     readonly Line cross = new() { StrokeDashArray = [4, 3], StrokeThickness = 2, IsVisible = false };
     readonly Ellipse dot = new() { Width = 14, Height = 14, StrokeThickness = 3, IsVisible = false };
@@ -66,6 +71,7 @@ public class SeriesChart : Border
         overlay.Children.Add(tip);
         plot.Children.Add(chart);
         plot.Children.Add(overlay);
+        plot.Children.Add(empty);
 
         var grid = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*"), RowDefinitions = RowDefinitions.Parse("Auto,Auto") };
         Grid.SetColumn(plot, 1);
@@ -140,6 +146,9 @@ public class SeriesChart : Border
         }
 
         var n = m.Points.Count;
+        /* Без ряда LiveCharts нарисовал бы свои оси от 0 до 10: вместо графика - слова */
+        chart.IsVisible = m.HasData;
+        empty.IsVisible = !m.HasData;
         if (!m.HasData)
         {
             chart.Series = [];

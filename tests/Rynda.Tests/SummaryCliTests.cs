@@ -16,6 +16,8 @@ public sealed class SummaryCliTests : IDisposable
     readonly string directory = Directory.CreateTempSubdirectory("rynda-cli-summary-").FullName;
     static readonly TimeSpan Deadline = TimeSpan.FromSeconds(5);
 
+    public SummaryCliTests() => new SettingsStore(directory).Save(new AppSettings { ApiBase = "https://rynda.test/rynda/api/" });
+
     [Fact]
     public async Task No_arguments_show_the_four_line_summary_with_local_time_and_problems()
     {

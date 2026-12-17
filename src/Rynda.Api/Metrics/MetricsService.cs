@@ -4,12 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Rynda.Api.Data;
+using Rynda.Api.Watches;
 using Rynda.Core;
 
 namespace Rynda.Api.Metrics;
 
-/* Запросы PromQL — те же, что у бота AlertBot (handlers.py), чтобы приложение и бот показывали одно и то же.
-   Сервер везде — по метке server (spb, ams…), а не по instance с IP. Каждый запрос сводит ряды к одному на сервер
+/* Запросы PromQL под обычные имена заданий и меток; другие имена подставляет PromLayout.
+   Сервер везде — по метке server, а не по instance с адресом. Каждый запрос сводит ряды к одному на сервер
    (или на адрес сайта) прямо в PromQL: два задания на один сервер не дают «случайного» значения, а для доступности
    берётся худшее (min) — живой ряд не перекроет упавший */
 public static partial class PromQueries
@@ -25,16 +26,18 @@ public static partial class PromQueries
     /* Число ядер — по счётчику простоя на каждое ядро; с ним сравнивают нагрузку */
     public const string Cores = """count by (server) (node_cpu_seconds_total{mode="idle"})""";
     public const string Swap = """avg by (server) ((node_memory_SwapTotal_bytes > bool 0) * (1 - node_memory_SwapFree_bytes / (node_memory_SwapTotal_bytes > 0)) * 100)""";
-    /* Только настоящие датчики (chip=~"pci.*"): acpitz на dorm всегда показывает 101 °C (заглушка ACPI) */
-    public const string Temp = """max by (server) (node_hwmon_temp_celsius{chip=~"pci.*"})""";
-    /* Есть ли у сервера датчики температуры вообще — чтобы отличить «датчика нет» от «датчик пропал» */
-    public const string TempSensors = "count by (server) (node_hwmon_temp_celsius)";
+    /* Процессор и видеокарта: у AMD датчик на шине PCI, у Intel - coretemp. Остальное не берём: acpitz на части машин всегда
+       показывает одно число (заглушка ACPI), а диск и Wi-Fi греются по-своему */
+    const string TempChips = """chip=~"pci.*|platform_coretemp.*|[0-9a-f]{4}:.*" """;
+    public const string Temp = "max by (server) (node_hwmon_temp_celsius{" + TempChips + "})";
+    /* Был ли такой датчик за последние сутки — чтобы отличить «датчика нет» от «датчик пропал» */
+    public const string TempSensors = "count by (server) (last_over_time(node_hwmon_temp_celsius{" + TempChips + "}[1d]))";
     /* Адреса агентов мониторинга — только чтобы привязать проверки SSH к серверам; наружу не уходят */
     public const string NodeTargets = """up{job=~"node_.*"}""";
 
     public const string AllUp = "up";
     /* Проверки SSH — с меткой server, если она задана в Prometheus; и по up проверки (упал экспортёр — «нет данных») */
-    public const string SshUp = """min by (instance, server) (probe_success{job="blackbox_ssh"})""";
+    public const string SshUp = """min by (job, instance, server) (probe_success{job="blackbox_ssh"})""";
     public const string SshTargets = """up{job="blackbox_ssh"}""";
     /* Сайты — и по up проверки (упал экспортёр — сайт виден с «нет данных», а не пропадает), и по probe_success */
     public const string SiteTargets = """up{job="blackbox_http"}""";
@@ -47,13 +50,14 @@ public static partial class PromQueries
        сейчас, ни в истории за час. Мгновенный up после перезапуска Prometheus неполон (цели появляются по мере
        опросов), а история переживает перезапуск */
     public const string SeenRecently = """max by (server) (max_over_time(up{job=~"node_.*"}[1h]))""";
+    public const string UpLastMonth = """max by (server) (last_over_time(up{job=~"node_.*"}[30d]))""";
     /* Сколько секунд работает сам Prometheus: история за час полна, только если он работает дольше часа (после
        переустановки без сохранённой истории или простоя дольше часа окно пустое или неполное) */
     public const string PrometheusUptime = """time() - max(process_start_time_seconds{job="prometheus"})""";
 
     public static string Series(ChartMetric m, string server, TimeSpan step)
     {
-        if (!ServerCodes.IsValid(server)) throw new ArgumentException("Неверное имя сервера", nameof(server));
+        if (!ServerCodes.IsValid(server)) throw new ArgumentException(Tr("Неверное имя сервера"), nameof(server));
         var s = $"server=\"{server}\"";
         /* Окно — не меньше двух шагов: на месяце точка раз в 2 часа — это среднее за 4 часа, а не мгновенное значение,
            иначе пики между точками терялись бы */
@@ -73,18 +77,27 @@ public static partial class PromQueries
 public sealed record Snapshot<T>(DateTimeOffset At, T Items);
 
 /* Шлюз к Prometheus: собирает статусы серверов, сервисов и сайтов. Ответы кешируются (15 с, графики — 60 с):
-   десяток открытых экранов не превращается в десяток одинаковых запросов к SPB, а одновременные промахи кеша
+   десяток открытых экранов не превращается в десяток одинаковых запросов к Prometheus, а одновременные промахи кеша
    склеиваются в один запрос. Загрузка не зависит от отмены запроса того клиента, кто её начал, — её ждут и другие */
 public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusOptions> options, IServiceScopeFactory scopes,
-    IMemoryCache cache, TimeProvider time, ILogger<MetricsService> log)
+    IMemoryCache cache, TimeProvider time, PromLayouts layouts, IOptions<NamesOptions> names, ILogger<MetricsService> log, WatchList watches)
 {
     public const string HttpClientName = "prometheus";
     static readonly TimeSpan Short = TimeSpan.FromSeconds(15), Chart = TimeSpan.FromSeconds(60);
 
     PrometheusClient Prom() => new(http.CreateClient(HttpClientName), options);
 
+    /* Ответы на запросы под раскладку этого Prometheus; сервер - в метке server, как бы она ни называлась */
+    async Task<IReadOnlyList<PromSample>[]> AskAsync(params string[] queries)
+    {
+        var (prom, layout) = (Prom(), await layouts.GetAsync());
+        var rows = await Task.WhenAll(queries.Select(q => prom.QueryAsync(layout.Apply(q), CancellationToken.None)));
+        return rows.Select(layout.Name).ToArray();
+    }
+
     async Task<T> Cached<T>(string key, TimeSpan ttl, Func<Task<T>> load)
     {
+        key += "|" + Language;   // в ответах есть слова: "Порт", "Агент мониторинга"
         var lazy = cache.GetOrCreate(key, e =>
         {
             e.AbsoluteExpirationRelativeToNow = ttl;
@@ -124,9 +137,7 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
     /* null — история за час неполна (Prometheus работает меньше часа или не сказал, сколько): решать по ней нельзя */
     public async Task<IReadOnlySet<string>?> SeenRecentlyAsync()
     {
-        var prom = Prom();
-        var r = await Task.WhenAll(prom.QueryAsync(PromQueries.PrometheusUptime, CancellationToken.None),
-            prom.QueryAsync(PromQueries.SeenRecently, CancellationToken.None));
+        var r = await AskAsync(PromQueries.PrometheusUptime, PromQueries.SeenRecently);
         if (r[0].FirstOrDefault()?.Value is not > 3600) return null;
         return r[1].Where(x => x.Labels.ContainsKey("server")).Select(x => x.Labels["server"]).ToHashSet();
     }
@@ -134,9 +145,21 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
     /* Список серверов поменяли (название, порядок, скрыт) — следующий запрос соберёт его заново, а не через 15 с */
     public void Invalidate()
     {
-        cache.Remove("servers");
-        cache.Remove("services");
+        foreach (var key in new[] { "servers", "services", "sites" })
+            foreach (var language in new[] { Russian, English }) cache.Remove($"{key}|{language}");
+        watches.Invalidate();
     }
+
+    /* Сервер только что убрали: ещё минуту-другую Prometheus его помнит, и без этой отметки он сам вернулся бы в список */
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> removed = new();
+    public void Forget(string code) { removed[code] = time.GetUtcNow() + TimeSpan.FromMinutes(6); Invalidate(); }
+    public void Expect(string code) { removed.TryRemove(code, out _); Invalidate(); }
+    bool IsRemoved(string code) => removed.TryGetValue(code, out var until) && until > time.GetUtcNow();
+
+    /* Задание, в котором Prometheus уже опрашивает этот адрес (кроме целей самой Rynda); null - такого нет */
+    public async Task<string?> JobOfAsync(string target) => (await Prom().QueryAsync(PromQueries.AllUp, CancellationToken.None))
+        .Where(x => x.Labels.GetValueOrDefault("instance") == target && x.Labels.GetValueOrDefault("job") != OwnJobs.Node)
+        .Select(x => x.Labels.GetValueOrDefault("job")).FirstOrDefault();
 
     /* Сколько серверов добавлять из мониторинга за раз и всего: ошибка в метках Prometheus (метка server с IP или
        случайным значением) не должна завалить список сотней «серверов» */
@@ -147,17 +170,19 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
 
     async Task<ServersData> LoadServersAsync()
     {
-        var prom = Prom();
         string[] queries = [PromQueries.Up, PromQueries.Cpu, PromQueries.Ram, PromQueries.Disk, PromQueries.Load,
             PromQueries.Boot, PromQueries.Swap, PromQueries.Temp, PromQueries.TempSensors, PromQueries.Cores];
-        var results = await Task.WhenAll(queries.Select(q => prom.QueryAsync(q, CancellationToken.None)));
+        var results = await AskAsync(queries);
         var at = time.GetUtcNow();
+        /* Обычно на сервер один ряд. Несколько (две цели с одним адресом и разными портами) - берётся худший: упавшая цель
+           не прячется за живой */
         Dictionary<string, double?> ByServer(int i)
         {
             var rows = results[i].Where(r => r.Labels.ContainsKey("server")).ToList();
             if (rows.Count < results[i].Count) log.LogWarning("Ряды без метки server в запросе {Query} — пропущены", queries[i]);
-            return rows.GroupBy(r => r.Labels["server"]).ToDictionary(g => g.Key, g => g.First().Value);
+            return rows.GroupBy(r => r.Labels["server"]).ToDictionary(g => g.Key, g => queries[i] == PromQueries.Up ? g.Min(r => r.Value) : g.Max(r => r.Value));
         }
+        foreach (var i in Enumerable.Range(0, results.Length)) results[i] = results[i].Where(r => !IsRemoved(r.Labels.GetValueOrDefault("server", ""))).ToList();
         var (up, cpu, ram, disk, load, boot, swap, temp, sensors) = (ByServer(0), ByServer(1), ByServer(2), ByServer(3), ByServer(4),
             ByServer(5), ByServer(6), ByServer(7), ByServer(8));
         var cores = ByServer(9);
@@ -177,13 +202,13 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
             if (known.Any(k => k.Name == name)) return null;
             string why;
             if (!ServerCodes.IsValid(name))
-                why = "код в мониторинге не подходит для списка (метка server — строчные латинские буквы, цифры, _ и -, до 32 знаков): назвать или скрыть сервер нельзя, исправьте метку в Prometheus";
+                why = Tr($"код в мониторинге не подходит для списка (метка server — строчные латинские буквы, цифры, точка, _ и -, до {ServerCodes.MaxLength} знаков): назвать или скрыть сервер нельзя, исправьте метку в Prometheus");
             else if (known.Count >= MaxServers)
-                why = $"в списке уже {MaxServers} серверов вместе со скрытыми — удалите записи серверов, которых больше нет в мониторинге, тогда этот добавится сам";
+                why = Tr($"в списке уже {MaxServers} серверов вместе со скрытыми — удалите записи серверов, которых больше нет в мониторинге, тогда этот добавится сам");
             else if (addFailed)
-                return "не записался в список (база не ответила) — повторится при следующем опросе";
+                return Tr("не записался в список (база не ответила) — повторится при следующем опросе");
             else
-                return "добавится в список при следующем опросе";
+                return Tr("добавится в список при следующем опросе");
             /* В журнал — имя без управляющих символов и не длиннее 64 знаков; запоминаем не больше 200 имён */
             if (warned.Count < 200 && warned.TryAdd(name, 0))
                 log.LogWarning("Сервер {Server} есть в мониторинге, но не попал в список: {Why}", ForLog(name), why);
@@ -193,6 +218,8 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
         /* Серверы — все известные (не скрытые) и все, что видит Prometheus: известный, но пропавший из мониторинга,
            остаётся в списке с «нет данных мониторинга», а не исчезает молча */
         var hidden = known.Where(k => k.Hidden).Select(k => k.Name).ToHashSet();
+        /* Только что добавленный сервер ждёт первых данных, пока не ответил: первый опрос node_exporter нередко идёт до его запуска */
+        var justAdded = (await watches.GetAsync()).Where(w => w.Server is not null && at - w.CreatedAt < TimeSpan.FromMinutes(5)).Select(w => w.Server!).ToHashSet();
         var names = up.Keys.Concat(known.Where(k => !k.Hidden).Select(k => k.Name)).Where(n => !hidden.Contains(n)).Distinct();
         var list = names.Select(name =>
         {
@@ -203,7 +230,7 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
                 swap.GetValueOrDefault(name), load.GetValueOrDefault(name), temp.GetValueOrDefault(name),
                 FromUnix(boot.GetValueOrDefault(name)), NoData: !seen, HasTempSensor: sensors.GetValueOrDefault(name) > 0,
                 NeedsTitle: k?.NeedsTitle ?? false, NotListed: NotListed(name),
-                Cores: cores.GetValueOrDefault(name) is double c and > 0 ? (int)c : null));
+                Cores: cores.GetValueOrDefault(name) is double c and > 0 ? (int)c : null, Waiting: !(seen && u == 1) && justAdded.Contains(name)));
         }).OrderBy(x => x.Sort).ThenBy(x => x.Status.Id, StringComparer.Ordinal).Select(x => x.Status).ToList();
         return new ServersData(new Snapshot<IReadOnlyList<ServerStatus>>(at, list), up.Keys.ToHashSet(), hidden.Count);
     }
@@ -241,38 +268,65 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
             var to = DateTimeOffset.FromUnixTimeSeconds(time.GetUtcNow().ToUnixTimeSeconds());
             var from = to - Charts.Length(range);
             var step = Charts.Step(range);
-            var series = await Prom().QueryRangeAsync(PromQueries.Series(metric, server, step), from, to, step, CancellationToken.None);
+            var layout = await layouts.GetAsync();
+            var query = PromQueries.Series(metric, server, step);
+            if (layout.ServerLabel != "server")
+            {
+                /* Код сервера получен из метки (адреса) - в запросе нужно её настоящее значение. Сервера уже нет среди целей -
+                   значение берётся из прошлого: сохранённая история о нём осталась */
+                async Task<string?> RawAsync(string q) => (await Prom().QueryAsync(layout.Apply(q), CancellationToken.None))
+                    .Where(x => layout.ServerOf(x.Labels) == server).Select(x => x.Labels[layout.ServerLabel]).FirstOrDefault();
+                var raw = await RawAsync(PromQueries.Up) ?? await RawAsync(PromQueries.UpLastMonth);
+                if (raw is null) return new Series([], from, to);
+                query = query.Replace($"server=\"{server}\"", $"{layout.ServerLabel}=\"{PromLayout.Escape(raw)}\"", StringComparison.Ordinal);
+            }
+            var series = await Prom().QueryRangeAsync(layout.Apply(query), from, to, step, CancellationToken.None);
             return new Series(series.FirstOrDefault()?.Points.Where(p => p.Value is not null)
                 .Select(p => new ChartPoint(p.At, p.Value!.Value)).ToList() ?? [], from, to);
         });
     }
 
+    /* Ряд проверки самой Rynda: время ответа в миллисекундах или занятые соединения базы */
+    public Task<Series> WatchSeriesAsync(string job, string instance, string metric, ChartRange range) => Cached($"watch:{job}:{instance}:{metric}:{range}", Chart, async () =>
+    {
+        var to = DateTimeOffset.FromUnixTimeSeconds(time.GetUtcNow().ToUnixTimeSeconds());
+        var from = to - Charts.Length(range);
+        var step = Charts.Step(range);
+        var labels = $"{{job=\"{job}\",instance=\"{PromLayout.Escape(instance)}\"}}";
+        var window = $"[{Math.Max(120, (int)step.TotalSeconds)}s]";
+        /* Время - только удачных проверок: у неудачной это срок ожидания, а не скорость */
+        var query = metric == "connections" ? $"max(max_over_time(rynda_database_connections{labels}{window}))"
+            : $"max(avg_over_time((probe_duration_seconds{labels} and probe_success{labels} == 1){window[..^1]}:])) * 1000";
+        var series = await Prom().QueryRangeAsync(query, from, to, step, CancellationToken.None);
+        return new Series(series.FirstOrDefault()?.Points.Where(p => p.Value is not null).Select(p => new ChartPoint(p.At, p.Value!.Value)).ToList() ?? [], from, to);
+    });
+
     /* Сервисы — цели Prometheus (кроме проверок blackbox — у них up означает сам экспортёр) и проверки SSH серверов.
        Скрытые серверы не показываются и здесь */
     public Task<Snapshot<IReadOnlyList<ServiceStatus>>> ServicesAsync() => Cached("services", Short, async () =>
     {
-        var prom = Prom();
-        var r = await Task.WhenAll(prom.QueryAsync(PromQueries.AllUp, CancellationToken.None),
-            prom.QueryAsync(PromQueries.SshUp, CancellationToken.None), prom.QueryAsync(PromQueries.NodeTargets, CancellationToken.None),
-            prom.QueryAsync(PromQueries.SshTargets, CancellationToken.None));
+        var layout = await layouts.GetAsync();
+        var r = await AskAsync(PromQueries.AllUp, PromQueries.SshUp, PromQueries.NodeTargets, PromQueries.SshTargets);
         var at = time.GetUtcNow();
         var known = await KnownServersAsync();
         var hidden = known.Where(k => k.Hidden).Select(k => k.Name).ToHashSet();
         string? Title(string? server) => server is null ? null : known.FirstOrDefault(k => k.Name == server)?.Title ?? server;
+
+        /* Название, которое дал человек, важнее общего «SSH» или «Порт» */
+        var own = (await watches.GetAsync()).Where(w => w.Kind is WatchKind.Port or WatchKind.Database).ToDictionary(w => (OwnJobs.Of(w.Kind), w.Target), w => w.Title);
 
         /* Хост агента мониторинга → сервер: по нему проверка SSH (у неё метки server нет) узнаёт свой сервер */
         var hostToServer = r[2].Where(x => x.Labels.ContainsKey("server") && x.Labels.ContainsKey("instance"))
             .GroupBy(x => Host(x.Labels["instance"])).ToDictionary(g => g.Key, g => g.First().Labels["server"]);
 
         var services = r[0]
-            .Where(x => !x.Labels.GetValueOrDefault("job", "").StartsWith("blackbox", StringComparison.Ordinal))
+            .Where(x => !layout.IsProbe(x.Labels.GetValueOrDefault("job", "")))
             .Select(x =>
             {
                 var job = x.Labels.GetValueOrDefault("job", "?");
                 var server = x.Labels.GetValueOrDefault("server");
-                /* id — с кодом адреса: два экземпляра одного задания на одном сервере не склеятся */
-                return new ServiceStatus($"{job}/{server ?? "-"}/{Code(x.Labels.GetValueOrDefault("instance", ""))}",
-                    Join(Names.Service(job), Title(server)), job, server, x.Value == 1);
+                return new ServiceStatus(TargetIds.Service(job, server, x.Labels.GetValueOrDefault("instance", "")),
+                    Join(names.Value.Service(job), Title(server)), job, server, x.Value == 1);
             })
             .Concat(SshProbes().Select(p =>
             {
@@ -280,44 +334,42 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
                 var server = p.Server ?? hostToServer.GetValueOrDefault(Host(p.Instance));
                 /* Имя хоста (не IP) показать можно — это публичное имя; IP — нет */
                 var where = Title(server) ?? (IsIp(Host(p.Instance)) ? null : Host(p.Instance));
-                return new ServiceStatus($"ssh/{server ?? "-"}/{Code(p.Instance)}", Join("SSH", where), "blackbox_ssh", server, p.Up);
+                return new ServiceStatus(TargetIds.Port(p.Job, server, p.Instance), own.TryGetValue((p.Job, p.Instance), out var named) ? Join(named, Title(server)) : Join(TargetIds.PortTitle(p.Job, p.Instance), where), p.Job, server, p.Up);
             }))
             .Where(s => s.Server is null || !hidden.Contains(s.Server))
             .OrderBy(s => s.Healthy).ThenBy(s => s.Title).ThenBy(s => s.Id).ToList();
         return new Snapshot<IReadOnlyList<ServiceStatus>>(at, services);
 
-        /* Проверки SSH: по up проверки (есть цель) и по probe_success (есть результат); цель без результата — «нет данных» */
-        IEnumerable<(string Instance, string? Server, bool? Up)> SshProbes()
+        /* Проверки SSH: по up проверки (есть цель) и по probe_success (есть результат); цель без результата — «нет данных».
+           Один адрес в двух заданиях (порт и база) - это две проверки */
+        IEnumerable<(string Job, string Instance, string? Server, bool? Up)> SshProbes()
         {
+            static (string Job, string Instance) Key(PromSample x) => (x.Labels.GetValueOrDefault("job", "blackbox_ssh"), x.Labels["instance"]);
             var results = r[1].Where(x => x.Labels.ContainsKey("instance"))
-                .GroupBy(x => x.Labels["instance"]).ToDictionary(g => g.Key, g => (g.First().Labels.GetValueOrDefault("server"), g.Min(x => x.Value)));
-            var targets = r[3].Where(x => x.Labels.ContainsKey("instance"))
-                .GroupBy(x => x.Labels["instance"]).ToDictionary(g => g.Key, g => g.First().Labels.GetValueOrDefault("server"));
-            foreach (var instance in targets.Keys.Union(results.Keys))
+                .GroupBy(Key).ToDictionary(g => g.Key, g => (Server: g.First().Labels.GetValueOrDefault("server"), Value: g.Min(x => x.Value)));
+            var targets = r[3].Where(x => x.Labels.ContainsKey("instance")).GroupBy(Key).ToDictionary(g => g.Key, g => g.First().Labels.GetValueOrDefault("server"));
+            foreach (var key in targets.Keys.Union(results.Keys))
             {
-                var has = results.TryGetValue(instance, out var res);
-                yield return (instance, (has ? res.Item1 : null) ?? targets.GetValueOrDefault(instance),
-                    has && res.Item2 is { } v ? v == 1 : null);
+                var has = results.TryGetValue(key, out var res);
+                yield return (key.Job, key.Instance, (has ? res.Server : null) ?? targets.GetValueOrDefault(key), has && res.Value is { } v ? v == 1 : null);
             }
         }
     });
 
     public Task<Snapshot<IReadOnlyList<SiteStatus>>> SitesAsync() => Cached("sites", Short, async () =>
     {
-        var prom = Prom();
-        var r = await Task.WhenAll(prom.QueryAsync(PromQueries.SiteTargets, CancellationToken.None),
-            prom.QueryAsync(PromQueries.SiteUp, CancellationToken.None), prom.QueryAsync(PromQueries.SiteTime, CancellationToken.None),
-            prom.QueryAsync(PromQueries.CertExpiry, CancellationToken.None));
+        var r = await AskAsync(PromQueries.SiteTargets, PromQueries.SiteUp, PromQueries.SiteTime, PromQueries.CertExpiry);
         var at = time.GetUtcNow();
         static Dictionary<string, double?> ByUrl(IReadOnlyList<PromSample> s) => s
             .Where(x => x.Labels.ContainsKey("instance")).GroupBy(x => x.Labels["instance"]).ToDictionary(g => g.Key, g => g.Min(x => x.Value));
         var (targets, up, seconds, cert) = (ByUrl(r[0]), ByUrl(r[1]), ByUrl(r[2]), ByUrl(r[3]));
+        var own = (await watches.GetAsync()).Where(w => w.Kind == WatchKind.Site).ToDictionary(w => w.Target, w => w.Title);
         var sites = targets.Keys.Union(up.Keys).Select(url =>
         {
             bool? isUp = up.TryGetValue(url, out var u) && u is not null ? u == 1 : null;
             /* Время ответа — только у открывшегося сайта: у упавшего это время до таймаута, а не скорость */
             var ms = isUp == true && seconds.GetValueOrDefault(url) is { } sec ? Math.Round(sec * 1000) : (double?)null;
-            return new SiteStatus(Clean(url), Pretty(url), isUp, ms, FromUnix(cert.GetValueOrDefault(url)));
+            return new SiteStatus(TargetIds.Site(url), own.GetValueOrDefault(url) ?? Pretty(url), isUp, ms, FromUnix(cert.GetValueOrDefault(url)));
         }).OrderBy(s => s.Healthy).ThenBy(s => s.Title).ToList();
         return new Snapshot<IReadOnlyList<SiteStatus>>(at, sites);
     });
@@ -327,7 +379,7 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
     {
         var r = await Prom().QueryAsync(PromQueries.CertExpiry, CancellationToken.None);
         var list = r.Where(x => x.Labels.ContainsKey("instance") && FromUnix(x.Value) is not null)
-            .Select(x => (Clean(x.Labels["instance"]), FromUnix(x.Value)!.Value)).OrderBy(x => x.Item2).ToList();
+            .Select(x => (TargetIds.Site(x.Labels["instance"]), FromUnix(x.Value)!.Value)).OrderBy(x => x.Item2).ToList();
         return new Snapshot<IReadOnlyList<(string, DateTimeOffset)>>(time.GetUtcNow(), list);
     });
 
@@ -351,29 +403,51 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
 
     static bool IsIp(string host) => System.Net.IPAddress.TryParse(host, out _);
 
-    /* Короткий стабильный код вместо адреса — различать цели можно, увидеть адрес нельзя */
-    static string Code(string instance) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(instance)))[..8];
-
     static string Join(string what, string? where) => where is null ? what : $"{what} · {where}";
 
-    /* Адрес проверки — без логина в адресе и без ?… (там мог бы оказаться токен) */
-    static string Clean(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped) : url;
-
-    /* https://deev.su/ → deev.su; https://panel.deev.su/finance/ → panel.deev.su/finance */
+    /* https://example.org/ → example.org; https://example.org/shop/ → example.org/shop */
     static string Pretty(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) ? (u.Host + u.AbsolutePath).TrimEnd('/') : url;
 }
 
-/* Понятные названия заданий Prometheus — для списка сервисов. Нет в списке — показывается имя задания как есть */
-public static class Names
+/* Понятные названия служб по имени задания Prometheus. Свои задаются в настройках: Names__Services__<начало имени>=Название.
+   Нет нигде — показывается имя задания как есть */
+public sealed class NamesOptions
 {
-    static readonly (string Prefix, string Title)[] Jobs =
+    static (string Prefix, string Title)[] Known =>
     [
-        ("node_", "Агент мониторинга"), ("caddy", "Веб-сервер Caddy"), ("postgresql", "PostgreSQL"), ("prometheus", "Prometheus"),
-        ("remnawave", "VPN-панель Remnawave"), ("wg-easy", "WireGuard"), ("compilehub_api", "CompileHub API"),
-        ("compilehub_worker", "CompileHub, исполнитель"), ("finance", "Финансы"), ("panel", "Панель"),
+        ("node", Tr("Агент мониторинга")), ("caddy", Tr("Веб-сервер Caddy")), ("nginx", Tr("Веб-сервер nginx")), ("traefik", "Traefik"),
+        ("postgres", "PostgreSQL"), ("mysql", "MySQL"), ("mariadb", "MariaDB"), ("redis", "Redis"), ("mongodb", "MongoDB"),
+        ("rynda", "Rynda"), ("prometheus", "Prometheus"), ("alertmanager", "Alertmanager"), ("grafana", "Grafana"),
+        ("remnawave", Tr("VPN-панель Remnawave")), ("wg-easy", "WireGuard"),
     ];
 
-    public static string Service(string job) => Jobs.FirstOrDefault(j => job.StartsWith(j.Prefix, StringComparison.Ordinal)).Title ?? job;
+    public Dictionary<string, string> Services { get; set; } = [];
+
+    /* Своё название важнее известного, длинное начало - важнее короткого */
+    public string Service(string job) =>
+        Services.Where(x => job.StartsWith(x.Key, StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.Key.Length).Select(x => x.Value).FirstOrDefault()
+        ?? Known.Where(x => job.StartsWith(x.Prefix, StringComparison.Ordinal)).Select(x => x.Title).FirstOrDefault() ?? job;
+}
+
+/* Номера служб и сайтов для приложения. По ним же событие оповещения находит свою строку в списке */
+public static class TargetIds
+{
+    /* С кодом адреса: два экземпляра одного задания на одном сервере не склеятся */
+    public static string Service(string job, string? server, string instance) => $"{job}/{server ?? "-"}/{Code(instance)}";
+    /* Проверка снаружи: порт или база. Имя задания входит в код, чтобы один адрес в двух заданиях дал два номера; у blackbox_ssh код
+       прежний - по нему приложения 1.x помнят историю */
+    public static string Port(string job, string? server, string instance) =>
+        $"{(job == OwnJobs.Database ? "db" : "ssh")}/{server ?? "-"}/{Code(job is "blackbox_ssh" or OwnJobs.Database ? instance : job + "|" + instance)}";
+
+    /* Адрес проверки — без логина в адресе и без ?… (там мог бы оказаться токен) */
+    public static string Site(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped) : url;
+
+    public static bool IsSsh(string job, string instance) =>
+        job.Contains("ssh", StringComparison.OrdinalIgnoreCase) || instance.EndsWith(":22", StringComparison.Ordinal);
+    public static string PortTitle(string job, string instance) => IsSsh(job, instance) ? "SSH" : Tr("Порт");
+
+    /* Короткий стабильный код вместо адреса — различать цели можно, увидеть адрес нельзя */
+    static string Code(string instance) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(instance)))[..8];
 }

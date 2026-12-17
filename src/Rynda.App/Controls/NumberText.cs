@@ -7,7 +7,7 @@ namespace Rynda.App.Controls;
 
 /* Число, которое плавно идёт к новому значению (setNum макета): «62 %», «0,05». Как и у кольца с полоской, контрол помнит
    последнее показанное значение по MemoryKey — после перерисовки стартует с него, а не с нуля.
-     <c:NumberText Value="{Binding Ram}" Suffix=" %" MemoryKey="dorm:ram" />
+     <c:NumberText Value="{Binding Ram}" Suffix=" %" MemoryKey="web:ram" />
    Нет значения (null) — прочерк. */
 public class NumberText : TextBlock
 {

@@ -36,12 +36,12 @@ public sealed class IncidentsSource(ApiClient api, ResponseCache cache)
                 {
                     data = await LoadCompleteAsync();
                     if (cache.PutIncident(key, data.Value, data.At, refresh, confirmed: true) == CacheWrite.NeedsRefresh)
-                        cache.IncidentRefreshFailed("другой запрос сохранил снимок во время повторного чтения");
+                        cache.IncidentRefreshFailed(Tr("другой запрос сохранил снимок во время повторного чтения"));
                 }
                 catch (ApiUnavailableException e)
                 {
                     ct.ThrowIfCancellationRequested();
-                    cache.IncidentRefreshFailed($"не удалось подтвердить снимок повторным запросом: {e.Message}");
+                    cache.IncidentRefreshFailed(Tr($"не удалось подтвердить снимок повторным запросом: {e.Message}"));
                 }
             }
             return (data, null);

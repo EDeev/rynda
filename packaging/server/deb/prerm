@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+systemctl stop rynda-server 2>/dev/null || true
+if [ "$1" = remove ]; then systemctl disable --quiet rynda-server 2>/dev/null || true; fi
+exit 0

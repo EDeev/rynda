@@ -151,7 +151,7 @@ public sealed class ScreensTests : IDisposable
     public void Titles_are_translated_and_numbers_keep_their_units()
     {
         Assert.Equal("Сайт не открывается при проверке: mb.deev.su", HistoryViewModel.Humanize("Probe failed: https://mb.deev.su/ (blackbox_http)"));
-        Assert.Equal("Зеркалирование репозиториев на dorm: нет успешного запуска уже 1 ч 10 мин 17 с",
+        Assert.Equal("forgejo-sync на dorm: нет успешного запуска уже 1 ч 10 мин 17 с",
             HistoryViewModel.Humanize("forgejo-sync on dorm: no successful run for 1h 10m 17s"));
         Assert.Equal("10 ч 39 мин", Labels.Duration(639));
         Assert.Equal("< 1 мин", Labels.Duration(0.2));

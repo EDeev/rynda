@@ -48,10 +48,18 @@ public partial class SitesView : UserControl
         this.FindControl<TextBox>("SearchBox")!.Focus();
     }
 
-    /* Открыть ссылку в браузере */
+    void OnAddSite(object? sender, RoutedEventArgs e) => Model?.Adding?.OpenCommand.Execute(AddKind.Site);
+
+    /* Открыть ссылку в браузере; в режиме правки и у порта - его настройки */
     async void OnLink(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: LinkRow row } || !Uri.TryCreate(row.Url, UriKind.Absolute, out var uri)
+        if (sender is not Button { DataContext: LinkRow row }) return;
+        if (row.IsEditMode || !row.CanOpen)
+        {
+            Model?.Edit(row);
+            return;
+        }
+        if (!Uri.TryCreate(row.Url, UriKind.Absolute, out var uri)
             || uri.Scheme is not ("http" or "https")) return;   // только http и https: адреса из файла снимка чужие
         if (TopLevel.GetTopLevel(this) is { } tl) await tl.Launcher.LaunchUriAsync(uri);
     }

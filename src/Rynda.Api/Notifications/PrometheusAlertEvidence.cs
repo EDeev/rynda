@@ -35,7 +35,7 @@ internal sealed record PrometheusAlertEvidence(DateTimeOffset StartedAt, IReadOn
     {
         var seconds = group.GetProperty("interval").GetDouble();
         if (!double.IsFinite(seconds) || seconds <= 0 || seconds > TimeSpan.MaxValue.TotalSeconds / 4)
-            throw new FormatException("Некорректный интервал правил Prometheus");
+            throw new FormatException(Tr("Некорректный интервал правил Prometheus"));
         var interval = TimeSpan.FromSeconds(seconds);
         var file = Text(group, "file");
         var groupName = Text(group, "name");
@@ -52,13 +52,13 @@ internal sealed record PrometheusAlertEvidence(DateTimeOffset StartedAt, IReadOn
     static PrometheusAlertOccurrence ReadAlert(JsonElement alert)
     {
         var state = Text(alert, "state");
-        if (state is not ("firing" or "pending" or "inactive")) throw new FormatException("Некорректное состояние алерта Prometheus");
+        if (state is not ("firing" or "pending" or "inactive")) throw new FormatException(Tr("Некорректное состояние алерта Prometheus"));
         var labels = alert.GetProperty("labels").EnumerateObject().ToDictionary(x => x.Name,
-            x => x.Value.GetString() ?? throw new FormatException("Отсутствует значение метки Prometheus"), StringComparer.Ordinal);
+            x => x.Value.GetString() ?? throw new FormatException(Tr("Отсутствует значение метки Prometheus")), StringComparer.Ordinal);
         return new PrometheusAlertOccurrence(AlertReadService.LabelKey(labels), state,
             alert.GetProperty("activeAt").GetDateTimeOffset());
     }
 
     static string Text(JsonElement item, string name) => item.GetProperty(name).GetString() is { Length: > 0 } value
-        ? value : throw new FormatException("В ответе Prometheus отсутствует обязательное поле");
+        ? value : throw new FormatException(Tr("В ответе Prometheus отсутствует обязательное поле"));
 }

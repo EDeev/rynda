@@ -467,8 +467,77 @@ public class CliEndToEndTests
         Assert.DoesNotContain("Нет связи", r.Err);
     }
 
+    /* Своего адреса в программе нет: без него - подсказка, а первый вход с --api его запоминает */
+    [Fact]
+    public async Task Server_is_remembered_after_the_first_sign_in()
+    {
+        await using var rig = await Start(Perm, temporary: false);
+        async Task<(int Code, string Err)> Plain(params string[] args)
+        {
+            var e = new StringWriter();
+            return (await CliApp.RunAsync(args, new StringWriter(), e, rig.Env), e.ToString());
+        }
+        var before = await Plain("servers");
+        Assert.Equal(CliApp.SignIn, before.Code);
+        Assert.Contains("rynda login rynda.example.org", before.Err);
+
+        rig.Secrets.Enqueue(Perm);
+        Assert.Equal(CliApp.Ok, (await rig.Run("login")).Code);
+        Assert.Equal(CliApp.Ok, (await Plain("servers")).Code);
+        Assert.Equal(Api, new SettingsStore(rig.Dir).Load().Settings.ApiBase);
+    }
+
+    /* rynda add, added, edit, remove и config - на настоящем API */
+    [Fact]
+    public async Task Things_are_added_and_removed_from_the_command_line()
+    {
+        await using var rig = await SignedIn();
+        using var site = new LocalSite(_ => LocalSite.Page(200, "<title>Лавка</title>"));
+        var add = await rig.Run("add", "site", $"127.0.0.1:{site.Port}");
+        Assert.Equal((CliApp.Ok, true), (add.Code, add.Out.Contains("Добавлено: Лавка", StringComparison.Ordinal)));
+        var again = await rig.Run("add", "site", $"http://127.0.0.1:{site.Port}");
+        Assert.Equal(CliApp.Failed, again.Code);
+        Assert.Contains("уже есть", again.Err);
+
+        var closed = await rig.Run("add", "port", "127.0.0.1:1");
+        Assert.Equal(CliApp.Failed, closed.Code);
+        Assert.Contains("закрыт", closed.Out);
+        Assert.Contains("--force", closed.Err);
+        Assert.Equal(CliApp.Ok, (await rig.Run("add", "port", "127.0.0.1:1", "--force", "--name", "Закрытый порт")).Code);
+        Assert.Equal(CliApp.Ok, (await rig.Run("add", "link", "hosting.example.com", "--name", "Хостинг 2", "--group", "Провайдеры")).Code);
+
+        /* Ссылка записалась, а ответ потерялся: повтор с тем же номером сохраняет, а не спорит */
+        using (var plain = rig.Factory.CreateClient())
+        {
+            plain.BaseAddress = new Uri(Api);
+            var client = new ApiClient(plain, new FileTokenStore(rig.Dir, new Uri(Api), "cli-token"));
+            var links = new LinkEditor(client);
+            var id = (await client.CatalogAsync(Ct)).Items.Single(i => i.Title == "Хостинг 2").Id;
+            var repeated = await links.AddAsync(id, "https://hosting.example.com", "Хостинг 2", "Провайдеры", await client.CatalogAsync(Ct), Ct);
+            Assert.Equal(id, repeated.Id);
+            await client.AddLinkAsync(Guid.NewGuid(), repeated.GroupId!.Value, "Занято", "https://busy.example.com", 9, Ct);
+            await Assert.ThrowsAsync<ApiException>(async () => await links.AddAsync(id, "https://busy.example.com", "x", null, await client.CatalogAsync(Ct), Ct));
+        }
+
+        var list = await rig.Run("added");
+        Assert.Contains("Лавка", list.Out);
+        Assert.Contains("Закрытый порт", list.Out);
+        Assert.Equal(CliApp.Ok, (await rig.Run("edit", "лавка", "--name", "Магазин", "--word", "Лавка")).Code);
+        Assert.Equal(CliApp.Failed, (await rig.Run("remove", "Лавка")).Code);   // такой записи больше нет
+        Assert.Equal(CliApp.Ok, (await rig.Run("edit", "Хостинг 2", "--group", "Ссылки")).Code);
+
+        var file = Path.Combine(rig.Dir, "out.yml");
+        Assert.Equal(CliApp.Ok, (await rig.Run("config", "export", file)).Code);
+        var check = await rig.Run("config", "check", file);
+        Assert.Contains("Сайтов: 1, портов: 1", check.Out);
+        Assert.Equal(CliApp.Failed, (await rig.Run("config", "export", file)).Code);   // чужой файл не затираем
+
+        foreach (var name in new[] { "Магазин", "127.0.0.1:1", "hosting.example.com" }) Assert.Equal(CliApp.Ok, (await rig.Run("remove", name)).Code);
+        Assert.Contains("Пока пусто", (await rig.Run("added")).Out);
+    }
+
     [Theory]
-    [InlineData("panel.deev.su/rynda/api")]   // без схемы — UriFormatException, а не стек
+    [InlineData("мой сервер")]   // слова вместо адреса — объяснение, а не стек
     [InlineData("http://example.com/rynda/api/")]
     public async Task Bad_api_address_is_explained_in_words(string address)
     {

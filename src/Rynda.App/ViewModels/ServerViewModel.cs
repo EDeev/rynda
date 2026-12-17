@@ -76,7 +76,7 @@ public sealed partial class MetricTile(string key, string label, string icon, st
 public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
 {
     static readonly ChartRange[] Periods = [ChartRange.Hour, ChartRange.Day, ChartRange.Week, ChartRange.Month];
-    public static readonly IReadOnlyList<string> PeriodNames = ["1 ч", "24 ч", "7 д", "30 д"];
+    public static IReadOnlyList<string> PeriodNames => [Tr("1 ч"), Tr("24 ч"), Tr("7 д"), Tr("30 д")];
 
     readonly ServersViewModel owner;
     CancellationTokenSource? chartsLoading;
@@ -95,13 +95,21 @@ public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
         PeriodIndex = 1;
         Charts =
         [
-            new ChartModel(ChartMetric.Cpu, "Процессор", "ChartCpu", "%", 1) { Corner = new CornerRadius(30, 30, 30, 12) },
-            new ChartModel(ChartMetric.Ram, "Память", "ChartRam", "%", 1) { Corner = new CornerRadius(30, 12, 30, 30) },
-            new ChartModel(ChartMetric.Disk, "Диск", "ChartDisk", "%", 1) { Corner = new CornerRadius(30, 30, 30, 12) },
-            new ChartModel(ChartMetric.Load, "Нагрузка", "ChartLoad", "", 2) { Corner = new CornerRadius(30, 12, 30, 30) },
+            new ChartModel(ChartMetric.Cpu, Tr("Процессор"), "ChartCpu", "%", 1) { Corner = new CornerRadius(30, 30, 30, 12) },
+            new ChartModel(ChartMetric.Ram, Tr("Память"), "ChartRam", "%", 1) { Corner = new CornerRadius(30, 12, 30, 30) },
+            new ChartModel(ChartMetric.Disk, Tr("Диск"), "ChartDisk", "%", 1) { Corner = new CornerRadius(30, 30, 30, 12) },
+            new ChartModel(ChartMetric.Load, Tr("Нагрузка"), "ChartLoad", "", 2) { Corner = new CornerRadius(30, 12, 30, 30) },
         ];
+        if (this.owner.Adding is { } adding)
+            adding.ServerRemoved += code => { if (code == ServerId && ReferenceEquals(Session.Navigator.Page, this)) Session.Navigator.Pop(); };
         Rebuild();
     }
+
+    /* Название и адрес сервера: правка, скрытие */
+    public AddViewModel? Adding => owner.Adding;
+
+    [RelayCommand]
+    void Edit() => Adding?.EditServer(ServerId, Title);
 
     public override string Title => Server?.Title ?? ServerId;
 
@@ -138,7 +146,7 @@ public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
     public bool HeroDown => HeroTone == "down";
 
     /* Подсказка под графиками, когда сервер молчит */
-    public string? DeadNote => Server is { Online: false } ? "Графики показывают последние данные до потери связи." : null;
+    public string? DeadNote => Server is { Online: false } ? Tr("Графики показывают последние данные до потери связи.") : null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Range))]
@@ -188,8 +196,8 @@ public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
         foreach (var chart in Charts) chart.Dim = Server is { Online: false };
         if (Server is not { } s) return;
 
-        HeroLine = s.Online ? "Работает " + s.UptimeText : "Нет связи";
-        HeroState = !s.Online ? s.OfflineText : s.Problem ?? "Всё в порядке";
+        HeroLine = s.Online ? Tr("Работает ") + s.UptimeText : Tr("Нет связи");
+        HeroState = !s.Online ? s.OfflineText : s.Problem ?? Tr("Всё в порядке");
         HeroTone = !s.Online ? "down" : s.Problem is not null ? "warn" : "";
         UpdateTiles(s);
     }
@@ -220,18 +228,18 @@ public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
                 case "swap":
                     Fill(t, s.Swap, s.SwapLevel, s.SwapLevel == Level.Bad ? Level.Bad : Level.None);
                     t.HasBar = true;
-                    t.Note = s.Online ? null : "нет данных";
+                    t.Note = s.Online ? null : Tr("нет данных");
                     break;
                 case "load": t.Value = s.Load1; t.Note = LoadNote(s.Cores); break;
                 case "temp": t.Value = s.Temp; t.Tone = Levels.Temp(s.Temp) == Level.Bad ? Level.Bad : Level.None; break;
-                case "uptime": t.Text = s.Online ? s.UptimeText : "—"; t.Note = s.Online ? "без перезагрузки" : "нет данных"; break;
+                case "uptime": t.Text = s.Online ? s.UptimeText : "—"; t.Note = s.Online ? Tr("без перезагрузки") : Tr("нет данных"); break;
             }
         }
     }
 
     /* «за 1 минуту · 2 ядра»: нагрузку сравнивают с числом ядер */
     static string LoadNote(int? cores) =>
-        cores is int n ? $"за 1\u00A0минуту · {n}\u00A0{ServerText.Plural(n, "ядро", "ядра", "ядер")}" : "за 1\u00A0минуту";
+        cores is int n ? Tr($"за 1\u00A0минуту · {n}\u00A0{ServerText.Plural(n, "ядро", "ядра", "ядер")}") : Tr("за 1\u00A0минуту");
 
     static void Fill(MetricTile t, double? value, Level barLevel, Level tone)
     {
@@ -243,12 +251,12 @@ public sealed partial class ServerViewModel : ScreenViewModel, IExpandingPage
 
     static MetricTile NewTile(string key, ServerCardModel s) => key switch
     {
-        "ram" => new MetricTile(key, "Память", "Memory", s.Key("ram")) { Suffix = " %", BarAccent = "ChartRam" },
-        "disk" => new MetricTile(key, "Диск", "Disk", s.Key("disk")) { Suffix = " %", BarAccent = "ChartDisk" },
-        "swap" => new MetricTile(key, "Подкачка", "Swap", s.Key("swap")) { Suffix = " %", BarAccent = "ChartLoad" },
-        "load" => new MetricTile(key, "Нагрузка", "Bolt", s.Key("load1")) { Decimals = 2, Note = "за 1 минуту" },
-        "temp" => new MetricTile(key, "Температура", "Thermometer", s.Key("temp")) { Suffix = " °C", Note = "процессор" },
-        _ => new MetricTile(key, "Работает", "Clock", s.Key("uptime")),
+        "ram" => new MetricTile(key, Tr("Память"), "Memory", s.Key("ram")) { Suffix = " %", BarAccent = "ChartRam" },
+        "disk" => new MetricTile(key, Tr("Диск"), "Disk", s.Key("disk")) { Suffix = " %", BarAccent = "ChartDisk" },
+        "swap" => new MetricTile(key, Tr("Подкачка"), "Swap", s.Key("swap")) { Suffix = " %", BarAccent = "ChartLoad" },
+        "load" => new MetricTile(key, Tr("Нагрузка"), "Bolt", s.Key("load1")) { Decimals = 2, Note = Tr("за 1 минуту") },
+        "temp" => new MetricTile(key, Tr("Температура"), "Thermometer", s.Key("temp")) { Suffix = " °C", Note = Tr("процессор") },
+        _ => new MetricTile(key, Tr("Работает"), "Clock", s.Key("uptime")),
     };
 
     /* Ряды графиков за выбранный период; нет ответа по одному — он остаётся без данных, остальные рисуются */

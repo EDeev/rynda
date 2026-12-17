@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
              xmlns:vm="using:Rynda.App.ViewModels"
              xmlns:c="using:Rynda.App.Controls"
              x:Class="Rynda.App.Views.AlertsView"
@@ -73,7 +74,7 @@
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
             <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
             <Button Grid.Column="1" Classes="flat" Command="{Binding DismissNoticeCommand}" Padding="2" VerticalAlignment="Center"
-                    AutomationProperties.Name="Скрыть">
+                    AutomationProperties.Name="{l:Tr 'Скрыть'}">
               <c:Icon Kind="Close" Size="14" />
             </Button>
           </Grid>
@@ -118,14 +119,14 @@
                       <Button Classes="flat btn sm pri press" Click="OnMute">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <c:Icon Kind="BellOff" Size="18" />
-                          <TextBlock Text="Заглушить на…" TextWrapping="NoWrap" />
+                          <TextBlock Text="{l:Tr 'Заглушить на…'}" TextWrapping="NoWrap" />
                         </StackPanel>
                       </Button>
                       <Button Classes="flat btn sm press" Command="{Binding $parent[UserControl].((vm:AlertsViewModel)DataContext).OpenServerCommand}"
                               CommandParameter="{Binding}" IsVisible="{Binding HasServer}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <c:Icon Kind="Servers" Size="18" />
-                          <TextBlock Text="Открыть сервер" TextWrapping="NoWrap" />
+                          <TextBlock Text="{l:Tr 'Открыть сервер'}" TextWrapping="NoWrap" />
                         </StackPanel>
                       </Button>
                     </StackPanel>
@@ -143,25 +144,25 @@
               <c:Icon Kind="Check" Size="56" HorizontalAlignment="Center" VerticalAlignment="Center"
                       TextElement.Foreground="{DynamicResource OnOkSoft}" />
             </Grid>
-            <TextBlock Text="Всё тихо" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center" Margin="0,16,0,0" />
+            <TextBlock Text="{l:Tr 'Всё тихо'}" FontSize="26" FontWeight="ExtraBold" LetterSpacing="-0.5" HorizontalAlignment="Center" Margin="0,16,0,0" />
             <TextBlock Text="{Binding CalmText}" Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
             <UniformGrid Columns="3" Margin="0,16,0,0">
               <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
                 <StackPanel HorizontalAlignment="Center">
                   <TextBlock Text="{Binding CalmRules}" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
-                  <TextBlock Text="правил" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="{l:Tr 'правил'}" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
               <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
                 <StackPanel HorizontalAlignment="Center">
                   <TextBlock Text="{Binding CalmTargets}" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
-                  <TextBlock Text="целей на связи" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                  <TextBlock Text="{l:Tr 'целей на связи'}" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="NoWrap" />
                 </StackPanel>
               </Border>
               <Border Classes="m" CornerRadius="22" Padding="8,10" Margin="4,0">
                 <StackPanel HorizontalAlignment="Center">
                   <TextBlock Text="0" Classes="disp" FontSize="20" HorizontalAlignment="Center" />
-                  <TextBlock Text="алертов" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="{l:Tr 'алертов'}" Classes="mute" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
             </UniformGrid>
@@ -189,7 +190,7 @@
                 <DataTemplate x:DataType="vm:SegItem"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <ToggleSwitch Grid.Column="2" Classes="tgl" IsChecked="{Binding OnlyCritical}" Content="Только критичные" />
+            <ToggleSwitch Grid.Column="2" Classes="tgl" IsChecked="{Binding OnlyCritical}" Content="{l:Tr 'Только критичные'}" />
           </Grid>
           <ItemsControl ItemsSource="{Binding HistoryDays}">
             <ItemsControl.ItemTemplate>
@@ -231,11 +232,11 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Button Classes="flat btn sm press" Content="Показать ещё" Command="{Binding MoreHistoryCommand}" IsVisible="{Binding HistoryHasMore}"
+          <Button Classes="flat btn sm press" Content="{l:Tr 'Показать ещё'}" Command="{Binding MoreHistoryCommand}" IsVisible="{Binding HistoryHasMore}"
                   HorizontalAlignment="Center" Margin="0,12,0,4" />
           <StackPanel IsVisible="{Binding HistoryIsEmpty}" HorizontalAlignment="Center" Spacing="6" Margin="0,30" MaxWidth="360">
-            <TextBlock Text="Критичных не было" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
-            <TextBlock Text="За выбранный срок ничего не было. Выключите «Только критичные», чтобы увидеть предупреждения."
+            <TextBlock Text="{l:Tr 'Критичных не было'}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'За выбранный срок ничего не было. Выключите «Только критичные», чтобы увидеть предупреждения.'}"
                        Classes="mute" TextAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>
@@ -243,12 +244,12 @@
         <!-- ===== Правила ===== -->
         <StackPanel IsVisible="{Binding IsRulesTab}">
           <TextBox Classes="txt find" Height="40" CornerRadius="20" Margin="0,10,0,0" HorizontalAlignment="Stretch"
-                   Text="{Binding RuleQuery, Mode=TwoWay}" PlaceholderText="Правило или описание" AutomationProperties.Name="Поиск правил">
+                   Text="{Binding RuleQuery, Mode=TwoWay}" PlaceholderText="{l:Tr 'Правило или описание'}" AutomationProperties.Name="{l:Tr 'Поиск правил'}">
             <TextBox.InnerLeftContent>
               <c:Icon Kind="Search" Size="18" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Mute}" />
             </TextBox.InnerLeftContent>
           </TextBox>
-          <TextBlock Text="Чаще всего срабатывали за 30 дней — сверху" Classes="cap2" Margin="4,10,4,8" />
+          <TextBlock Text="{l:Tr 'Чаще всего срабатывали за 30 дней — сверху'}" Classes="cap2" Margin="4,10,4,8" />
           <ItemsControl Classes="cols2" ItemsSource="{Binding Rules}" Margin="-3,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RuleRow">
@@ -267,7 +268,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" HorizontalAlignment="Right">
                       <TextBlock Text="{Binding Hits}" Classes="disp" FontSize="20" TextAlignment="Right" Classes.quiet="{Binding IsQuiet}" />
-                      <TextBlock Text="за 30 дней" Classes="mute" FontSize="10.5" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                      <TextBlock Text="{l:Tr 'за 30 дней'}" Classes="mute" FontSize="10.5" FontWeight="SemiBold" TextWrapping="NoWrap" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -275,8 +276,8 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel IsVisible="{Binding RulesIsEmpty}" HorizontalAlignment="Center" Margin="0,30" Spacing="6">
-            <TextBlock Text="Правил не нашлось" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
-            <TextBlock Text="Попробуйте другое слово." Classes="mute" HorizontalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'Правил не нашлось'}" FontSize="20" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'Попробуйте другое слово.'}" Classes="mute" HorizontalAlignment="Center" />
           </StackPanel>
           <Button Classes="flat btn sm press" Content="{Binding RulesMoreText}" Command="{Binding AllRulesCommand}" IsVisible="{Binding RulesHasMore}"
                   HorizontalAlignment="Center" Margin="0,12,0,4" />
@@ -285,11 +286,11 @@
         <!-- ===== Заглушки ===== -->
         <StackPanel IsVisible="{Binding IsSilencesTab}">
           <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,4">
-            <TextBlock Text="Действуют сейчас" Classes="cap2" VerticalAlignment="Center" Margin="4,0" IsVisible="{Binding !NoSilences}" />
+            <TextBlock Text="{l:Tr 'Действуют сейчас'}" Classes="cap2" VerticalAlignment="Center" Margin="4,0" IsVisible="{Binding !NoSilences}" />
             <Button Grid.Column="1" Classes="flat btn sm tn press" Command="{Binding NewSilenceCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <c:Icon Kind="Plus" Size="18" />
-                <TextBlock Text="Новая заглушка" TextWrapping="NoWrap" />
+                <TextBlock Text="{l:Tr 'Новая заглушка'}" TextWrapping="NoWrap" />
               </StackPanel>
             </Button>
           </Grid>
@@ -307,8 +308,8 @@
                       <TextBlock Text="{Binding Subtitle}" Classes="mute" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                      <Button Classes="flat btn sm press" Content="Продлить" Click="OnExtend" />
-                      <Button Classes="flat btn sm press" Content="Снять" Click="OnRemove" />
+                      <Button Classes="flat btn sm press" Content="{l:Tr 'Продлить'}" Click="OnExtend" />
+                      <Button Classes="flat btn sm press" Content="{l:Tr 'Снять'}" Click="OnRemove" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -322,8 +323,8 @@
               <c:Icon Kind="BellOff" Size="48" HorizontalAlignment="Center" VerticalAlignment="Center"
                       TextElement.Foreground="{DynamicResource OnPrimaryContainer}" />
             </Grid>
-            <TextBlock Text="Заглушек нет" FontSize="22" FontWeight="ExtraBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
-            <TextBlock Text="Можно временно отключить уведомления по серверу или правилу — например, на время работ."
+            <TextBlock Text="{l:Tr 'Заглушек нет'}" FontSize="22" FontWeight="ExtraBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
+            <TextBlock Text="{l:Tr 'Можно временно отключить уведомления по серверу или правилу — например, на время работ.'}"
                        Classes="mute" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>
@@ -335,37 +336,37 @@
       <StackPanel DataContext="{Binding Form}" x:DataType="vm:SilenceForm" Spacing="6">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <StackPanel Spacing="4">
-            <TextBlock Text="Новая заглушка" FontSize="21" FontWeight="ExtraBold" />
-            <TextBlock Text="Уведомления не придут, пока она действует. Алерты в списке останутся." Classes="sub" TextWrapping="Wrap" />
+            <TextBlock Text="{l:Tr 'Новая заглушка'}" FontSize="21" FontWeight="ExtraBold" />
+            <TextBlock Text="{l:Tr 'Уведомления не придут, пока она действует. Алерты в списке останутся.'}" Classes="sub" TextWrapping="Wrap" />
           </StackPanel>
-          <Button Grid.Column="1" Classes="flat sx press" Command="{Binding CancelCommand}" AutomationProperties.Name="Закрыть">
+          <Button Grid.Column="1" Classes="flat sx press" Command="{Binding CancelCommand}" AutomationProperties.Name="{l:Tr 'Закрыть'}">
             <c:Icon Kind="Close" Size="18" HorizontalAlignment="Center" />
           </Button>
         </Grid>
-        <TextBlock Text="Сервер" Classes="label" Margin="2,12,2,0" />
+        <TextBlock Text="{l:Tr 'Сервер'}" Classes="label" Margin="2,12,2,0" />
         <ListBox Classes="choice" ItemsSource="{Binding Servers}" SelectedIndex="{Binding ServerIndex}">
           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Text="Правило" Classes="label" Margin="2,8,2,0" />
+        <TextBlock Text="{l:Tr 'Правило'}" Classes="label" Margin="2,8,2,0" />
         <ComboBox Classes="sel" ItemsSource="{Binding Rules}" SelectedIndex="{Binding RuleIndex}">
           <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
         </ComboBox>
-        <TextBlock Text="На сколько" Classes="label" Margin="2,12,2,0" />
+        <TextBlock Text="{l:Tr 'На сколько'}" Classes="label" Margin="2,12,2,0" />
         <ListBox Classes="choice" ItemsSource="{Binding Durations}" SelectedIndex="{Binding DurationIndex}">
           <ListBox.ItemTemplate><DataTemplate x:DataType="vm:Choice"><TextBlock Text="{Binding Label}" TextWrapping="NoWrap" /></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Text="Причина" Classes="label" Margin="2,8,2,0" />
-        <TextBox Classes="txt" Text="{Binding Reason, Mode=TwoWay}" PlaceholderText="Например, обновление dorm" />
+        <TextBlock Text="{l:Tr 'Причина'}" Classes="label" Margin="2,8,2,0" />
+        <TextBox Classes="txt" Text="{Binding Reason, Mode=TwoWay}" PlaceholderText="{l:Tr 'Например, обновление сервера'}" />
         <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource Bad}" FontSize="12.5" FontWeight="SemiBold"
                    TextWrapping="Wrap" Margin="2,4,2,0" />
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,14,0,0">
           <Button Classes="flat btn pri press" Command="{Binding CreateCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <c:Icon Kind="Check" Size="18" />
-              <TextBlock Text="Создать заглушку" TextWrapping="NoWrap" />
+              <TextBlock Text="{l:Tr 'Создать заглушку'}" TextWrapping="NoWrap" />
             </StackPanel>
           </Button>
-          <Button Classes="flat btn press" Content="Отмена" Command="{Binding CancelCommand}" />
+          <Button Classes="flat btn press" Content="{l:Tr 'Отмена'}" Command="{Binding CancelCommand}" />
         </StackPanel>
       </StackPanel>
     </c:Sheet>

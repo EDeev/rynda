@@ -79,20 +79,28 @@ public sealed class ApiRyndaData : IRyndaData
     public async Task<Reply<IncidentDetailResponse>> IncidentAsync(long id, CancellationToken ct = default) =>
         Pair(await incidents.DetailAsync(id, ct));
 
-    /* Устройства своего источника не имеют: сохраняем так же, как остальное */
-    public async Task<Reply<IReadOnlyList<DeviceInfo>>> DevicesAsync(CancellationToken ct = default)
+    /* Устройства и добавленное своего источника не имеют: сохраняем так же, как остальное */
+    public Task<Reply<IReadOnlyList<DeviceInfo>>> DevicesAsync(CancellationToken ct = default) => SavedAsync("devices", api.DevicesAsync, ct);
+    public Task<Reply<WatchesResponse>> WatchesAsync(CancellationToken ct = default) => SavedAsync("watches", api.WatchesAsync, ct);
+
+    public Task<Reply<SeriesResponse>> WatchSeriesAsync(Guid id, string metric, ChartRange range, CancellationToken ct = default) =>
+        SavedAsync($"watch:{id}:{metric}:{ApiClient.Name(range)}", c => api.WatchSeriesAsync(id, metric, range, c), ct);
+
+    public IEditor? Editor => editor ??= new ApiEditor(api);
+    ApiEditor? editor;
+
+    async Task<Reply<T>> SavedAsync<T>(string key, Func<CancellationToken, Task<T>> load, CancellationToken ct) where T : class
     {
-        const string key = "devices";
         try
         {
-            var list = await api.DevicesAsync(ct);
+            var value = await load(ct);
             var at = time.GetUtcNow();
-            cache.Put(key, list, at);
-            return new(list, at);
+            cache.Put(key, value, at);
+            return new(value, at);
         }
         catch (ApiUnavailableException e)
         {
-            if (cache.Get<IReadOnlyList<DeviceInfo>>(key) is { } saved) return new(saved.Value, saved.At, DataOrigin.Cache, e.Message);
+            if (cache.Get<T>(key) is { } saved) return new(saved.Value, saved.At, DataOrigin.Cache, e.Message);
             throw;
         }
     }

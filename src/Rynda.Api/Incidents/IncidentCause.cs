@@ -2,8 +2,10 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Rynda.Api.Alerts;
 using Rynda.Api.Data;
+using Rynda.Api.Metrics;
 using Rynda.Core;
 
 namespace Rynda.Api.Incidents;
@@ -27,12 +29,11 @@ internal sealed record IncidentCause(string Key, string Title, string? Server, s
         var signal = IncidentSignal.Independent;
         var (host, port) = Endpoint(instance);
         if (host is not null && ServerCodes.IsValid(server) && alert.AlertName == "TargetDown" &&
-            job == $"node_{server}" && port == 9100)
+            job?.StartsWith("node", StringComparison.Ordinal) == true && port == 9100)
             signal = IncidentSignal.NodeExporter;
-        else if (host is not null && alert.AlertName == "BlackboxProbeFailed" && job == "blackbox_ssh" && port == 31415)
+        else if (host is not null && alert.AlertName == "BlackboxProbeFailed" && job is not null && TargetIds.IsSsh(job, instance!))
             signal = IncidentSignal.SshProbe;
-        else if (host is not null && alert.AlertName == "TargetDown" && job == "postgresql_dorm" && port == 9187 &&
-            (server is null or "dorm"))
+        else if (host is not null && alert.AlertName == "TargetDown" && job?.StartsWith("postgres", StringComparison.Ordinal) == true && port == 9187)
             signal = IncidentSignal.DirectTarget;
 
         /* Fingerprint служит для пары firing/resolved. Причину различают правило и цель
@@ -40,7 +41,8 @@ internal sealed record IncidentCause(string Key, string Title, string? Server, s
         labels.Remove("alertname");
         labels.Remove("severity");
         labels.Remove("prometheus_replica");
-        if (server is not null) labels["server"] = server;
+        /* В ключ - только настоящие метки: сервер, узнанный по раскладке Prometheus, при её недоступности пуст, и одна причина
+           распалась бы на два инцидента */
         if (service is not null) labels["service"] = service;
         var key = instance is not null || labels.ContainsKey("name") || labels.ContainsKey("unit") ||
             labels.ContainsKey("service") || labels.ContainsKey("mountpoint")
@@ -49,7 +51,7 @@ internal sealed record IncidentCause(string Key, string Title, string? Server, s
             : $"event:{alert.Id}";
 
         var title = alert.Summary ?? (alert.AlertName == "ServiceDown" && service is not null
-            ? $"Сервис {service} недоступен" : alert.AlertName);
+            ? IncidentTitle.Service(service) : alert.AlertName);
         return new IncidentCause(key, title, server, service, signal == IncidentSignal.Independent ? null : host, signal);
     }
 
@@ -62,4 +64,17 @@ internal sealed record IncidentCause(string Key, string Title, string? Server, s
 
         return (address.ToString(), uri.Port);
     }
+}
+
+/* Свои заголовки инцидентов. В базе они всегда по-русски, чтобы запись не зависела от языка того, кто спросил первым;
+   на язык читающего переводятся при ответе */
+public static partial class IncidentTitle
+{
+    public static string Service(string name) => $"Сервис {name} недоступен";   /* ru */
+    public static string Node(string? name) => $"Узел {name} недоступен";   /* ru */
+
+    public static string Here(string title) => Own().Match(title) is not { Success: true } m ? title
+        : m.Groups[1].Value is var name && title.StartsWith('С') ? Tr($"Сервис {name} недоступен") : Tr($"Узел {name} недоступен");   /* ru */
+
+    [GeneratedRegex("^(?:Сервис|Узел) (.+) недоступен$")] private static partial Regex Own();   /* ru */
 }

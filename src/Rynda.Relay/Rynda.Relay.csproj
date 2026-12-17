@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Посредник уведомлений: одна небольшая служба рядом с другими на общем сервере. Машинный код (AOT) вместо среды .NET:
+       в разы меньше памяти, один файл для установки -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>rynda-relay</AssemblyName>
+    <RootNamespace>Rynda.Relay</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Rynda.Push\Rynda.Push.csproj" />
+  </ItemGroup>
+</Project>

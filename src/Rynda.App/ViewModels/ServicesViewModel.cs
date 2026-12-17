@@ -23,10 +23,10 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
     UptimeSnapshot? snapshot;
     string? groupsSignature;
 
-    public override string Title => "Сервисы и сайты";
+    public override string Title => Tr("Сервисы и сайты");
 
     public IReadOnlyList<SegmentItem> Kinds { get; } =
-        [new("Все"), new("Сервисы"), new("Сайты"), new("С проблемами")];
+        [new(Tr("Все")), new(Tr("Сервисы")), new(Tr("Сайты")), new(Tr("С проблемами"))];
 
     /* Выбранный вид: индекс в Kinds (ListBox.SelectedIndex) */
     [ObservableProperty]
@@ -36,7 +36,7 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
     public partial string ServerCode { get; private set; } = "all";
 
     [ObservableProperty]
-    public partial string ServerLabel { get; private set; } = "Сервер: все";
+    public partial string ServerLabel { get; private set; } = Tr("Сервер: все");
 
     [ObservableProperty]
     public partial bool IsServerSheetOpen { get; set; }
@@ -60,7 +60,7 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
     [ObservableProperty]
     public partial bool HeroOff { get; private set; }
 
-    public string HeroLabel => "доступность за 30 дней";
+    public string HeroLabel => Tr("доступность за 30 дней");
 
     [ObservableProperty]
     public partial string FailuresText { get; private set; } = "";
@@ -146,20 +146,20 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
 
         var svc = all.Count(i => i.Kind == UptimeKind.Service);
         var sites = all.Count(i => i.Kind == UptimeKind.Site);
-        Subtitle = $"{svc} {UptimeText.Plural(svc, "сервис", "сервиса", "сервисов")} и {sites} " +
-                   $"{UptimeText.Plural(sites, "сайт", "сайта", "сайтов")} · " +
-                   (s.Live ? "история за 30 дней" : $"данные от {Session.TimeText(Session.UpdatedAt ?? s.At)}") +
-                   (report.Incomplete ? " · история неполная" : "");
+        Subtitle = Tr($"{svc} {UptimeText.Plural(svc, "сервис", "сервиса", "сервисов")} и {sites} " +
+                   $"{UptimeText.Plural(sites, "сайт", "сайта", "сайтов")} · ") +
+                   (s.Live ? Tr("история за 30 дней") : Tr($"данные от {Session.TimeText(Session.UpdatedAt ?? s.At)}")) +
+                   (report.Incomplete ? Tr(" · история неполная") : "");
 
         HeroValue = UptimeText.Percent(sum.Availability).Replace(" %", "");
-        HeroSub = $"по {sum.Count} {UptimeText.Plural(sum.Count, "сервису и сайту", "сервисам и сайтам", "сервисам и сайтам")}" +
-                  (report.Incomplete ? ", история неполная" + (report.MissingMinutes > 0 ? $" (нет {UptimeText.Duration(report.MissingMinutes)})" : "") : "") +
-                  (sum.NoData > 0 ? $", без данных проверки: {sum.NoData}" : "");
+        HeroSub = Tr($"по {sum.Count} {UptimeText.Plural(sum.Count, "сервису и сайту", "сервисам и сайтам", "сервисам и сайтам")}") +
+                  (report.Incomplete ? Tr(", история неполная") + (report.MissingMinutes > 0 ? Tr($" (нет {UptimeText.Duration(report.MissingMinutes)})") : "") : "") +
+                  (sum.NoData > 0 ? Tr($", без данных проверки: {sum.NoData}") : "");
         HeroBad = sum.NowDown > 0;
         HeroOff = !s.Live;
         FailuresText = sum.Failures.ToString();
         DownText = UptimeText.Duration(sum.DownMinutes);
-        ResponseText = sum.AverageResponseMs is { } ms ? $"{Math.Round(ms)} мс" : "—";
+        ResponseText = sum.AverageResponseMs is { } ms ? Tr($"{Math.Round(ms)} мс") : "—";
         NowDownText = sum.NowDown.ToString();
         NowDownHot = sum.NowDown > 0;
 
@@ -175,14 +175,14 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
             groupsSignature = signature;
             Groups = groups;
         }
-        ServerLabel = "Сервер: " + (code == "all" ? "все" : code.ToUpperInvariant());
+        ServerLabel = Tr("Сервер: ") + (code == "all" ? Tr("все") : code.ToUpperInvariant());
 
         var codes = s.Servers.Select(x => x.Id).ToList();
-        foreach (var c in all.Where(i => i.Kind == UptimeKind.Service).Select(i => i.Group).Distinct())
+        foreach (var c in all.Where(i => i.Kind == UptimeKind.Service).Select(i => i.Server).OfType<string>().Distinct())
             if (!codes.Contains(c)) codes.Add(c);
         ServerOptions =
         [
-            new("all", "Все серверы", "", code == "all"),
+            new("all", Tr("Все серверы"), "", code == "all"),
             .. codes.Select(c => new ServerOption(c, c.ToUpperInvariant(), s.Servers.FirstOrDefault(x => x.Id == c)?.Title ?? "", code == c)),
         ];
         HasData = true;
@@ -191,18 +191,18 @@ public sealed partial class ServicesViewModel(AppSession session, IRyndaData dat
     /* Подсказка столбика за день: «30 ноября» · «простой 45 мин» · «срабатываний: 2» */
     public static string DayLabel(UptimeDay d) =>
         $"{UptimeText.DayLong(d.Start)}\n" +
-        (d.DownMinutes > 0 ? "простой " + UptimeText.Duration(d.DownMinutes)
-            : d.DegradedMinutes > 0 ? "ухудшение " + UptimeText.Duration(d.DegradedMinutes)
-            : d.State == Controls.DayState.None ? "нет данных" : "без сбоев") +
-        "\n" + (d.Events > 0 ? $"срабатываний: {d.Events}" : "срабатываний нет");
+        (d.DownMinutes > 0 ? Tr("простой ") + UptimeText.Duration(d.DownMinutes)
+            : d.DegradedMinutes > 0 ? Tr("ухудшение ") + UptimeText.Duration(d.DegradedMinutes)
+            : d.State == Controls.DayState.None ? Tr("нет данных") : Tr("без сбоев")) +
+        "\n" + (d.Events > 0 ? Tr($"срабатываний: {d.Events}") : Tr("срабатываний нет"));
 
     static ServiceRow MakeRow(UptimeItem i)
     {
         var cert = i.CertDaysLeft is { } d ? (int)Math.Round(d) : (int?)null;
         return new ServiceRow(i)
         {
-            Ms = i.ResponseMs is { } ms ? $"{Math.Round(ms)} мс" : null,
-            Cert = cert is { } c ? $"{c} д" : null,
+            Ms = i.ResponseMs is { } ms ? Tr($"{Math.Round(ms)} мс") : null,
+            Cert = cert is { } c ? Tr($"{c} д") : null,
             CertBad = cert < 14,
             CertWarn = cert is >= 14 and < 30,
             Days = i.Days.Select(x => x.State).ToList(),

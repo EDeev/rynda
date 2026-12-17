@@ -4,7 +4,7 @@ using Rynda.Api.Data;
 
 namespace Rynda.Api.Auth;
 
-/* Служебные команды на dorm (rynda-api-admin …), не через сеть */
+/* Служебные команды на сервере (rynda-api-admin …), не через сеть */
 public static class AdminCommands
 {
     /* Задать (или сбросить, если забыт либо утёк) временный пароль. Пароль — первая строка ввода как есть (без обрезки
@@ -19,7 +19,7 @@ public static class AdminCommands
             password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(15)).Replace('+', 'x').Replace('/', 'y');
         if (password!.Length is < AuthEndpoints.MinPasswordLength or > AuthEndpoints.MaxPasswordLength)
         {
-            error.WriteLine($"Пароль — от {AuthEndpoints.MinPasswordLength} до {AuthEndpoints.MaxPasswordLength} знаков; не задан.");
+            error.WriteLine(Tr($"Пароль — от {AuthEndpoints.MinPasswordLength} до {AuthEndpoints.MaxPasswordLength} знаков; не задан."));
             return 2;
         }
 
@@ -36,8 +36,8 @@ public static class AdminCommands
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), ct);
         await tx.CommitAsync(ct);
 
-        output.WriteLine(generated ? $"Временный пароль: {password}" : "Временный пароль задан.");
-        output.WriteLine($"Действует сутки. Устройств вышло: {revoked}. При первом входе приложение попросит сменить его на постоянный.");
+        output.WriteLine(generated ? Tr($"Временный пароль: {password}") : Tr("Временный пароль задан."));
+        output.WriteLine(Tr($"Действует сутки. Устройств вышло: {revoked}. При первом входе приложение попросит сменить его на постоянный."));
         return 0;
     }
 }

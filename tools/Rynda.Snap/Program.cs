@@ -10,19 +10,20 @@ using Rynda.App.Services;
 using Rynda.App.ViewModels;
 using Rynda.App.Views;
 using Rynda.Client;
+using Rynda.Core;
 
 /* Снимки экрана оболочки Rynda без дисплея: для каждого раздела × тему × устройство × состояние данных рисует PNG.
      dotnet run --project tools/Rynda.Snap -- --out <папка> [--screen servers] [--theme light] [--device phone] [--state bad]
                                                [--data docs/design/karman/data] [--svc <ключ сервиса>] [--menu] [--q <запрос>] [--scroll <px>]
-                                               [--height 1400] [--width 1040] [--sid dorm] [--motion 200] [--tab now|hist|rules|sil] [--sheet] [--scale 100] [--suffix <текст>]
+                                               [--height 1400] [--width 1040] [--sid dorm] [--motion 200] [--tab now|hist|rules|sil] [--sheet] [--scale 100] [--suffix <текст>] [--lang en]
    --svc открывает карточку сервиса (для services), --menu — выбор сервера листом (services, телефон), --q — запрос поиска (sites), --scroll — прокрутить страницу вниз
    --tab — вкладка «Алертов», --sheet — открытый лист (заглушка у alerts, карточка инцидента у history), --scale — масштаб интерфейса, --suffix — добавить к имени файла
-   Разделы: servers server (с --sid <код>) services sites alerts history settings certs, а также login (экран входа) и help (справка F1).
+   Разделы: servers server (с --sid <код>) services sites alerts history settings certs, а также login (экран входа, с --tab new - пароль нового сервера) и help (справка F1).
    Темы: light dark. Устройства: phone (390×800), desktop (1040×700).
    Состояния: ok bad offline (как в макете). Без параметров — все сочетания. Данные — файлы-образцы (FixtureRyndaData). */
 static class Program
 {
-    static readonly string[] Screens = ["servers", "server", "services", "sites", "alerts", "history", "settings", "certs", "login", "help"];
+    static readonly string[] Screens = ["servers", "server", "services", "sites", "bases", "base", "alerts", "history", "settings", "certs", "login", "help"];
     static readonly string[] Themes = ["light", "dark"];
     static readonly string[] Devices = ["phone", "desktop"];
     static readonly string[] States = ["ok", "bad", "offline"];
@@ -40,6 +41,7 @@ static class Program
 
     static int Main(string[] args)
     {
+        LocalClock.Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow");   // снимки одинаковы на любой машине
         var output = Option(args, "out");
         if (output.Length == 0)
         {
@@ -138,13 +140,32 @@ static class Program
         Motion.Reduced = motion < 0;   // иначе всё сразу в конечном виде
         ValueMemory.Clear();
         App.ApplyTheme(theme == "dark" ? ThemeMode.Dark : ThemeMode.Light);
-        var fixture = new FixtureRyndaData(data, state switch { "bad" => FixtureState.Bad, "offline" => FixtureState.Offline, _ => FixtureState.Ok });
+        // --add own|empty|pick|site|port|server|link|bad|edit: сервер, который умеет добавлять, и открытый лист
+        var add = Option(args, "add");
+        var fixtureState = state switch { "bad" => FixtureState.Bad, "offline" => FixtureState.Offline, _ => FixtureState.Ok };
+        /* --lang en: экраны на английском, данные - демо, у него названия переведены */
+        var lang = Option(args, "lang");
+        if (lang.Length > 0) L.Use(lang);
+        Func<string, string?> load = lang.Length > 0 ? FixtureRyndaData.DemoFile
+            : name => Path.Combine(data, name + ".json") is var path && File.Exists(path) ? File.ReadAllText(path) : null;
+        var fixture = new FixtureRyndaData(load, fixtureState)
+        {
+            Editor = add.Length > 0 ? new SampleEditor(add == "bad") : null,
+            Watched = add.Length == 0 ? null : new WatchesResponse(add == "empty" ? [] : SampleEditor.Items, true),
+            IsEmptyInstall = add == "empty",
+        };
         var temp = Path.Combine(Path.GetTempPath(), "rynda-snap-" + Guid.NewGuid().ToString("N"));
+        if (lang.Length > 0) new SettingsStore(temp).Save(new Rynda.Client.AppSettings { Language = lang });
         using var services = App.BuildServices(new SettingsStore(temp), s =>
         {
             s.AddSingleton<IRyndaData>(fixture);
             s.AddSingleton<IAccount>(new FixtureAccount(signedIn: screen != "login"));
+            /* --screen login --tab new: введён код подключения, сервер просит придумать пароль */
+            if (screen == "login" && Option(args, "tab") == "new")
+                s.AddSingleton(sp => new LoginViewModel(sp.GetRequiredService<IAccount>(), sp.GetRequiredService<AppSession>(), new Rynda.Client.ClientOptions(),
+                    _ => Task.FromResult(new Rynda.Client.FoundServer(new Uri("https://192.168.1.5:8790/rynda/api/"), "0", "0", new PairInfo("2.0.0", true)))) { Address = "x" });
         });
+        if (screen == "login" && Option(args, "tab") == "new") services.GetRequiredService<LoginViewModel>().SubmitCommand.ExecuteAsync(null).GetAwaiter().GetResult();
         App.Services = services;
         var shell = services.GetRequiredService<ShellViewModel>();
         var session = services.GetRequiredService<AppSession>();
@@ -155,7 +176,7 @@ static class Program
             shell.Session.Navigator.Select(Section.Servers);
             shell.Session.Navigator.Push(services.GetRequiredService<CertsViewModel>());
         }
-        else if (screen != "login") shell.Session.Navigator.Select(screen == "server" ? Section.Servers : Enum.Parse<Section>(screen, ignoreCase: true));
+        else if (screen != "login") shell.Session.Navigator.Select(screen == "server" ? Section.Servers : screen == "base" ? Section.Bases : Enum.Parse<Section>(screen, ignoreCase: true));
 
         var (width, height) = device == "phone" ? (390, 800) : (1040, 700);
         if (device != "phone" && int.TryParse(Option(args, "width"), out var wide) && wide > 0) width = wide;
@@ -179,6 +200,12 @@ static class Program
             else if (menu && device == "phone") list.IsServerSheetOpen = true;
         }
         else if (shell.Page is SitesViewModel sites && query.Length > 0) sites.Query = query;
+        if (screen == "base")
+        {
+            var list2 = services.GetRequiredService<BasesViewModel>();
+            list2.Open(list2.Rows[0]);
+            if (shell.Page is ScreenViewModel opened2) opened2.ReloadAsync().GetAwaiter().GetResult();
+        }
         if (screen == "server")
         {
             // Экран сервера открывается нажатием на карточку: открываем так же, из списка
@@ -210,6 +237,7 @@ static class Program
             }
         }
         OpenExtras(services, screen, extra).GetAwaiter().GetResult();
+        if (add is not ("" or "own" or "empty")) SampleEditor.Show(services.GetRequiredService<AddViewModel>(), add);
         // --menu на компьютере: открыть меню выбора сервера у чипа («Сервисы», «История»)
         if (menu && device != "phone" && window.GetVisualDescendants().OfType<Avalonia.Controls.Button>().FirstOrDefault(b => b.Name == "ServerChip") is { } chip)
         {

@@ -10,17 +10,19 @@ public abstract record Target(string Id, string Title)
     public bool Healthy => Problems.Count == 0;
 }
 
-/* Сервер парка: имя — метка server в Prometheus (spb, ams, prg, dorm, msk). Показатели — проценты (CPU, память, диск
+/* Сервер: имя — метка server в Prometheus. Показатели — проценты (CPU, память, диск
    корня, swap), нагрузка за минуту, температура (°C), время загрузки. null — Prometheus этот показатель не прислал
    (у swap и температуры это штатно: нет файла подкачки, нет датчика). NoData — сервер известен, но в мониторинге его нет
    совсем (цель убрали, Prometheus только перезапустился) — это не «всё хорошо», а повод проверить. NeedsTitle — сервер
    появился в мониторинге сам и добавлен в список автоматически: названия ещё нет (показывается имя). NotListed — сервер
    есть в мониторинге, но в список (а значит, и в правку) не попал — почему, словами; о нём нужно сказать, а не молчать.
-   Cores — число ядер процессора: с ним сравнивают нагрузку (Load1) */
+   Cores — число ядер процессора: с ним сравнивают нагрузку (Load1). Waiting — сервер добавили только что, первых
+   данных ещё нет: это не сбой */
 public sealed record ServerStatus(
     string Id, string Title, bool Online,
     double? Cpu, double? Ram, double? Disk, double? Swap, double? Load1, double? TempC, DateTimeOffset? BootTime,
-    bool NoData = false, bool HasTempSensor = false, bool NeedsTitle = false, string? NotListed = null, int? Cores = null)
+    bool NoData = false, bool HasTempSensor = false, bool NeedsTitle = false, string? NotListed = null, int? Cores = null,
+    bool Waiting = false)
     : Target(Id, Title)
 {
     public override IReadOnlyList<string> Problems => Thresholds.ForServer(this);
@@ -32,8 +34,31 @@ public sealed record ServerStatus(
    API (подставляется в PromQL только после неё — инъекции не будет) и клиентов (у кода не по формату графиков нет) */
 public static class ServerCodes
 {
+    public const int MaxLength = 64;
+
+    /* Точка допустима внутри (192.168.1.10, web.example.org), но не с краю и не две подряд: код попадает в имена файлов */
     public static bool IsValid(string? code) =>
-        code is { Length: >= 1 and <= 32 } && code.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-');
+        code is { Length: >= 1 and <= MaxLength } && code.All(c => IsPlain(c) || c == '.')
+        && code[0] != '.' && code[^1] != '.' && !code.Contains("..", StringComparison.Ordinal);
+
+    static bool IsPlain(char c) => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-';
+
+    /* Код из адреса или имени узла: "Web-1.example.org:9100" - web-1.example.org. null - не получился */
+    public static string? From(string raw)
+    {
+        var host = raw.Trim().ToLowerInvariant();
+        var scheme = host.IndexOf("://", StringComparison.Ordinal);
+        if (scheme >= 0) host = host[(scheme + 3)..];
+        host = host.Split('/')[0];
+        if (host.StartsWith('[')) host = host[1..].Split(']')[0];
+        else if (host.Count(c => c == ':') == 1) host = host.Split(':')[0];
+        var code = string.Concat(host.Select(c => IsPlain(c) || c == '.' ? c : '-')).Trim('.', '-');
+        /* Не влезает - конец заменяется отпечатком: у двух длинных имён с одним началом коды останутся разными */
+        if (code.Length > MaxLength)
+            code = code[..(MaxLength - 9)].TrimEnd('.', '-') + "-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(code)))[..8];
+        return IsValid(code) ? code : null;
+    }
 }
 
 /* Сервис — цель Prometheus или проверка SSH: отвечает ли. Адрес цели (IP:порт) наружу не отдаётся — в интерфейсе он не
@@ -42,7 +67,7 @@ public sealed record ServiceStatus(string Id, string Title, string Job, string? 
     : Target(Id, Title)
 {
     /* Up = null — проверки нет (упал экспортёр проверок): это не «всё хорошо» */
-    public override IReadOnlyList<string> Problems => Up switch { true => [], false => ["не отвечает"], null => ["нет данных проверки"] };
+    public override IReadOnlyList<string> Problems => Up switch { true => [], false => [Tr("не отвечает")], null => [Tr("нет данных проверки")] };
 }
 
 /* Сайт — проверка blackbox: открывается ли (null — проверки нет: упал сам экспортёр), за сколько, когда кончается
@@ -70,35 +95,36 @@ public static class Thresholds
     {
         var missing = new List<string>();
         if (s.Cpu is null) missing.Add("CPU");
-        if (s.Ram is null) missing.Add("память");
-        if (s.Disk is null) missing.Add("диск");
+        if (s.Ram is null) missing.Add(Tr("память"));
+        if (s.Disk is null) missing.Add(Tr("диск"));
         /* Если датчик известен, отсутствие температуры может означать сбой мониторинга. */
-        if (s.HasTempSensor && s.TempC is null) missing.Add("температура");
+        if (s.HasTempSensor && s.TempC is null) missing.Add(Tr("температура"));
         return missing;
     }
 
     public static IReadOnlyList<string> ForServer(ServerStatus s)
     {
-        if (s.NoData) return ["нет данных мониторинга"];
-        if (!s.Online) return ["не отвечает"];
+        if (s.Waiting) return [];   // только что добавили, первых данных ещё нет
+        if (s.NoData) return [Tr("нет данных мониторинга")];
+        if (!s.Online) return [Tr("не отвечает")];
         var p = new List<string>();
         /* Не пришёл обязательный показатель — тоже проблема: иначе сломанный запрос выглядел бы как «всё хорошо» */
         var missing = MissingServerMetrics(s);
-        if (missing.Count > 0) p.Add("нет данных: " + string.Join(", ", missing));
-        if (s.Disk >= Disk) p.Add($"диск {s.Disk:0}%");
-        if (s.Ram >= Ram) p.Add($"память {s.Ram:0}%");
+        if (missing.Count > 0) p.Add(Tr("нет данных: ") + string.Join(", ", missing));
+        if (s.Disk >= Disk) p.Add(Tr($"диск {s.Disk:0}%"));
+        if (s.Ram >= Ram) p.Add(Tr($"память {s.Ram:0}%"));
         if (s.Swap >= Swap) p.Add($"swap {s.Swap:0}%");
-        if (s.TempC >= TempC) p.Add($"температура {s.TempC:0}°C");
+        if (s.TempC >= TempC) p.Add(Tr($"температура {s.TempC:0}°C"));
         return p;
     }
 
     public static IReadOnlyList<string> ForSite(SiteStatus s, DateTimeOffset now)
     {
         var p = new List<string>();
-        if (s.Up is null) p.Add("нет данных проверки");
-        else if (s.Up == false) p.Add("не открывается");
+        if (s.Up is null) p.Add(Tr("нет данных проверки"));
+        else if (s.Up == false) p.Add(Tr("не открывается"));
         if (s.CertExpiresAt is { } e && SiteStatus.CertWarning(e, now) && s.CertDaysLeft(now) is { } d)
-            p.Add(d <= 0 ? "сертификат истёк" : $"сертификат кончится через {Math.Max(1, (int)Math.Floor(d))} дн.");
+            p.Add(d <= 0 ? Tr("сертификат истёк") : Tr($"сертификат кончится через {Math.Max(1, (int)Math.Floor(d))} дн."));
         return p;
     }
 }

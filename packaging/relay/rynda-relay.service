@@ -1,0 +1,45 @@
+[Unit]
+Description=Rynda: посредник уведомлений на телефон
+Documentation=https://github.com/EDeev/rynda
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=rynda-relay
+Group=rynda-relay
+StateDirectory=rynda-relay
+StateDirectoryMode=0700
+EnvironmentFile=/etc/rynda-relay/relay.env
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8795 Firebase__ServiceAccountFile=/etc/rynda-relay/firebase.json
+Environment=Logging__LogLevel__Default=Warning DOTNET_GCHeapHardLimit=0x4000000
+# Без своей папки .NET следил бы за настройками во всём корне диска
+WorkingDirectory=/var/lib/rynda-relay
+Environment=DOTNET_hostBuilder__reloadConfigOnChange=false
+ExecStart=/usr/local/bin/rynda-relay
+Restart=on-failure
+RestartSec=5
+MemoryMax=120M
+TasksMax=64
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

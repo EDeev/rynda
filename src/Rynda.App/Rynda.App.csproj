@@ -5,8 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <!-- Демо-режим: снимок данных итогового макета, внутри приложения (FixtureRyndaData.Demo) -->
-    <EmbeddedResource Include="..\..\docs\design\karman\data\*.json" LogicalName="demo/%(Filename).json" Visible="false" />
+    <!-- Демо-режим: вымышленные серверы и сайты, внутри приложения (FixtureRyndaData.Demo) -->
+    <EmbeddedResource Include="Demo\*.json" LogicalName="demo/%(Filename).json" Visible="false" />
+    <InternalsVisibleTo Include="Rynda.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -22,5 +23,9 @@
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
     <ProjectReference Include="..\Rynda.Client\Rynda.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Tr("...") - текст для человека: по-русски или по словарю Rynda.Core/Lang/en.json -->
+    <Using Include="Rynda.Core.L" Static="true" />
   </ItemGroup>
 </Project>

@@ -17,13 +17,13 @@ static class AndroidAlerts
     {
         var manager = (NotificationManager)context.GetSystemService(Context.NotificationService)!;
         manager.CreateNotificationChannels([
-            new NotificationChannel(AlertChannel, "Алерты", NotificationImportance.High),
-            new NotificationChannel(SilentChannel, "Тихие алерты", NotificationImportance.Low)
+            new NotificationChannel(AlertChannel, Tr("Алерты"), NotificationImportance.High),
+            new NotificationChannel(SilentChannel, Tr("Тихие алерты"), NotificationImportance.Low)
         ]);
         return manager;
     }
 
-    public static void Show(Context context, Uri api, long id, string title, string body, bool silent)
+    public static void Show(Context context, Uri api, long id, string title, string body, bool silent, bool leads = true)
     {
         if (id <= 0) return;
         var manager = CreateChannels(context);
@@ -40,7 +40,7 @@ static class AndroidAlerts
             using var open = new Intent(context, typeof(MainActivity));
             // Данные Intent входят в идентичность PendingIntent. У каждого уведомления своя цель.
             using var route = global::Android.Net.Uri.Parse(IncidentNotificationRoute.Create(api, id));
-            open.SetData(route);
+            if (leads) open.SetData(route);   // пробное уведомление просто открывает приложение
             open.SetFlags(ActivityFlags.ClearTop | ActivityFlags.SingleTop);
             using var click = PendingIntent.GetActivity(context, 0, open, PendingIntentFlags.Immutable);
             using var notification = new Notification.Builder(context, channel)
@@ -69,7 +69,7 @@ static class AndroidAlerts
         catch (Java.Lang.Exception)
         {
             // Нет сервисов Google или Firebase не настроен: остаются уведомления при открытом приложении.
-            completed.TrySetException(new InvalidOperationException("Сервисы Google недоступны — фоновые уведомления отключены"));
+            completed.TrySetException(new InvalidOperationException(Tr("Сервисы Google недоступны — фоновые уведомления отключены")));
         }
         return completed.Task;
     }
@@ -79,15 +79,15 @@ static class AndroidAlerts
         public void OnComplete(global::Android.Gms.Tasks.Task task)
         {
             if (task.IsSuccessful) completed.TrySetResult(task.Result?.ToString());
-            else completed.TrySetException(new InvalidOperationException("Не удалось получить токен уведомлений Firebase"));
+            else completed.TrySetException(new InvalidOperationException(Tr("Не удалось получить токен уведомлений Firebase")));
         }
     }
 
-    public static async Task RegisterAsync(ClientOptions options, ITokenStore tokens, string token, CancellationToken cancellationToken)
+    public static async Task RegisterAsync(Context context, ClientOptions options, ITokenStore tokens, string token, CancellationToken cancellationToken)
     {
         if (tokens.Get() is null) return;
         using var http = ApiClient.CreateHttp(options, client: "android");
-        await new ApiClient(http, tokens).SetPushAsync(new PushRegistrationRequest(token), cancellationToken);
+        await new ApiClient(http, tokens).SetPushAsync(new PushRegistrationRequest(token, Key: Convert.ToBase64String(AndroidTokenStore.PushKey(context, options.ApiBase))), cancellationToken);
     }
 
     public static void LogFailure(string operation) => global::Android.Util.Log.Warn("Rynda", operation);

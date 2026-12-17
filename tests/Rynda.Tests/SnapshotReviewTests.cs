@@ -306,6 +306,30 @@ public sealed class SnapshotReviewTests : IDisposable
         Assert.False(session.IsRefreshing);
     }
 
+    /* Сменили язык: экраны новые, а открытый снимок тот же; закрыли его - дальше прежнее демо */
+    [Fact]
+    public async Task Language_change_keeps_the_open_snapshot()
+    {
+        var (_, before) = NewSession(null);
+        before.EnterDemo();
+        before.OpenSnapshot(Read(await Make()));
+        var asked = 0;
+        before.LanguageChanged += (_, _) => asked++;
+        Assert.True(before.UseLanguage("en"));
+        Assert.Equal(1, asked);
+
+        var (_, after) = NewSession(null);
+        after.Continue(before);
+        Assert.True(after.IsSnapshot);
+        Assert.Equal(before.SnapshotTitle, after.SnapshotTitle);
+        after.CloseSnapshot();
+        Assert.True(after.IsDemo);
+
+        var (_, third) = NewSession(null);
+        third.Continue(after);
+        Assert.False(third.IsSnapshot);
+    }
+
     [Fact]
     public async Task Sign_in_loss_during_a_save_goes_to_the_session()
     {

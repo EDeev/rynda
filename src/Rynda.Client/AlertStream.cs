@@ -15,11 +15,7 @@ public sealed class AlertStream(ClientOptions options, ITokenStore tokens)
             .WithUrl(new Uri(options.ApiBase, "hub"), connection =>
             {
                 connection.AccessTokenProvider = () => Task.FromResult(tokens.Get());
-                connection.HttpMessageHandlerFactory = _ => new SocketsHttpHandler
-                {
-                    AllowAutoRedirect = false,
-                    PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-                };
+                connection.HttpMessageHandlerFactory = _ => ApiClient.Handler(options.Pin);
             })
             .WithAutomaticReconnect()
             .Build();

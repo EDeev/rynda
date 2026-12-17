@@ -1,0 +1,103 @@
+# Rynda alert rules for Prometheus. Connect them in prometheus.yml: rule_files: ["/etc/prometheus/rynda-rules.yml"]
+# The app shows description and threshold in the list of rules, summary comes in the notification.
+groups:
+  - name: rynda
+    rules:
+      - alert: TargetDown
+        # Rynda itself checks sites, ports and databases: if it is down, there is one RyndaDown alert instead of one per entry
+        expr: up{job!~"rynda_(site|port|database)"} == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.instance }} is not responding ({{ $labels.job }})"
+          description: "A service on the server or the whole server is not responding"
+          threshold: "5 minutes without an answer"
+      - alert: RyndaDown
+        expr: max(up{job=~"rynda_(site|port|database)"}) == 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Rynda does not respond to Prometheus: sites, ports and databases are not being checked"
+          description: "The Rynda service is stopped, or Prometheus cannot connect to it"
+          threshold: "5 minutes without an answer"
+      - alert: SiteDown
+        # up == 0 while Rynda is alive: the check of this entry ran out of time, there is no answer at all. Same for ports and databases
+        expr: probe_success{job="rynda_site"} == 0 or (up{job="rynda_site"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "The site does not open: {{ $labels.instance }}"
+          description: "The site does not open, answers with a wrong code, or the expected word is gone from the page"
+          threshold: "2 minutes"
+      - alert: PortDown
+        expr: probe_success{job="rynda_port"} == 0 or (up{job="rynda_port"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "The port is not responding: {{ $labels.instance }}"
+          description: "Nothing listens at this address, or the port is closed"
+          threshold: "2 minutes"
+      - alert: DatabaseDown
+        expr: probe_success{job="rynda_database"} == 0 or (up{job="rynda_database"} == 0 and on() max(up{job=~"rynda_(site|port|database)"}) == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "The database is not responding: {{ $labels.instance }}"
+          description: "Rynda cannot connect to the database: it is stopped, all connections are in use, or the password has changed"
+          threshold: "2 minutes"
+      - alert: DatabaseConnectionsHigh
+        expr: rynda_database_connections / rynda_database_connections_max >= rynda_database_connections_warn_ratio
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Database {{ $labels.instance }}: {{ $value | humanizePercentage }} of connections in use"
+          description: "Soon the database will stop accepting new connections. The threshold is set on the database itself"
+          threshold: "80 %, each database has its own"
+      - alert: DatabaseReplicaLag
+        expr: rynda_database_replication_lag_seconds > 300 unless rynda_database_replication_running == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Replica {{ $labels.instance }} is {{ $value | humanizeDuration }} behind"
+          description: "The replica cannot keep up with the main database"
+          threshold: "5 minutes"
+      - alert: DatabaseReplicaStopped
+        expr: rynda_database_replication_running == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Replica {{ $labels.instance }} gets no changes from the main database"
+          description: "Replication stopped with an error, or there is no connection to the main database: the data in the replica is getting old"
+          threshold: "5 minutes"
+      - alert: SiteSlow
+        expr: probe_duration_seconds{job="rynda_site"} > 6
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Site {{ $labels.instance }} answers in {{ $value | printf \"%.1f\" }} s"
+          description: "The site opens, but slowly"
+          threshold: "6 seconds"
+      - alert: CertificateExpiring
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 10
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Certificate {{ $labels.instance }} expires in {{ $value | printf \"%.0f\" }} d"
+          description: "If the certificate is not renewed, browsers will stop opening the site"
+          threshold: "10 days"
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs",mountpoint!~"/boot.*|/run.*|/snap.*"} / node_filesystem_size_bytes < 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.instance }} is running out of space: {{ $labels.mountpoint }}, {{ $value | humanizePercentage }} free"
+          description: "Less than a tenth of the disk is free"
+          threshold: "10 %"
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.08
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.instance }} is running out of memory, {{ $value | humanizePercentage }} free"
+          description: "The system may start closing programs"
+          threshold: "8 %"

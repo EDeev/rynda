@@ -16,6 +16,8 @@ public static class AuthEndpoints
     {
         var auth = api.MapGroup("/auth");
         auth.MapPost("/login", Login).AllowAnonymous();
+        auth.MapPost("/pair/check", PairCheck).AllowAnonymous();
+        auth.MapPost("/pair", Pair).AllowAnonymous();
         auth.MapPost("/logout", Logout).RequireAuthorization(Policies.Device);
         auth.MapPost("/password", ChangePassword).RequireAuthorization(Policies.Device);
         auth.MapGet("/devices", Devices);                 // политика по умолчанию: пароль уже постоянный
@@ -28,27 +30,23 @@ public static class AuthEndpoints
     /* Управляющие символы (в том числе \0 — PostgreSQL его в тексте не принимает) — сразу 400, а не ошибка базы */
     static bool Clean(string s) => !s.Any(char.IsControl);
 
-    static IResult TooMany(TimeSpan wait) => Problems.Of(429, "too_many_attempts", "Слишком много попыток",
-        $"Пароль вводили неверно слишком часто — вход закрыт примерно на {Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes))} мин.",
+    static IResult TooMany(TimeSpan wait, bool code = false) => Problems.Of(429, "too_many_attempts", Tr("Слишком много попыток"),
+        code ? Tr($"Код вводили неверно слишком часто — вход закрыт примерно на {Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes))} мин.")
+            : Tr($"Пароль вводили неверно слишком часто — вход закрыт примерно на {Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes))} мин."),
         http => http.Response.Headers.RetryAfter = ((int)Math.Ceiling(wait.TotalSeconds)).ToString());
 
-    static IResult NotSet() => Problems.Of(503, "password_not_set", "Пароль ещё не задан",
-        "На dorm задайте временный пароль: rynda-api-admin set-temporary-password — и войдите с ним.");
+    static IResult NotSet() => Problems.Of(503, "password_not_set", Tr("Пароль ещё не задан"),
+        Tr("На сервере выполните sudo rynda-setup code и введите полученный код вместо адреса."));
 
     static IResult WrongPassword() =>
-        Problems.Of(401, "wrong_password", "Неверный пароль", "Пароль не подошёл — проверьте раскладку и попробуйте ещё раз.");
+        Problems.Of(401, "wrong_password", Tr("Неверный пароль"), Tr("Пароль не подошёл — проверьте раскладку и попробуйте ещё раз."));
 
     static async Task<IResult> Login(LoginRequest req, RyndaDb db, PasswordStore store, PasswordHasher hasher,
         LoginThrottle throttle, TimeProvider time, CancellationToken ct)
     {
-        var name = req.DeviceName?.Trim();
-        var platform = req.Platform?.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(req.Password) || req.Password.Length > MaxPasswordLength)
-            return Problems.BadRequest("Нужен пароль.");
-        if (string.IsNullOrEmpty(name) || name.Length > 100 || !Clean(name))
-            return Problems.BadRequest("Нужно название устройства (до 100 знаков) — по нему устройство узнаётся в списке.");
-        if (string.IsNullOrEmpty(platform) || platform.Length > 30 || !Clean(platform))
-            return Problems.BadRequest("Нужна платформа устройства (android, linux, windows, web, cli…).");
+            return Problems.BadRequest(Tr("Нужен пароль."));
+        if (BadDevice(req.DeviceName, req.Platform, out var name, out var platform) is { } bad) return bad;
 
         var stored = await store.GetAsync(ct);
         if (stored is null) return NotSet();
@@ -62,33 +60,101 @@ public static class AuthEndpoints
             return WrongPassword();
         }
         if (stored.Expired(time.GetUtcNow()))
-            return Problems.Of(401, "temporary_password_expired", "Временный пароль истёк",
-                "Временный пароль действует сутки. На dorm задайте новый: rynda-api-admin set-temporary-password.");
+            return Problems.Of(401, "temporary_password_expired", Tr("Временный пароль истёк"),
+                Tr("Временный пароль действует сутки. На сервере задайте новый: sudo rynda-setup password."));
 
-        var token = DeviceTokens.New();
         var now = time.GetUtcNow();
-        var device = new Device
-        {
-            Id = Guid.NewGuid(), Name = name, Platform = platform, TokenHash = DeviceTokens.Hash(token), InstallationId = req.InstallationId,
-            CreatedAt = now, LastSeenAt = now,
-        };
+        var (device, token) = NewDevice(name, platform, req.InstallationId, now);
         await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
             /* Пароль могли сменить, пока шла проверка: под блокировкой строки пароля убеждаемся, что он тот же — иначе
                вход старым паролем выдал бы токен уже после смены, и этот токен пережил бы отзыв всех устройств */
             var locked = await store.GetLockedAsync(forUpdate: false, ct);
             if (locked?.Hash != stored.Hash) return WrongPassword();
-            /* Повторный вход той же установки приложения (стёрлось хранилище токена) заменяет прежнюю запись: в списке не
-               копятся одинаковые «телефоны» с живыми, но потерянными токенами. Сравнение — по идентификатору установки,
-               а не по названию: два ноутбука «Ubuntu» друг друга не выкидывают */
-            if (req.InstallationId is { } installation)
-                await db.Devices.Where(d => d.InstallationId == installation && d.RevokedAt == null)
-                    .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), ct);
-            db.Devices.Add(device);
-            await db.SaveChangesAsync(ct);
+            await AddDeviceAsync(db, device, now, ct);
             await tx.CommitAsync(ct);
         }
         return Results.Ok(new LoginResponse(token, device.Id, stored.Temporary));
+    }
+
+    static IResult? BadDevice(string? typedName, string? typedPlatform, out string name, out string platform)
+    {
+        (name, platform) = (typedName?.Trim() ?? "", typedPlatform?.Trim().ToLowerInvariant() ?? "");
+        if (name.Length is 0 or > 100 || !Clean(name))
+            return Problems.BadRequest(Tr("Нужно название устройства (до 100 знаков) — по нему устройство узнаётся в списке."));
+        return platform.Length is 0 or > 30 || !Clean(platform) ? Problems.BadRequest(Tr("Нужна платформа устройства (android, linux, windows, web, cli…).")) : null;
+    }
+
+    static (Device Device, string Token) NewDevice(string name, string platform, Guid? installation, DateTimeOffset now)
+    {
+        var token = DeviceTokens.New();
+        return (new Device
+        {
+            Id = Guid.NewGuid(), Name = name, Platform = platform, TokenHash = DeviceTokens.Hash(token), InstallationId = installation,
+            CreatedAt = now, LastSeenAt = now,
+        }, token);
+    }
+
+    /* Повторный вход той же установки приложения (стёрлось хранилище токена) заменяет прежнюю запись: в списке не
+       копятся одинаковые «телефоны» с живыми, но потерянными токенами. Сравнение — по идентификатору установки,
+       а не по названию: два ноутбука «Ubuntu» друг друга не выкидывают */
+    static async Task AddDeviceAsync(RyndaDb db, Device device, DateTimeOffset now, CancellationToken ct)
+    {
+        if (device.InstallationId is { } installation)
+            await db.Devices.Where(d => d.InstallationId == installation && d.RevokedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), ct);
+        db.Devices.Add(device);
+        await db.SaveChangesAsync(ct);
+    }
+
+    // ---------- подключение по коду ----------
+
+    static IResult WrongCode() => Problems.Of(401, "wrong_code", Tr("Код не подошёл"),
+        Tr("Код действует 15 минут и один раз. Новый покажет команда на сервере: sudo rynda-setup code."));
+
+    /* Код верный - вернётся он; иначе - готовый отказ. Счётчик неудач свой: перебор кода не закрывает вход по паролю */
+    static async Task<(StoredCode? Code, IResult? Refusal)> VerifyCodeAsync(string? typed, PairingCodes codes, PasswordHasher hasher, LoginThrottle throttle, CancellationToken ct)
+    {
+        if (await codes.GetAsync(ct) is not { } stored) return (null, WrongCode());
+        using var attempt = throttle.TryBegin(LoginThrottle.Pairing, stored.CreatedAt, out var wait);
+        if (attempt is null) return (null, TooMany(wait, code: true));
+        if (ConnectCode.Clean(typed) is { Length: ConnectCode.CodeLength } code && await hasher.VerifyAsync(code, stored.Hash, ct)) return (stored, null);
+        attempt.Failed();
+        await Task.Delay(throttle.Options.FailureDelayMs, ct);
+        return (null, WrongCode());
+    }
+
+    static async Task<IResult> PairCheck(PairCheckRequest req, PairingCodes codes, PasswordStore store, PasswordHasher hasher, LoginThrottle throttle, CancellationToken ct)
+    {
+        var (_, refusal) = await VerifyCodeAsync(req.Code, codes, hasher, throttle, ct);
+        return refusal ?? Results.Ok(new PairInfo(AppInfo.Version, await store.GetAsync(ct) is not { Temporary: false }));
+    }
+
+    /* Вход по коду. Постоянного пароля ещё нет - его придумывают здесь же; есть - код заменяет его, пароль не спрашивается */
+    static async Task<IResult> Pair(PairRequest req, RyndaDb db, PairingCodes codes, PasswordStore store, PasswordHasher hasher,
+        LoginThrottle throttle, TimeProvider time, CancellationToken ct)
+    {
+        if (BadDevice(req.DeviceName, req.Platform, out var name, out var platform) is { } bad) return bad;
+        var (code, refusal) = await VerifyCodeAsync(req.Code, codes, hasher, throttle, ct);
+        if (code is null) return refusal!;
+        var first = await store.GetAsync(ct) is not { Temporary: false };
+        if (first && req.Password is not { Length: >= MinPasswordLength and <= MaxPasswordLength })
+            return Problems.Of(400, "weak_password", Tr("Слишком короткий пароль"), Tr($"Пароль — от {MinPasswordLength} до {MaxPasswordLength} знаков."));
+        var hash = first ? await hasher.HashAsync(req.Password!, ct) : null;
+
+        var now = time.GetUtcNow();
+        var (device, token) = NewDevice(name, platform, req.InstallationId, now);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        if (!await codes.UseAsync(code, ct)) return WrongCode();
+        if (hash is not null)
+        {
+            if (await store.GetLockedAsync(forUpdate: true, ct) is { Temporary: false }) return WrongCode();   // пароль успели задать с другого устройства
+            await store.SetAsync(hash, temporary: false, ct);
+            await db.Devices.Where(d => d.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, now), ct);
+        }
+        await AddDeviceAsync(db, device, now, ct);
+        await tx.CommitAsync(ct);
+        return Results.Ok(new LoginResponse(token, device.Id, false));
     }
 
     static async Task<IResult> Logout(ClaimsPrincipal user, RyndaDb db, TimeProvider time, CancellationToken ct)
@@ -107,12 +173,12 @@ public static class AuthEndpoints
         PasswordHasher hasher, LoginThrottle throttle, TimeProvider time, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(req.Current) || req.Current.Length > MaxPasswordLength)
-            return Problems.BadRequest("Нужен текущий пароль.");
+            return Problems.BadRequest(Tr("Нужен текущий пароль."));
         if (string.IsNullOrEmpty(req.New) || req.New.Length < MinPasswordLength || req.New.Length > MaxPasswordLength)
-            return Problems.Of(400, "weak_password", "Слишком короткий пароль",
-                $"Новый пароль — от {MinPasswordLength} до {MaxPasswordLength} знаков.");
+            return Problems.Of(400, "weak_password", Tr("Слишком короткий пароль"),
+                Tr($"Новый пароль — от {MinPasswordLength} до {MaxPasswordLength} знаков."));
         if (req.New == req.Current)
-            return Problems.Of(400, "same_password", "Пароль не изменился", "Новый пароль должен отличаться от текущего.");
+            return Problems.Of(400, "same_password", Tr("Пароль не изменился"), Tr("Новый пароль должен отличаться от текущего."));
 
         var me = DeviceId(user);
         var current = await store.GetAsync(ct);
@@ -131,12 +197,12 @@ public static class AuthEndpoints
             await tx.RollbackAsync(ct);
             attempt.Failed();
             await Task.Delay(throttle.Options.FailureDelayMs, ct);
-            return Problems.Of(403, "wrong_password", "Неверный текущий пароль", "Текущий пароль не подошёл — пароль не изменён.");
+            return Problems.Of(403, "wrong_password", Tr("Неверный текущий пароль"), Tr("Текущий пароль не подошёл — пароль не изменён."));
         }
         /* Истёкший временный пароль не сменить и с уже выданного токена — иначе срок действия ничего бы не значил */
         if (stored.Expired(time.GetUtcNow()))
-            return Problems.Of(401, "temporary_password_expired", "Временный пароль истёк",
-                "Временный пароль действует сутки. На dorm задайте новый: rynda-api-admin set-temporary-password.");
+            return Problems.Of(401, "temporary_password_expired", Tr("Временный пароль истёк"),
+                Tr("Временный пароль действует сутки. На сервере задайте новый: sudo rynda-setup password."));
         await store.SetAsync(newHash, temporary: false, ct);
         await db.Devices.Where(d => d.Id != me && d.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, time.GetUtcNow()), ct);
@@ -158,7 +224,7 @@ public static class AuthEndpoints
         var n = await db.Devices.Where(d => d.Id == id && d.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.RevokedAt, time.GetUtcNow()), ct);
         return n == 0
-            ? Problems.Of(404, "device_not_found", "Устройство не найдено", "Такого устройства нет или оно уже отозвано.")
+            ? Problems.Of(404, "device_not_found", Tr("Устройство не найдено"), Tr("Такого устройства нет или оно уже отозвано."))
             : Results.NoContent();
     }
 

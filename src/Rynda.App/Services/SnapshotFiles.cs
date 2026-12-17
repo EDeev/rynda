@@ -23,10 +23,14 @@ public static class SnapshotFiles
         Part(ct => data.AlertHistoryAsync(SnapshotCollector.HistoryDays, ct)),
         Part(ct => data.AlertRulesAsync(ct)),
         Part(ct => data.IncidentsAsync(null, ct)),
-        async (server, metric, range, ct) => (await data.SeriesAsync(server, metric, range, ct)).Data);
+        async (server, metric, range, ct) => (await data.SeriesAsync(server, metric, range, ct)).Data)
+    {
+        Watches = Part(ct => data.WatchesAsync(ct)),
+        WatchSeries = async (id, metric, range, ct) => (await data.WatchSeriesAsync(id, metric, range, ct)).Data,
+    };
 
     /* Собрать данные и записать архив в поток. section — «servers»…«settings», server — открытый сервер или null */
-    /* Возвращает перечень того, что не вошло в снимок («история инцидентов, графики dorm»), или пустую строку */
+    /* Возвращает перечень того, что не вошло в снимок («история инцидентов, графики web»), или пустую строку */
     public static async Task<string> SaveAsync(IRyndaData data, Stream output, string section, string? server, ChartRange range,
         TimeProvider? time = null, CancellationToken ct = default)
     {

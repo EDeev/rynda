@@ -51,8 +51,9 @@ static class DesktopAlerts
                 window.Activate();
                 _ = view.Incidents.OpenFromNotificationAsync(eventId);
             }));
-            await Task.WhenAll(history, new AlertStream(options, tokens).ListenAsync(async message =>
+            await Task.WhenAll(history, new AlertStream(options, tokens).ListenAsync(async received =>
             {
+                var message = received.Here();
                 if (stop.IsCancellationRequested) return;
                 /* Настройки читаем при каждом сообщении: их меняют на экране, пока окно открыто */
                 var decision = NotificationPolicy.Decide(message, settings.Load().Settings, DateTime.Now);
@@ -66,9 +67,9 @@ static class DesktopAlerts
                 if (state == AlertStreamState.SignInRequired) view.Incidents.EndSession();
                 view.Status = state switch
                 {
-                    AlertStreamState.Connected => "Уведомления в реальном времени подключены.",
-                    AlertStreamState.Reconnecting => "Связь прервана. Восстанавливаем подключение к уведомлениям.",
-                    _ => "Вход больше не действует. Войдите заново."
+                    AlertStreamState.Connected => Tr("Уведомления в реальном времени подключены."),
+                    AlertStreamState.Reconnecting => Tr("Связь прервана. Восстанавливаем подключение к уведомлениям."),
+                    _ => Tr("Вход больше не действует. Войдите заново.")
                 };
             }), stop));
         }

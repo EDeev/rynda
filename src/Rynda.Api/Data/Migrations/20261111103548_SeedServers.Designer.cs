@@ -409,43 +409,6 @@ namespace Rynda.Api.Data.Migrations
                         .HasName("pk_servers");
 
                     b.ToTable("servers", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Name = "spb",
-                            Hidden = false,
-                            Sort = 1,
-                            Title = "Санкт-Петербург"
-                        },
-                        new
-                        {
-                            Name = "ams",
-                            Hidden = false,
-                            Sort = 2,
-                            Title = "Амстердам"
-                        },
-                        new
-                        {
-                            Name = "prg",
-                            Hidden = false,
-                            Sort = 3,
-                            Title = "Прага"
-                        },
-                        new
-                        {
-                            Name = "msk",
-                            Hidden = false,
-                            Sort = 4,
-                            Title = "Москва"
-                        },
-                        new
-                        {
-                            Name = "dorm",
-                            Hidden = false,
-                            Sort = 5,
-                            Title = "Домашний сервер"
-                        });
                 });
 
             modelBuilder.Entity("Rynda.Api.Data.Setting", b =>

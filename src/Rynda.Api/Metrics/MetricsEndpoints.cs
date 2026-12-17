@@ -22,9 +22,9 @@ public static class MetricsEndpoints
         api.MapGet("/servers/{name}/series", async (string name, string? metric, string? range, MetricsService m) =>
         {
             if (!Charts.TryParse(metric ?? "cpu", out ChartMetric mm))
-                return Problems.BadRequest("metric — cpu, ram, disk или load.");
+                return Problems.BadRequest(Tr("metric — cpu, ram, disk или load."));
             if (!Charts.TryParse(range ?? "24h", out ChartRange rr))
-                return Problems.BadRequest("range — 1h, 24h, 7d или 30d.");
+                return Problems.BadRequest(Tr("range — 1h, 24h, 7d или 30d."));
             var series = await m.SeriesAsync(name, mm, rr);
             return series is null ? NotFound(name)
                 : Results.Ok(new SeriesResponse(name, metric ?? "cpu", range ?? "24h", (int)Charts.Step(rr).TotalSeconds, series.Points,
@@ -47,5 +47,5 @@ public static class MetricsEndpoints
     }
 
     static IResult NotFound(string name) =>
-        Problems.Of(404, "server_not_found", "Сервер не найден", $"Сервера «{(name.Length > 40 ? name[..40] : name)}» нет в мониторинге.");
+        Problems.Of(404, "server_not_found", Tr("Сервер не найден"), Tr($"Сервера «{(name.Length > 40 ? name[..40] : name)}» нет в мониторинге."));
 }

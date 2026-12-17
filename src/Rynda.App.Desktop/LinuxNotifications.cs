@@ -109,7 +109,7 @@ sealed class LinuxNotifications(string address, Action<long> open) : IAsyncDispo
         writer.WriteString("");
         writer.WriteString(alert.Title);
         writer.WriteString(markup ? WebUtility.HtmlEncode(alert.Body) : alert.Body);
-        writer.WriteArray(actions ? new[] { "default", "Открыть инцидент" } : System.Array.Empty<string>());
+        writer.WriteArray(actions ? new[] { "default", Tr("Открыть инцидент") } : System.Array.Empty<string>());
         var hints = writer.WriteDictionaryStart();
         if (silent)
         {

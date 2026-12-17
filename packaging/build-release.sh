@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Выпуск Rynda: три файла для установки в artifacts/release/<версия>/
+# Выпуск Rynda: файлы для установки в artifacts/release/<версия>/
 #   rynda-<версия>-android.apk      — Android 8+, подпись своим ключом (обновления ставятся поверх)
 #   rynda_<версия>_amd64.deb        — Linux x64 (Ubuntu, Debian): приложение, команда rynda, ярлык в меню
 #   rynda-<версия>-windows-setup.exe — Windows 10/11 x64: установщик NSIS (ярлыки, удаление через «Приложения»)
+#   rynda-server_<версия>_amd64.deb — серверная часть для Debian и Ubuntu: API и мастер rynda-setup
 # и SHA256SUMS. Версия — из Directory.Build.props.
 #
 # Нужно: .NET 10 SDK с модулем android, dpkg-deb, fakeroot, makensis (sudo apt install nsis), python3 + Pillow.
@@ -56,7 +57,14 @@ DEB="$WORK/deb"
 publish_desktop linux-x64 "$DEB/opt/rynda"
 mkdir -p "$DEB/DEBIAN" "$DEB/usr/bin" "$DEB/usr/share/applications"
 ln -s /opt/rynda/rynda "$DEB/usr/bin/rynda"
-ln -s /opt/rynda/Rynda.Desktop "$DEB/usr/bin/rynda-app"
+# Окно запускается сценарием, а не ссылкой: своя HarfBuzz приложения подгружается раньше системной. Иначе при первом
+# запуске, пока fontconfig строит кэш шрифтов, вызовы двух разных HarfBuzz смешиваются и окно падает
+# (free(): invalid pointer в hb_font_create)
+cat > "$DEB/usr/bin/rynda-app" <<'SH'
+#!/bin/sh
+LD_PRELOAD="/opt/rynda/libHarfBuzzSharp.so${LD_PRELOAD:+:$LD_PRELOAD}" exec /opt/rynda/Rynda.Desktop "$@"
+SH
+chmod 755 "$DEB/usr/bin/rynda-app"
 cp packaging/linux/su.deev.rynda.desktop "$DEB/usr/share/applications/"
 # Значки меню — из rynda.ico (там есть 16…256 px)
 python3 - "$DEB" <<'PY'
@@ -100,6 +108,10 @@ makensis -V2 -DVERSION="$VERSION" -DSOURCE="$WORK/win/app" \
     -DUNINSTALL_FILES="$WORK/win/uninstall-files.nsh" -DUNINSTALL_DIRS="$WORK/win/uninstall-dirs.nsh" \
     -DOUTFILE="$(realpath "$OUT")/rynda-$VERSION-windows-setup.exe" -DICON="$(realpath src/Rynda.App/Assets/rynda.ico)" \
     packaging/windows/rynda.nsi
+
+# ---------- серверная часть ----------
+echo "== Сервер"
+packaging/server/build.sh "$OUT" amd64 >/dev/null
 
 # ---------- контрольные суммы ----------
 (cd "$OUT" && sha256sum -- * > SHA256SUMS)

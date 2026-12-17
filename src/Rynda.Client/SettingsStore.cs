@@ -8,6 +8,8 @@ namespace Rynda.Client;
 public sealed record AppSettings
 {
     public string? ApiBase { get; init; }
+    /* Отпечаток ключа этого сервера, если сертификат у него свой: приходит вместе с кодом подключения */
+    public string? ApiPin { get; init; }
 
     /* Постоянный идентификатор установки — для входа (повторный вход той же установки заменяет прежнюю запись
        устройства). У окна и у командной строки — свои: вход из rynda не выкидывает окно на том же компьютере */
@@ -18,6 +20,9 @@ public sealed record AppSettings
        («light», «dark»; не задана — как в системе) */
     public int? RefreshSeconds { get; init; }
     public string? Theme { get; init; }
+
+    /* Язык окна, телефона и командной строки: "ru" или "en"; не задан - русский */
+    public string? Language { get; init; }
 
     /* Масштаб интерфейса, % (90, 100, 110, 125; не задан — 100) */
     public int? Scale { get; init; }
@@ -34,10 +39,10 @@ public sealed record AppSettings
     public string? QuietTo { get; init; }
     public bool? QuietSilent { get; init; }
 
-    /* Адрес из настроек, а если не задан — по умолчанию; неверный адрес в файле не роняет приложение, но и не
+    /* Адрес из настроек; не задан — ClientOptions.IsSet = false. Неверный адрес в файле не роняет приложение, но и не
        подменяется молча: ошибку показывает Load */
     public ClientOptions ToClientOptions() =>
-        ApiBase is null ? new ClientOptions() : new ClientOptions { ApiBase = new Uri(ApiBase) };
+        ApiBase is null ? new ClientOptions() : new ClientOptions { ApiBase = new Uri(ApiBase), Pin = ApiPin };
 }
 
 public sealed class SettingsStore(string directory)
@@ -45,7 +50,7 @@ public sealed class SettingsStore(string directory)
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public static SettingsStore ForCurrentUser() => new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rynda"));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Rynda"));
 
     public string FilePath => Path.Combine(directory, "settings.json");
 
@@ -58,7 +63,7 @@ public sealed class SettingsStore(string directory)
     public (AppSettings Settings, string? Problem) Load()
     {
         unreadable = false;   // каждая загрузка решает заново: файл могли починить
-        if (!File.Exists(FilePath)) return (new AppSettings(), null);
+        if (!File.Exists(FilePath)) return (WithKnownServer(new AppSettings()), null);
         string text;
         try
         {
@@ -68,18 +73,30 @@ public sealed class SettingsStore(string directory)
         {
             /* Прочитать нельзя — файл не трогаем: беда может быть временной (занят), а настройки в нём целы */
             unreadable = true;
-            return (new AppSettings(), $"Настройки не прочитались ({e.Message}) — работаю с настройками по умолчанию. Файл: {FilePath}");
+            return (new AppSettings(), Tr($"Настройки не прочитались ({e.Message}) — работаю с настройками по умолчанию. Файл: {FilePath}"));
         }
         try
         {
             var s = JsonSerializer.Deserialize<AppSettings>(text) ?? new AppSettings();
             _ = s.ToClientOptions();   // проверить адрес сразу, а не при первом запросе
-            return (s, null);
+            return (WithKnownServer(s), null);
         }
         catch (Exception e) when (e is JsonException or ArgumentException or UriFormatException)
         {
-            return (new AppSettings(), $"Настройки сброшены: файл испорчен ({e.Message}). {KeepAside()}");
+            return (new AppSettings(), Tr($"Настройки сброшены: файл испорчен ({e.Message}). {KeepAside()}"));
         }
+    }
+
+    /* Адрес в настройках не записан, а вход на этом устройстве есть - адрес берётся из него. Вход в API на своём компьютере
+       (разработка) уступает входу на сервер */
+    AppSettings WithKnownServer(AppSettings s)
+    {
+        if (s.ApiBase is not null || FileTokenStore.SavedApis(directory).OrderBy(a => a.IsLoopback).FirstOrDefault() is not { } api) return s;
+        var known = s with { ApiBase = api.AbsoluteUri };
+        /* Записать сразу: после выхода файла входа уже не будет. Не вышло - в следующий раз */
+        try { Save(known); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return known;
     }
 
     /* Испорченный файл — в сторону (settings.json.broken-<время>), чтобы следующий запуск не спотыкался о него снова;
@@ -90,17 +107,17 @@ public sealed class SettingsStore(string directory)
         try
         {
             File.Move(FilePath, kept);
-            return $"Прежний файл сохранён: {kept}";
+            return Tr($"Прежний файл сохранён: {kept}");
         }
         catch (FileNotFoundException)
         {
             /* Два запуска сразу: другой успел отложить файл первым — он цел, просто уже не здесь */
-            return "Прежний файл уже отложен рядом (settings.json.broken-…) другим запуском Rynda";
+            return Tr("Прежний файл уже отложен рядом (settings.json.broken-…) другим запуском Rynda");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             unreadable = true;   // испорченный файл остался на месте — затирать его сохранением тоже нельзя
-            return $"Прежний файл отложить не удалось ({e.Message}), он остался: {FilePath}";
+            return Tr($"Прежний файл отложить не удалось ({e.Message}), он остался: {FilePath}");
         }
     }
 
@@ -110,7 +127,7 @@ public sealed class SettingsStore(string directory)
     {
         if (unreadable)
             throw new InvalidOperationException(
-                $"Настройки при запуске не прочитались — сохранение затёрло бы их. Проверьте файл {FilePath} и перезапустите Rynda");
+                Tr($"Настройки при запуске не прочитались — сохранение затёрло бы их. Проверьте файл {FilePath} и перезапустите Rynda"));
         Directory.CreateDirectory(directory);
         var tmp = FilePath + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Json));

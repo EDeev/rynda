@@ -6,7 +6,10 @@
     <Project Path="src/Rynda.App/Rynda.App.csproj" />
     <Project Path="src/Rynda.Cli/Rynda.Cli.csproj" />
     <Project Path="src/Rynda.Client/Rynda.Client.csproj" />
+    <Project Path="src/Rynda.Config/Rynda.Config.csproj" />
     <Project Path="src/Rynda.Core/Rynda.Core.csproj" />
+    <Project Path="src/Rynda.Push/Rynda.Push.csproj" />
+    <Project Path="src/Rynda.Relay/Rynda.Relay.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Rynda.Snap/Rynda.Snap.csproj" />

@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Rynda.App"
         xmlns:c="using:Rynda.App.Controls">
   <!-- Стили классов — по макету docs/design/karman/index.html. Экраны берут готовые классы, а не рисуют свои:
          TextBlock.h1 / .h2 / .sub / .disp / .mute / .label        — текст
@@ -26,6 +27,8 @@
     <Setter Property="FontWeight" Value="ExtraBold" />
     <Setter Property="LetterSpacing" Value="-0.68" />
     <Setter Property="LineHeight" Value="35.7" />
+    <!-- Строка ниже букв с хвостами (y, g, у, р): без этого их низ срезан -->
+    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
   </Style>
   <Style Selector="TextBlock.h2">
@@ -274,7 +277,7 @@
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="ToolTip.Tip" Value="Назад" />
+    <Setter Property="ToolTip.Tip" Value="{l:Tr 'Назад'}" />
   </Style>
   <!-- На телефоне «назад» — в шапке (ShellView), кнопки внутри страниц не нужны -->
   <Style Selector=".phone Button.back.in-page"><Setter Property="IsVisible" Value="False" /></Style>

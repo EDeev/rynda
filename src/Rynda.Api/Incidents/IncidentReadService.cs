@@ -21,10 +21,10 @@ internal sealed class IncidentReadService(RyndaDb db, TimeProvider time, IOption
         var (now, pollState) = await ReadSnapshotAsync(ct);
         var until = to ?? now;
         if (until < DateTimeOffset.MinValue.AddDays(7) || until > now)
-            return Problems.BadRequest("until должно быть допустимым временем в прошлом или настоящем.");
+            return Problems.BadRequest(Tr("until должно быть допустимым временем в прошлом или настоящем."));
         var since = from ?? until.AddDays(-7);
         if (since >= until || until - since > TimeSpan.FromDays(90))
-            return Problems.BadRequest("Период должен быть больше нуля и не длиннее 90 дней.");
+            return Problems.BadRequest(Tr("Период должен быть больше нуля и не длиннее 90 дней."));
         var poll = DescribePoll(pollState, now);
         var query = db.Incidents.AsNoTracking().Where(i => i.MergedIntoId == null && i.StartedAt < until
             && ((i.ResolvedAt ?? i.ConfirmedAt) == null || (i.ResolvedAt ?? i.ConfirmedAt) > since));
@@ -43,14 +43,14 @@ internal sealed class IncidentReadService(RyndaDb db, TimeProvider time, IOption
         if (open is false) query = query.Where(i => i.ConfirmedAt != null || i.ResolvedAt != null);
         var incidents = await WithCoverage(query.OrderByDescending(i => i.StartedAt).ThenByDescending(i => i.Id), now)
             .Take(MaxIncidents + 1).ToArrayAsync(ct);
-        if (incidents.Length > MaxIncidents) return TooMany("Найдено более 500 инцидентов. Сузьте период или фильтры.");
+        if (incidents.Length > MaxIncidents) return TooMany(Tr("Найдено более 500 инцидентов. Сузьте период или фильтры."));
 
         var summary = await SummarizeAsync(incidents, poll, now, ct);
         var gaps = await StoredGaps(since, until).Take(MaxListGaps + 1).Select(GapProjection).ToListAsync(ct);
-        if (gaps.Count > MaxListGaps) return TooMany("В выбранном периоде более 2000 пропусков наблюдения. Сузьте период.");
+        if (gaps.Count > MaxListGaps) return TooMany(Tr("В выбранном периоде более 2000 пропусков наблюдения. Сузьте период."));
         gaps.AddRange(SyntheticGaps(since, until, now, poll, summary));
         var coverage = ClipGaps(gaps, since, until, poll);
-        if (coverage.Gaps.Count > MaxListGaps) return TooMany("В выбранном периоде более 2000 пропусков наблюдения. Сузьте период.");
+        if (coverage.Gaps.Count > MaxListGaps) return TooMany(Tr("В выбранном периоде более 2000 пропусков наблюдения. Сузьте период."));
         await tx.CommitAsync(ct);
         return Results.Ok(new IncidentsResponse(now, since, until, summary.Select(s => s.Summary).ToArray(), coverage));
     }
@@ -58,7 +58,7 @@ internal sealed class IncidentReadService(RyndaDb db, TimeProvider time, IOption
     public async Task<IResult> DetailAsync(long key, bool byEvent, string? cursorText, CancellationToken ct)
     {
         var cursor = cursorText is null ? null : IncidentDetailCursor.Parse(cursorText);
-        if (cursorText is not null && cursor is null) return Problems.BadRequest("Неверный курсор карточки.");
+        if (cursorText is not null && cursor is null) return Problems.BadRequest(Tr("Неверный курсор карточки."));
         var offset = cursor?.Offset ?? 0;
         await IncidentProjector.EnsureAsync(db, ct);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
@@ -131,7 +131,7 @@ internal sealed class IncidentReadService(RyndaDb db, TimeProvider time, IOption
             if (row?.Incident.MergedIntoId is not { } target) return row;
             id = target;
         }
-        throw new InvalidOperationException("Обнаружена циклическая связь инцидентов.");
+        throw new InvalidOperationException(Tr("Обнаружена циклическая связь инцидентов."));
     }
 
     IQueryable<IncidentRow> WithCoverage(IQueryable<Incident> incidents, DateTimeOffset now) => incidents.Select(i =>
@@ -242,14 +242,14 @@ internal sealed class IncidentReadService(RyndaDb db, TimeProvider time, IOption
             if (!Closed && !active && poll.Fresh) unknown ??= last ?? incident.StartedAt;
             var complete = known && countedTo is not null && poll.First is { } first && incident.StartedAt >= first && !row.HadGap
                 && (incident.ResolvedAt is not null || (active && unknownSince is null));
-            return new DescribedIncident(new IncidentSummary(incident.Id, incident.Title, incident.Server, incident.Service, incident.StartedAt,
+            return new DescribedIncident(new IncidentSummary(incident.Id, IncidentTitle.Here(incident.Title), incident.Server, incident.Service, incident.StartedAt,
                 incident.ResolvedAt, state, complete ? ticks / TimeSpan.TicksPerSecond : null, incident.Flaps, incident.ConfirmedAt, last), unknown);
         }
     }
 
-    static IResult Missing() => Problems.Of(404, "incident_not_found", "Инцидент не найден", "Обновите историю инцидентов.");
-    static IResult TooMany(string detail) => Problems.Of(422, "incident_range_too_large", "Слишком большой объём истории", detail);
-    static IResult Changed() => Problems.Of(409, "incident_changed", "Карточка изменилась", "Загрузите карточку с первой страницы.");
+    static IResult Missing() => Problems.Of(404, "incident_not_found", Tr("Инцидент не найден"), Tr("Обновите историю инцидентов."));
+    static IResult TooMany(string detail) => Problems.Of(422, "incident_range_too_large", Tr("Слишком большой объём истории"), detail);
+    static IResult Changed() => Problems.Of(409, "incident_changed", Tr("Карточка изменилась"), Tr("Загрузите карточку с первой страницы."));
 
     sealed record IncidentRow(Incident Incident, bool HadGap);
     sealed record DescribedIncident(IncidentSummary Summary, DateTimeOffset? UnknownFrom);

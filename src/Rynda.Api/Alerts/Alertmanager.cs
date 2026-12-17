@@ -50,7 +50,7 @@ public sealed class Alertmanager(HttpClient http, IOptions<AlertmanagerOptions> 
     async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, HttpContent? content, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(method, RequestUri(path)) { Content = content };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.Token);
+        if (!string.IsNullOrEmpty(options.Value.Token)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.Token);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(options.Value.Timeout);
         try
@@ -59,34 +59,35 @@ public sealed class Alertmanager(HttpClient http, IOptions<AlertmanagerOptions> 
         }
         catch (HttpRequestException)
         {
-            throw new AlertmanagerUnavailableException("Alertmanager не ответил.");
+            throw new AlertmanagerUnavailableException(Tr("Alertmanager не ответил."));
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new AlertmanagerUnavailableException("Alertmanager не ответил вовремя.");
+            throw new AlertmanagerUnavailableException(Tr("Alertmanager не ответил вовремя."));
         }
     }
 
     Uri RequestUri(string path)
     {
         var value = options.Value;
-        if (string.IsNullOrWhiteSpace(value.Token) || value.Token.Any(c => c <= ' ' || c >= 127)
+        /* Токен нужен не всем: Alertmanager обычно стоит на этом же сервере. С токеном открытым текстом - только к своему компьютеру */
+        if (value.Token?.Any(c => c <= ' ' || c >= 127) == true
             || value.Timeout <= TimeSpan.Zero || value.Timeout.TotalMilliseconds > uint.MaxValue - 1
-            || !Uri.TryCreate(value.Url, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps
+            || !Uri.TryCreate(value.Url, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps && !(endpoint.Scheme == Uri.UriSchemeHttp && (endpoint.IsLoopback || string.IsNullOrEmpty(value.Token)))
             || endpoint.UserInfo.Length != 0 || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0)
-            throw new AlertmanagerUnavailableException("Alertmanager не настроен.");
+            throw new AlertmanagerUnavailableException(Tr("Alertmanager не настроен."));
 
         const string silence = "api/v2/silence/";
         if (path is not ("api/v2/alerts" or "api/v2/silences" or "api/v2/status")
             && !(path.StartsWith(silence, StringComparison.Ordinal) && Guid.TryParseExact(path.AsSpan(silence.Length), "D", out _)))
-            throw new InvalidOperationException("Неизвестный адрес Alertmanager.");
+            throw new InvalidOperationException(Tr("Неизвестный адрес Alertmanager."));
         return new Uri(endpoint.AbsoluteUri.TrimEnd('/') + "/" + path);
     }
 
     static void CheckStatus(HttpResponseMessage response)
     {
         if (!response.IsSuccessStatusCode)
-            throw new AlertmanagerUnavailableException($"Alertmanager ответил HTTP {(int)response.StatusCode}.");
+            throw new AlertmanagerUnavailableException(Tr($"Alertmanager ответил HTTP {(int)response.StatusCode}."));
     }
 
     static JsonDocument ReadJson(HttpResponseMessage response)
@@ -102,13 +103,13 @@ public sealed class Alertmanager(HttpClient http, IOptions<AlertmanagerOptions> 
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException
             or FormatException or ArgumentException or OverflowException)
         {
-            throw new AlertmanagerUnavailableException("Не удалось разобрать ответ Alertmanager.");
+            throw new AlertmanagerUnavailableException(Tr("Не удалось разобрать ответ Alertmanager."));
         }
     }
 
     internal static string ReadId(JsonElement value, string field) =>
         Guid.TryParseExact(value.GetProperty(field).GetString(), "D", out var id) && id != Guid.Empty ? id.ToString("D")
-            : throw new FormatException("Неверный идентификатор Alertmanager.");
+            : throw new FormatException(Tr("Неверный идентификатор Alertmanager."));
 }
 
 internal sealed record SilenceWrite(IReadOnlyList<SilenceMatcher> Matchers, DateTimeOffset StartsAt, DateTimeOffset EndsAt,
