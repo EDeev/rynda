@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Rynda.Api.Data;
 using Rynda.Api.Metrics;
 using Rynda.Api.Watches;
 using Rynda.Config;
@@ -349,11 +350,12 @@ public class WatchApiTests
         return o.ToString().Split("credentials: ")[1].Trim();
     }
 
-    static async Task<JsonElement> Targets(ApiFactory api, string token, bool proxied = false)
+    static async Task<JsonElement> Targets(ApiFactory api, string token, bool proxied = false, string? forwardedHost = null)
     {
         using var r = new HttpRequestMessage(HttpMethod.Get, "/rynda/api/prometheus/targets");
         r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (proxied) r.Headers.Add("X-Forwarded-Proto", "https");
+        if (forwardedHost is not null) r.Headers.Add("X-Forwarded-Host", forwardedHost);
         return await Read<JsonElement>(await api.Anonymous().SendAsync(r, Ct));
     }
 
@@ -385,6 +387,11 @@ public class WatchApiTests
             labels.GetProperty("__scheme__").GetString(), labels.GetProperty("__scrape_interval__").GetString()));
         Assert.EndsWith(":443", group.GetProperty("targets")[0].GetString());
         Assert.DoesNotContain(token, group.GetRawText());
+        /* Посредник подменил Host на внутреннее имя: адрес берётся из X-Forwarded-Host, из цепочки - первый */
+        async Task<string?> Via(string forwarded) => (await Targets(api, token, proxied: true, forwardedHost: forwarded))[0].GetProperty("targets")[0].GetString();
+        Assert.Equal("panel.example:443", await Via("panel.example"));
+        Assert.Equal("panel.example:8443", await Via("panel.example:8443"));
+        Assert.Equal("panel.example:443", await Via("panel.example, rynda-dorm"));
 
         var metrics = await api.Anonymous().GetStringAsync(labels.GetProperty("__metrics_path__").GetString(), Ct);
         Assert.Contains("probe_success 1\n", metrics);
@@ -660,5 +667,142 @@ public class WatchApiTests
         Assert.Contains(all.Services, s => s.Title.StartsWith("Склад", StringComparison.Ordinal) && s.Up == true);
         Assert.Contains(all.Services, s => s.Title.StartsWith("Порт", StringComparison.Ordinal) || s.Title.StartsWith("SSH", StringComparison.Ordinal) && s.Up == null);
         Assert.Equal(all.Services.Count, all.Services.Select(s => s.Id).Distinct().Count());
+    }
+
+    // ---------- базы из Prometheus ----------
+
+    const string PgLabels = "\"job\":\"postgresql_dorm\",\"instance\":\"10.0.0.8:9187\",\"server\":\"dorm\"";
+
+    static string Rows(params (string Labels, string Value)[] rows) =>
+        $$$"""{"status":"success","data":{"resultType":"vector","result":[{{{string.Join(",", rows.Select(r =>
+            $$"""{"metric":{{{r.Labels}}},"value":[1794394422,"{{r.Value}}"]}"""))}}}]}}""";
+
+    /* Prometheus, в котором есть postgres_exporter на dorm. up - отвечает ли экспортёр базе (null - ряда нет, экспортёр упал) */
+    static void Exporter(FakePrometheus prom, string? up)
+    {
+        string One(string value) => Rows((PgLabels, value));
+        prom.Override["group by (job, instance, server) (last_over_time(pg_up[1d]))"] = One("1");
+        prom.Empty.Add("group by (job, instance, server) (last_over_time(mysql_up[1d]))");
+        prom.Empty.Add("group by (job, instance, server) (last_over_time(redis_up[1d]))");
+        if (up is null) prom.Empty.Add("max by (job, instance, server) (pg_up)");
+        else prom.Override["max by (job, instance, server) (pg_up)"] = One(up);
+        prom.Override["sum by (job, instance, server) (pg_stat_database_numbackends)"] = One("30");
+        prom.Override["max by (job, instance, server) (pg_settings_max_connections)"] = One("100");
+        prom.Override["sum by (job, instance, server) (pg_database_size_bytes)"] = One("1181116006");
+        prom.Override["max by (job, instance, server) (pg_replication_lag_seconds)"] = One("0");
+        prom.Override["max by (job, instance, server) (pg_replication_is_replica)"] = One("0");
+        prom.Override["group by (job, instance, server, short_version) (pg_static)"] = Rows((PgLabels + ",\"short_version\":\"18.6.0\"", "1"));
+    }
+
+    [Fact]
+    public async Task Database_found_in_prometheus_is_listed_for_viewing_with_its_chart()
+    {
+        var (api, http, prom) = await Start();
+        await using var lease = api;
+        Exporter(prom, up: "1");
+
+        var db = Assert.Single((await List(http)).Items, w => w.Found);
+        Assert.Equal((WatchKind.Database, "10.0.0.8:9187", null, true, MetricsService.FoundId("postgresql_dorm", "10.0.0.8:9187", "dorm")),
+            (db.Kind, db.Target, db.Server, db.Managed, db.Id));   // код сервера не отдаём: по нему приложение ищет запись сервера
+        Assert.StartsWith("PostgreSQL · ", db.Title);
+        Assert.Equal(DatabaseType.PostgreSql, db.Database!.Type);
+        Assert.True(db.State!.Up);
+        Assert.Null(db.State.Ms);   // время ответа экспортёр не меряет
+        Assert.Equal(new DatabaseState(30, 100, 1181116006, null, "PostgreSQL 18.6"), db.State.Database);   // не реплика - отставания нет
+
+        var chart = await Read<SeriesResponse>(await http.GetAsync($"{Path_}/{db.Id}/series?metric=connections&range=1h", Ct));
+        Assert.NotEmpty(chart.Points);
+        Assert.Contains(prom.Queries, q => q.Contains("pg_stat_database_numbackends{job=\"postgresql_dorm\",instance=\"10.0.0.8:9187\",server=\"dorm\"}", StringComparison.Ordinal));
+        Assert.Empty((await Read<SeriesResponse>(await http.GetAsync($"{Path_}/{db.Id}/series?metric=time&range=1h", Ct))).Points);
+
+        /* Правка и удаление - отказ словами, а не "уже убрали с другого устройства" */
+        var removed = await Read<JsonElement>(await http.DeleteAsync($"{Path_}/{db.Id}?version=0", Ct), HttpStatusCode.Conflict);
+        Assert.Equal("found_in_prometheus", removed.GetProperty("code").GetString());
+        var edited = await Read<JsonElement>(await http.PatchAsJsonAsync($"{Path_}/{db.Id}", new EditWatch(0, Title: "Своя"), Json, Ct), HttpStatusCode.Conflict);
+        Assert.Equal("found_in_prometheus", edited.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Same_exporter_address_on_two_servers_gives_two_databases()
+    {
+        var (api, http, prom) = await Start();
+        await using var lease = api;
+        Exporter(prom, up: "1");
+        /* Задание и адрес одинаковые, различается только сервер; третий ряд - совсем без метки сервера */
+        var spbLabels = PgLabels.Replace("\"server\":\"dorm\"", "\"server\":\"spb\"");
+        var bare = PgLabels.Replace(",\"server\":\"dorm\"", "");
+        string Three(string dorm, string spb, string none) => Rows((bare, none), (PgLabels, dorm), (spbLabels, spb));
+        prom.Override["group by (job, instance, server) (last_over_time(pg_up[1d]))"] = Three("1", "1", "1");
+        prom.Override["max by (job, instance, server) (pg_up)"] = Three("1", "0", "1");
+        prom.Override["sum by (job, instance, server) (pg_stat_database_numbackends)"] = Three("10", "90", "50");
+        prom.Override["group by (job, instance, server, short_version) (pg_static)"] = Rows(
+            (bare + ",\"short_version\":\"15.2.0\"", "1"), (PgLabels + ",\"short_version\":\"18.6.0\"", "1"), (spbLabels + ",\"short_version\":\"17.1.0\"", "1"));
+
+        var found = (await List(http)).Items.Where(w => w.Found).OrderBy(w => w.State!.Database!.Connections).ToList();
+        Assert.Equal(3, found.Select(w => w.Id).Distinct().Count());
+        Assert.Equal((true, 10, "PostgreSQL 18.6"), (found[0].State!.Up, found[0].State!.Database!.Connections, found[0].State!.Database!.Version));
+        Assert.Equal((true, 50, "PostgreSQL 15.2"), (found[1].State!.Up, found[1].State!.Database!.Connections, found[1].State!.Database!.Version));
+        Assert.Equal((false, 90, "PostgreSQL 17.1"), (found[2].State!.Up, found[2].State!.Database!.Connections, found[2].State!.Database!.Version));
+
+        await http.GetAsync($"{Path_}/{found[0].Id}/series?metric=connections&range=1h", Ct);
+        Assert.Contains(prom.Queries, q => q.Contains("instance=\"10.0.0.8:9187\",server=\"dorm\"}", StringComparison.Ordinal));
+        await http.GetAsync($"{Path_}/{found[1].Id}/series?metric=connections&range=1h", Ct);
+        Assert.Contains(prom.Queries, q => q.Contains("instance=\"10.0.0.8:9187\",server=\"\"}", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Found_database_stays_listed_when_its_exporter_falls()
+    {
+        var (api, http, prom) = await Start();
+        await using var lease = api;
+        Exporter(prom, up: null);
+        var db = Assert.Single((await List(http)).Items, w => w.Found);
+        Assert.False(db.State!.Up);
+        Assert.Contains("postgresql_dorm", db.State.Problem);
+    }
+
+    [Fact]
+    public async Task Watches_are_listed_when_prometheus_does_not_answer_about_databases()
+    {
+        var (api, http, prom) = await Start();
+        await using var lease = api;
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RyndaDb>();
+            db.Watches.Add(new Watch { Id = Guid.NewGuid(), Kind = WatchKind.Port, Title = "SSH", Target = "10.0.0.8:22", CreatedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync(Ct);
+        }
+        var metrics = api.Services.GetRequiredService<MetricsService>();
+        metrics.Invalidate();
+        Exporter(prom, up: "1");
+        Assert.Contains((await List(http)).Items, w => w.Found && w.State is not null);
+
+        /* Prometheus сломался: добавленное на месте, найденная база не пропала, но и состояния у неё нет */
+        prom.Override["group by (job, instance, server) (last_over_time(pg_up[1d]))"] = """{"status":"error","error":"boom"}""";
+        metrics.Invalidate();
+        var items = (await List(http)).Items;
+        Assert.Contains(items, w => w.Kind == WatchKind.Port && w.Title == "SSH");
+        var stale = Assert.Single(items, w => w.Found);
+        Assert.Null(stale.State);
+
+        /* Сервер скрыли, пока Prometheus молчит: из запасного списка его база тоже уходит, и графика у неё нет */
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RyndaDb>();
+            db.Servers.Add(new Server { Name = "dorm", Title = "Общежитие", Hidden = true });
+            await db.SaveChangesAsync(Ct);
+        }
+        metrics.Invalidate();
+        Assert.DoesNotContain((await List(http)).Items, w => w.Found);
+        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync($"{Path_}/{stale.Id}/series?metric=connections&range=1h", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_any_answer_from_prometheus_only_added_watches_are_listed()
+    {
+        var (api, http, prom) = await Start();
+        await using var lease = api;
+        prom.Override["group by (job, instance, server) (last_over_time(pg_up[1d]))"] = """{"status":"error","error":"boom"}""";
+        Assert.DoesNotContain((await List(http)).Items, w => w.Found);
     }
 }

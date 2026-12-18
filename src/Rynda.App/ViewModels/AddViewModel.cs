@@ -212,7 +212,7 @@ public sealed partial class AddViewModel : ViewModelBase
     public bool ShowUserCommand => IsDatabase && !IsEditing;
     public string UserWhere => DbKind.Where;
     public string UserNote => DbKind.Note + Tr(" Пароль уже придуман и подставлен ниже.");
-    public string UserCommand => DbKind.Command(User.Trim().Length > 0 ? User.Trim() : "rynda", Password, Source);
+    public string UserCommand => DbKind.Command(User.Trim().Length > 0 ? User.Trim() : DatabaseKind.DefaultUser, Password, Source);
     public string PasswordHint => IsEditing ? Tr("Прежний, не меняется") : "";
 
     partial void OnDbTypeIndexChanged(int value) => DropCheck();
@@ -323,7 +323,7 @@ public sealed partial class AddViewModel : ViewModelBase
         Reset();
         IsEditing = false;
         Kind = kind;
-        if (kind == AddKind.Database) (User, Password) = ("rynda", DatabaseKind.NewPassword());
+        if (kind == AddKind.Database) (User, Password) = (DatabaseKind.DefaultUser, DatabaseKind.NewPassword());
         IsOpen = true;
         Refresh();
     }
@@ -338,7 +338,11 @@ public sealed partial class AddViewModel : ViewModelBase
 
     public void Edit(WatchEntry entry)
     {
-        if (!CanAdd || entry.Managed) { if (entry.Managed) Said?.Invoke(Tr("Запись из файла rynda.yml, она меняется на сервере")); return; }
+        if (!CanAdd || entry.Managed)
+        {
+            if (entry.Managed) Said?.Invoke(entry.Found ? Tr("Эту базу Rynda нашла в Prometheus, она меняется там") : Tr("Запись из файла rynda.yml, она меняется на сервере"));
+            return;
+        }
         Reset();
         watch = entry;
         IsEditing = true;
@@ -372,7 +376,7 @@ public sealed partial class AddViewModel : ViewModelBase
     public void EditServer(string code, string title)
     {
         if (!CanAdd) return;
-        if (Watches?.Items.FirstOrDefault(w => w.Server == code) is { } entry)
+        if (Watches?.Items.FirstOrDefault(w => w.Kind == WatchKind.Server && w.Server == code) is { } entry)
         {
             Edit(entry);
             return;

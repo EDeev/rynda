@@ -82,6 +82,9 @@ public sealed record DatabaseKind(DatabaseType Type, string Title, string Short,
     static string Sql(string s) => s.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "''", StringComparison.Ordinal);
     static string Pg(string user) => user.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_') && !char.IsAsciiDigit(user[0]) ? user : "\"" + user.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
+    /* Не rynda: так мастер называет владельца базы самой Rynda, и если она стоит в той же PostgreSQL, CREATE USER упадёт */
+    public const string DefaultUser = "rynda_monitor";
+
     /* Придуманный пароль: пять групп по четыре знака без похожих друг на друга - его можно и вставить, и переписать */
     public static string NewPassword() => string.Join('-', Enumerable.Range(0, 5).Select(_ => RandomNumberGenerator.GetString("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", 4)));
 

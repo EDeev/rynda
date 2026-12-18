@@ -107,6 +107,9 @@ public sealed partial class ChartModel(ChartMetric metric, string title, string 
             var at = points[(int)Math.Round(q * (points.Count - 1))].At;
             return longRange ? ServerText.Day(at) : ServerText.Time(at);
         }).ToList();
+        // Данных пока на пару минут: одинаковые подписи подряд ("09:22, 09:22") не повторяем
+        for (var i = labels.Count - 1; i > 0; i--)
+            if (labels[i] == labels[i - 1]) labels[i] = "";
         if (!TimeLabels.SequenceEqual(labels))
         {
             TimeLabels = labels;

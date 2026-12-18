@@ -77,3 +77,69 @@ tests:
               summary: "Реплика dead:5432 не получает изменения от главной базы"
               description: "Репликация остановилась с ошибкой или нет связи с главной базой: данные в реплике стареют"
               threshold: "5 минут"
+
+  - name: экспортёр жив, а до базы не достаёт
+    interval: 1m
+    input_series:
+      - {series: 'pg_up{job="postgresql_dorm",instance="db:9187",server="dorm"}', values: "1 1 0x8"}
+    alert_rule_test:
+      - {eval_time: 3m, alertname: ExportedDatabaseDown}
+      - eval_time: 6m
+        alertname: ExportedDatabaseDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: postgresql_dorm, instance: "db:9187", server: dorm}
+            exp_annotations:
+              summary: "База данных не отвечает: db:9187 (postgresql_dorm)"
+              description: "Экспортёр не может подключиться к базе: она остановлена, заняты все соединения или сменился пароль"
+              threshold: "2 минуты"
+
+  - name: у базы с экспортёром заняты почти все соединения
+    interval: 1m
+    input_series:
+      - {series: 'pg_stat_database_numbackends{job="postgresql_dorm",instance="db:9187",server="dorm",datname="a"}', values: "50x10"}
+      - {series: 'pg_stat_database_numbackends{job="postgresql_dorm",instance="db:9187",server="dorm",datname="b"}', values: "35x10"}
+      - {series: 'pg_settings_max_connections{job="postgresql_dorm",instance="db:9187",server="dorm"}', values: "100x10"}
+      - {series: 'redis_connected_clients{job="redis",instance="r:9121"}', values: "10x10"}
+      - {series: 'redis_config_maxclients{job="redis",instance="r:9121"}', values: "0x10"}
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ExportedDatabaseConnectionsHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: postgresql_dorm, instance: "db:9187", server: dorm}
+            exp_annotations:
+              summary: "База db:9187 (postgresql_dorm): занято 85% соединений"
+              description: "Скоро база перестанет принимать новые подключения (данные экспортёра)"
+              threshold: "80 %"
+
+  - name: отставание главной базы PostgreSQL не считается
+    interval: 1m
+    input_series:
+      - {series: 'pg_replication_lag_seconds{job="postgresql_dorm",instance="db:9187"}', values: "900x10"}
+      - {series: 'pg_replication_is_replica{job="postgresql_dorm",instance="db:9187"}', values: "0x10"}
+      - {series: 'pg_replication_lag_seconds{job="postgresql_r",instance="r:9187"}', values: "900x10"}
+      - {series: 'pg_replication_is_replica{job="postgresql_r",instance="r:9187"}', values: "1x10"}
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ExportedDatabaseReplicaLag
+        exp_alerts:
+          - exp_labels: {severity: warning, job: postgresql_r, instance: "r:9187"}
+            exp_annotations:
+              summary: "Реплика r:9187 (postgresql_r) отстаёт на 15m 0s"
+              description: "Реплика не успевает за главной базой (данные экспортёра)"
+              threshold: "5 минут"
+
+  - name: одинаковые задание и адрес на двух серверах не смешиваются
+    interval: 1m
+    input_series:
+      - {series: 'pg_replication_lag_seconds{job="pg",instance="localhost:9187",server="a"}', values: "900x10"}
+      - {series: 'pg_replication_is_replica{job="pg",instance="localhost:9187",server="a"}', values: "0x10"}
+      - {series: 'pg_replication_lag_seconds{job="pg",instance="localhost:9187",server="b"}', values: "0x10"}
+      - {series: 'pg_replication_is_replica{job="pg",instance="localhost:9187",server="b"}', values: "1x10"}
+      - {series: 'pg_stat_database_numbackends{job="pg",instance="localhost:9187",host="a",datid="1",datname="x"}', values: "50x10"}
+      - {series: 'pg_settings_max_connections{job="pg",instance="localhost:9187",host="a"}', values: "100x10"}
+      - {series: 'pg_stat_database_numbackends{job="pg",instance="localhost:9187",host="b",datid="1",datname="x"}', values: "50x10"}
+      - {series: 'pg_settings_max_connections{job="pg",instance="localhost:9187",host="b"}', values: "100x10"}
+    alert_rule_test:
+      - {eval_time: 8m, alertname: ExportedDatabaseReplicaLag}
+      - {eval_time: 8m, alertname: ExportedDatabaseConnectionsHigh}
+

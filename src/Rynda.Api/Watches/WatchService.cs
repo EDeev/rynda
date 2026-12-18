@@ -19,6 +19,7 @@ public sealed class WatchException(int status, string code, string title, string
     internal static WatchException NotFound() => new(404, "watch_not_found", Tr("Запись не найдена"), Tr("Её уже убрали с другого устройства."));
     internal static WatchException Changed() => new(409, "conflict", Tr("Изменено на другом устройстве"), Tr("Запись успели изменить. Обновите данные и повторите."));
     internal static WatchException Managed() => new(409, "managed_by_file", Tr("Запись из файла"), Tr("Эта запись из rynda.yml, она меняется в файле на сервере."));
+    internal static WatchException Found() => new(409, "found_in_prometheus", Tr("База из Prometheus"), Tr("Эту базу Rynda нашла в Prometheus по экспортёру. Она пропадёт из списка, когда экспортёр уберут из Prometheus."));
     internal static WatchException PasswordNeeded() => new(400, "password_needed", Tr("Нужен пароль"), Tr("Введите пароль базы ещё раз: сохранённый не отправляется на новый адрес и с другим именем."));
     internal static WatchException Exists(string title) => new(409, "watch_exists", Tr("Уже добавлено"), Tr($"Этот адрес уже есть в списке: {title}."));
 }
@@ -283,7 +284,8 @@ public sealed class WatchService(RyndaDb db, WatchList list, Prober prober, Watc
 
     async Task<Watch> FindAsync(Guid id, long version, CancellationToken ct)
     {
-        var row = await db.Watches.SingleOrDefaultAsync(w => w.Id == id, ct) ?? throw WatchException.NotFound();
+        var row = await db.Watches.SingleOrDefaultAsync(w => w.Id == id, ct);
+        if (row is null) throw await FoundAsync(id) is not null ? WatchException.Found() : WatchException.NotFound();
         if (row.Managed) throw WatchException.Managed();
         return row.Version == version ? row : throw WatchException.Changed();
     }
@@ -344,9 +346,38 @@ public sealed class WatchService(RyndaDb db, WatchList list, Prober prober, Watc
 
     public async Task<WatchesResponse> ReadAsync(CancellationToken ct)
     {
-        var items = await list.GetAsync(ct);
-        return new WatchesResponse(items.Select(Entry).ToList(), list.Connected, list.FileProblem);
+        var items = (await list.GetAsync(ct)).Select(Entry).ToList();
+        items.AddRange((await FoundAsync()).Select(Entry));
+        return new WatchesResponse(items, list.Connected, list.FileProblem);
     }
+
+    /* Сколько список добавленного ждёт базы из Prometheus. Не дождался - отдаёт прежние, их загрузка продолжается для следующего раза */
+    public static readonly TimeSpan FoundWait = TimeSpan.FromSeconds(4);
+
+    /* Базы из Prometheus. Он не ответил или отвечает медленно - список того, что добавлено в Rynda, нужен всё равно, а найденные
+       не пропадают: остаются из последнего удачного ответа (не старше суток), без состояния */
+    async Task<IReadOnlyList<FoundDatabase>> FoundAsync()
+    {
+        var load = metrics.FoundDatabasesAsync();
+        try
+        {
+            if (await Task.WhenAny(load, Task.Delay(FoundWait, time)) == load) return (await load).Items;
+            _ = load.ContinueWith(t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        }
+        catch (PrometheusUnavailableException) { }
+        if (metrics.LastFound is not { } last || time.GetUtcNow() - last.At >= TimeSpan.FromDays(1)) return [];
+        /* Сервер могли скрыть уже после того ответа */
+        var hidden = await db.Servers.AsNoTracking().Where(s => s.Hidden).Select(s => s.Name).ToListAsync();
+        return last.Items.Where(d => d.Server is null || !hidden.Contains(d.Server)).Select(d => d with { State = null }).ToList();
+    }
+
+    /* Найденная база - только для просмотра. Managed - для приложений 2.0, которые не знают Found. Код сервера не отдаём:
+       приложение ищет по нему запись самого сервера, и база заняла бы её место */
+    static WatchEntry Entry(FoundDatabase d) => new(d.Id, WatchKind.Database, d.Title, d.Instance, new WatchOptions(), null, Managed: true, Version: 0,
+        d.State, new DatabaseOptions(d.Type), Found: true);
+
+    /* Найденная база по номеру: для графика и для отказа в правке */
+    public async Task<FoundDatabase?> FoundAsync(Guid id) => (await FoundAsync()).FirstOrDefault(d => d.Id == id);
 
     WatchEntry Entry(Watch w) => new(w.Id, w.Kind, w.Title, w.Target, OptionsOf(w), w.Server, w.Managed, w.Version, Fresh(w), DatabaseOf(w), w.Secret is not null || w.SecretFile is not null);
 

@@ -23,9 +23,12 @@ public sealed record WatchOptions(int? Status = null, string? Word = null, int? 
 /* Последняя проверка: отвечает ли, за сколько, что не так - словами */
 public sealed record WatchState(bool Up, double? Ms, string? Problem, DateTimeOffset At, DatabaseState? Database = null);
 
-/* Managed - запись из rynda.yml: в приложении её видно, а меняется она в файле. Server - код сервера (только у серверов) */
+/* Managed - запись из rynda.yml: в приложении её видно, а меняется она в файле. Server - код сервера (только у серверов).
+   Found - база, которую Rynda нашла в Prometheus по экспортёру (postgres_exporter и подобные): её не добавляли, и убрать её
+   можно только вместе с экспортёром. Target у неё - адрес экспортёра. Такие записи приходят и с Managed: приложения 2.0
+   не знают Found и покажут их только для просмотра */
 public sealed record WatchEntry(Guid Id, WatchKind Kind, string Title, string Target, WatchOptions Options, string? Server,
-    bool Managed, long Version, WatchState? State = null, DatabaseOptions? Database = null, bool HasPassword = false);
+    bool Managed, long Version, WatchState? State = null, DatabaseOptions? Database = null, bool HasPassword = false, bool Found = false);
 
 /* Connected - спрашивает ли Prometheus у Rynda список целей: без этого у добавленного не будет ни графиков, ни алертов.
    null - служба только запустилась, ещё не известно. FileProblem - почему не прочитался rynda.yml */

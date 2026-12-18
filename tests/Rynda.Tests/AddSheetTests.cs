@@ -213,13 +213,13 @@ public sealed class AddSheetTests : IDisposable
     {
         var (s, e, _, _) = await Start();
         s.OpenCommand.Execute(AddKind.Database);
-        Assert.Equal("rynda", s.User);
+        Assert.Equal("rynda_monitor", s.User);
         Assert.Contains(s.Password, s.UserCommand);
         s.DbTypeIndex = 1;
         s.Address = "10.0.0.7";
         for (var i = 0; i < 40 && s.Source is null; i++) await Task.Delay(50, Ct);
         Assert.Equal("10.0.0.7:3306", e.Asked);
-        Assert.Contains("'rynda'@'10.0.0.5'", s.UserCommand);
+        Assert.Contains("'rynda_monitor'@'10.0.0.5'", s.UserCommand);
         s.Warn = "";
         e.Check = r => new CheckResult(true, "10.0.0.7:3306", [new(StepState.Ok, "ok")]);
         var password = s.Password;
@@ -228,7 +228,7 @@ public sealed class AddSheetTests : IDisposable
         await s.SaveCommand.ExecuteAsync(null);
         var added = Assert.IsType<NewWatch>(e.Calls[^1]);
         Assert.Equal((WatchKind.Database, "10.0.0.7:3306", "MySQL 10.0.0.7", password), (added.Kind, added.Target, added.Title, added.Password));
-        Assert.Equal(new DatabaseOptions(DatabaseType.MySql, "rynda", WarnPercent: 0), added.Database);
+        Assert.Equal(new DatabaseOptions(DatabaseType.MySql, "rynda_monitor", WarnPercent: 0), added.Database);
         Assert.Equal("", s.Password);   // форма закрылась - пароль в памяти не остаётся
     }
 

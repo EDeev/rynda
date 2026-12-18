@@ -31,7 +31,7 @@ public static class WatchEndpoints
             return Results.NoContent();
         }));
         watches.MapGet("/source", (string? target, WatchService s) => Run(async () => Results.Ok(await s.SourceAsync(target))));
-        watches.MapGet("/{id:guid}/series", (Guid id, string? metric, string? range, MetricsService m, WatchList list, CancellationToken ct) => SeriesAsync(id, metric, range, m, list, ct));
+        watches.MapGet("/{id:guid}/series", (Guid id, string? metric, string? range, MetricsService m, WatchList list, WatchService s, CancellationToken ct) => SeriesAsync(id, metric, range, m, list, s, ct));
         watches.MapGet("/export", (WatchService s, CancellationToken ct) => Run(async () => Results.Text(await s.ExportAsync(ct), "application/yaml", Encoding.UTF8)));
         api.MapGet("/settings/prometheus", InfoAsync);
 
@@ -64,11 +64,18 @@ public static class WatchEndpoints
     }
 
     /* Ряд для страницы базы: время ответа (мс) или соединения */
-    static async Task<IResult> SeriesAsync(Guid id, string? metric, string? range, MetricsService metrics, WatchList list, CancellationToken ct)
+    static async Task<IResult> SeriesAsync(Guid id, string? metric, string? range, MetricsService metrics, WatchList list, WatchService service, CancellationToken ct)
     {
         if (!Charts.TryParse(range ?? "24h", out ChartRange r)) return Problems.BadRequest(Tr("range - 1h, 24h, 7d или 30d."));
         if ((metric ?? "time") is not ("time" or "connections")) return Problems.BadRequest(Tr("metric - time или connections."));
-        if ((await list.GetAsync(ct)).FirstOrDefault(w => w.Id == id && w.Kind != WatchKind.Server) is not { } w) return WatchException.NotFound().Result;
+        if ((await list.GetAsync(ct)).FirstOrDefault(w => w.Id == id && w.Kind != WatchKind.Server) is not { } w)
+        {
+            if (await service.FoundAsync(id) is not { } found) return WatchException.NotFound().Result;
+            /* Время ответа экспортёр не меряет: ряд пустой, приложение этот график у найденной базы не показывает */
+            var points = metric == "connections" ? await metrics.FoundSeriesAsync(found, r) : null;
+            var (from, to) = points is null ? (DateTimeOffset.UtcNow - Charts.Length(r), DateTimeOffset.UtcNow) : (points.From, points.To);
+            return Results.Ok(new SeriesResponse(found.Title, metric ?? "time", range ?? "24h", (int)Charts.Step(r).TotalSeconds, points?.Points ?? [], from, to));
+        }
         var series = await metrics.WatchSeriesAsync(OwnJobs.Of(w.Kind), w.Target, metric ?? "time", r);
         return Results.Ok(new SeriesResponse(w.Title, metric ?? "time", range ?? "24h", (int)Charts.Step(r).TotalSeconds, series.Points, series.From, series.To));
     }
@@ -86,7 +93,11 @@ public static class WatchEndpoints
         var label = items.Any(w => w.Kind == WatchKind.Server) ? (await layouts.GetAsync()).ServerLabel : "server";
         list.Asked(token);
         var secure = http.Request.Headers["X-Forwarded-Proto"].FirstOrDefault() is { Length: > 0 } proto ? proto == "https" : http.Request.IsHttps;
-        var self = http.Request.Host is { Port: { } } host ? host.Value! : $"{http.Request.Host.Value}:{(secure ? 443 : 80)}";
+        /* Посредник может подменять Host на внутреннее имя (у владельца SPB шлёт на dorm Host: rynda-dorm), а адрес нужен тот,
+           по которому пришёл Prometheus. В цепочке посредников первый адрес - тот, что видел он */
+        var host = http.Request.Headers["X-Forwarded-Host"].FirstOrDefault()?.Split(',')[0].Trim() is { Length: > 0 } forwarded
+            ? HostString.FromUriComponent(forwarded) : http.Request.Host;
+        var self = host.Port is not null ? host.Value! : $"{host.Value}:{(secure ? 443 : 80)}";
         return Results.Json(items.Select(w => Group(w, self, secure ? "https" : "http", label)), JsonSerializerOptions.Web);
     }
 

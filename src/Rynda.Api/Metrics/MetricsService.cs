@@ -79,7 +79,7 @@ public sealed record Snapshot<T>(DateTimeOffset At, T Items);
 /* Шлюз к Prometheus: собирает статусы серверов, сервисов и сайтов. Ответы кешируются (15 с, графики — 60 с):
    десяток открытых экранов не превращается в десяток одинаковых запросов к Prometheus, а одновременные промахи кеша
    склеиваются в один запрос. Загрузка не зависит от отмены запроса того клиента, кто её начал, — её ждут и другие */
-public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusOptions> options, IServiceScopeFactory scopes,
+public sealed partial class MetricsService(IHttpClientFactory http, IOptions<PrometheusOptions> options, IServiceScopeFactory scopes,
     IMemoryCache cache, TimeProvider time, PromLayouts layouts, IOptions<NamesOptions> names, ILogger<MetricsService> log, WatchList watches)
 {
     public const string HttpClientName = "prometheus";
@@ -145,7 +145,7 @@ public sealed class MetricsService(IHttpClientFactory http, IOptions<PrometheusO
     /* Список серверов поменяли (название, порядок, скрыт) — следующий запрос соберёт его заново, а не через 15 с */
     public void Invalidate()
     {
-        foreach (var key in new[] { "servers", "services", "sites" })
+        foreach (var key in new[] { "servers", "services", "sites", "found-databases" })
             foreach (var language in new[] { Russian, English }) cache.Remove($"{key}|{language}");
         watches.Invalidate();
     }

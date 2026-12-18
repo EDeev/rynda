@@ -69,6 +69,43 @@ groups:
           summary: "Replica {{ $labels.instance }} gets no changes from the main database"
           description: "Replication stopped with an error, or there is no connection to the main database: the data in the replica is getting old"
           threshold: "5 minutes"
+      - alert: ExportedDatabaseDown
+        # Databases Rynda finds in Prometheus by their exporter (postgres_exporter, mysqld_exporter, redis_exporter).
+        # A fallen exporter is TargetDown; here the exporter is alive but cannot reach the database
+        expr: pg_up == 0 or mysql_up == 0 or redis_up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "The database is not responding: {{ $labels.instance }} ({{ $labels.job }})"
+          description: "The exporter cannot connect to the database: it is stopped, all connections are in use, or the password has changed"
+          threshold: "2 minutes"
+      - alert: ExportedDatabaseConnectionsHigh
+        expr: |
+          sum without (datid, datname) (pg_stat_database_numbackends) / (pg_settings_max_connections > 0) >= 0.8
+          or mysql_global_status_threads_connected / (mysql_global_variables_max_connections > 0) >= 0.8
+          or redis_connected_clients / (redis_config_maxclients > 0) >= 0.8
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Database {{ $labels.instance }} ({{ $labels.job }}): {{ $value | humanizePercentage }} of connections in use"
+          description: "The database will soon stop accepting new connections (exporter data)"
+          threshold: "80 %"
+      - alert: ExportedDatabaseReplicaLag
+        expr: (pg_replication_lag_seconds > 300 and pg_replication_is_replica == 1) or mysql_slave_status_seconds_behind_master > 300
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Replica {{ $labels.instance }} ({{ $labels.job }}) is {{ $value | humanizeDuration }} behind"
+          description: "The replica cannot keep up with the main database (exporter data)"
+          threshold: "5 minutes"
+      - alert: ExportedDatabaseReplicaStopped
+        expr: mysql_slave_status_slave_io_running == 0 or mysql_slave_status_slave_sql_running == 0 or redis_master_link_up == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Replica {{ $labels.instance }} ({{ $labels.job }}) gets no changes from the main database"
+          description: "Replication stopped, or there is no connection to the main database: the data in the replica is getting old (exporter data)"
+          threshold: "5 minutes"
       - alert: SiteSlow
         expr: probe_duration_seconds{job="rynda_site"} > 6
         for: 10m

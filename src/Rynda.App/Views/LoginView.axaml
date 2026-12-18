@@ -32,12 +32,12 @@
           <Button Grid.Column="1" Classes="flat btn press" Content="{l:Tr 'Другой адрес'}" Command="{Binding ChangeAddressCommand}" />
         </Grid>
         <TextBlock Text="{Binding PasswordLabel}" Classes="label" Margin="12,0,0,-4" />
-        <TextBox Classes="field" Text="{Binding Password}" PasswordChar="●" AutomationProperties.Name="{l:Tr 'Пароль'}">
+        <TextBox Classes="field" Text="{Binding Password}" PasswordChar="●" TextInputOptions.ContentType="Password" TextInputOptions.IsSensitive="True" AutomationProperties.Name="{l:Tr 'Пароль'}">
           <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
         </TextBox>
         <StackPanel Spacing="12" IsVisible="{Binding NeedsSecond}">
           <TextBlock Text="{Binding SecondLabel}" Classes="label" Margin="12,0,0,-4" />
-          <TextBox Classes="field" Text="{Binding NewPassword}" PasswordChar="●" AutomationProperties.Name="{Binding SecondLabel}">
+          <TextBox Classes="field" Text="{Binding NewPassword}" PasswordChar="●" TextInputOptions.ContentType="Password" TextInputOptions.IsSensitive="True" AutomationProperties.Name="{Binding SecondLabel}">
             <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" /></TextBox.KeyBindings>
           </TextBox>
         </StackPanel>

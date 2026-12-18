@@ -5,7 +5,7 @@
 Rynda показывает состояние своих серверов, сервисов и сайтов на компьютере и телефоне и присылает уведомление, когда
 что-то перестало работать.
 
-**Статус:** курсовой проект 2026 года, развивается дальше · выпуск 2.0.0 · [lightearth.ru/rynda](https://lightearth.ru/rynda)
+**Статус:** курсовой проект 2026 года, развивается дальше · выпуск 2.1.0 · [lightearth.ru/rynda](https://lightearth.ru/rynda)
 
 **Пояснительная записка:** [Word](docs/coursework/Rynda-coursework.docx) · [PDF](docs/coursework/Rynda-coursework.pdf) · [все материалы курсового проекта](docs/coursework/)
 
@@ -19,7 +19,8 @@ Rynda показывает состояние своих серверов, се�
   неделю и месяц.
 - Сервисы и сайты: текущее состояние, доступность за 30 дней по дням, интервалы простоя, время ответа, сроки
   сертификатов.
-- Базы данных PostgreSQL, MySQL, MariaDB, Redis и Valkey: отвечает ли, время ответа, соединения, размер.
+- Базы данных PostgreSQL, MySQL, MariaDB, Redis и Valkey: отвечает ли, время ответа, соединения, размер. Базы, у которых в Prometheus
+  уже есть экспортёр, появляются сами.
 - Каталог сайтов и админок с поиском.
 - Оповещения Alertmanager: активные, история, правила и заглушки на время работ.
 - История инцидентов с фильтрами и хронологией сбоя. Если наблюдение прерывалось, пропуск виден в хронологии.
@@ -40,9 +41,9 @@ Rynda показывает состояние своих серверов, се�
 
 | Платформа | Файл | Установка |
 | --- | --- | --- |
-| Ubuntu, Debian | `rynda_2.0.0_amd64.deb` | `sudo apt install ./rynda_2.0.0_amd64.deb`, в меню появится Rynda, в терминале команда `rynda` |
-| Windows 10 и 11 | `rynda-2.0.0-windows-setup.exe` | Установщик с ярлыками, удаляется через "Приложения" |
-| Android 8 и новее | `rynda-2.0.0-android.apk` | Установка APK, обновления ставятся поверх |
+| Ubuntu, Debian | `rynda_2.1.0_amd64.deb` | `sudo apt install ./rynda_2.1.0_amd64.deb`, в меню появится Rynda, в терминале команда `rynda` |
+| Windows 10 и 11 | `rynda-2.1.0-windows-setup.exe` | Установщик с ярлыками, удаляется через "Приложения" |
+| Android 8 и новее | `rynda-2.1.0-android.apk` | Установка APK, обновления ставятся поверх |
 
 Посмотреть приложение можно и без сервера: кнопка "Посмотреть демо" на экране входа. Чтобы следить за своими серверами, поставьте на один
 из них [пакет `rynda-server`](#поставить-у-себя): от установки до первых графиков проходит несколько минут.
@@ -86,7 +87,7 @@ rynda --help       # все команды
 | `src/Rynda.App` | Общий интерфейс на Avalonia, его запускают `Rynda.App.Desktop` и `Rynda.App.Android` |
 | `src/Rynda.Cli` | Команда `rynda` |
 | `src/Rynda.Push`, `src/Rynda.Relay` | Отправка в Firebase и посредник уведомлений |
-| `tests/Rynda.Tests` | 795 тестов на xUnit v3, тесты API идут на PostgreSQL в Docker |
+| `tests/Rynda.Tests` | 800 тестов на xUnit v3, тесты API идут на PostgreSQL в Docker |
 | `tools/Rynda.Snap` | Снимки экранов без окна (headless Avalonia) |
 | `packaging/` | Сборка выпуска: APK, `.deb`, установщик NSIS, пакет `rynda-server` |
 
@@ -104,7 +105,7 @@ rynda --help       # все команды
 `rynda-server_<версия>_amd64.deb` со страницы [выпусков](https://github.com/EDeev/rynda/releases) и выполните на сервере:
 
 ```sh
-sudo apt install ./rynda-server_2.0.0_amd64.deb
+sudo apt install ./rynda-server_2.1.0_amd64.deb
 sudo rynda-setup
 ```
 
@@ -218,7 +219,7 @@ databases:
   - name: Основная
     type: postgresql              # postgresql, mysql, mariadb, redis или valkey
     address: 192.168.1.5
-    user: rynda
+    user: rynda_monitor
     password_file: /etc/rynda/pg  # в файле одна строка с паролем
     warn_connections: 80          # необязательно: предупреждать, когда занято столько процентов соединений
 ```
@@ -226,9 +227,15 @@ databases:
 Пароли хранятся зашифрованными, ключ лежит отдельно от базы Rynda (`/var/lib/rynda/secret.key`). Сохраните его вместе с копией базы: без
 ключа пароли придётся ввести заново. Клиентам пароли не отдаются, в выгрузку и снимки не попадают.
 
+Если для базы в Prometheus уже работает экспортёр (`postgres_exporter`, `mysqld_exporter` или `redis_exporter`), добавлять её не нужно:
+Rynda найдёт её по `pg_up`, `mysql_up` или `redis_up` и покажет рядом с добавленными. У такой базы видно, отвечает ли она, соединения,
+размер, отставание реплики и график соединений за 30 дней. Времени ответа нет, его экспортёр не меряет. Запись только для просмотра:
+из списка она уходит вместе с экспортёром. Алерты для таких баз в том же файле правил, их имена начинаются с `ExportedDatabase`.
+
 Готовые правила алертов для Prometheus: [packaging/server/rynda-rules.yml](packaging/server/rynda-rules.yml).
 
-Имена заданий Prometheus Rynda узнаёт сама: серверы по показателям `node_exporter`, сайты и порты по `blackbox_exporter`.
+Имена заданий Prometheus Rynda узнаёт сама: серверы по показателям `node_exporter`, сайты и порты по `blackbox_exporter`, базы по
+экспортёрам баз.
 Описание алерта берётся из пояснений правила, поэтому в файл правил можно дописать:
 
 ```yaml

@@ -154,7 +154,7 @@ public static class SnapshotCollector
             });
             if (src.WatchSeries is { } one)
                 foreach (var w in bases)
-                foreach (var metric in new[] { "time", "connections" })
+                foreach (var metric in w.Found ? ["connections"] : new[] { "time", "connections" })
                     await Optional($"watch:{w.Title}", async () => builder.WatchSeries(w.Id, metric, await one(w.Id, metric, range, ct)));
         }
 

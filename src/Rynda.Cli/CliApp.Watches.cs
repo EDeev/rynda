@@ -115,7 +115,7 @@ public static partial class CliApp
             return Ok;
         }));
 
-        var added = new Command("added", Tr("Что добавлено: сайты, порты и серверы, за которыми следит сама Rynda"));
+        var added = new Command("added", Tr("Что добавлено: сайты, порты, базы и серверы, за которыми следит сама Rynda, и базы, найденные в Prometheus"));
         added.SetAction((p, ct) => Guard(e, changes: false, cached: false, async () =>
         {
             using var s = open(p);
@@ -131,7 +131,7 @@ public static partial class CliApp
                     o.WriteLine($"  {(i.State is { } st ? st.Up ? "✓" : "✗" : "·")} {Format.Safe(i.Title)}  {Format.Safe(i.Target)}"
                         + (i.State is { Up: true, Ms: { } ms } ? Tr($"  {ms:0} мс") : i.State is { Problem: { } why } ? $"  {Format.Safe(why)}" : "")
                         + (i.State?.Database is { Connections: { } used } db ? Tr($", соединений {used}") + (db.MaxConnections is { } max ? Tr($" из {max}") : "") + (db.SizeBytes is { } size ? $", {DatabaseKind.Size(size)}" : "") : "")
-                        + (i.Managed ? Tr("  (из rynda.yml)") : ""));
+                        + (i.Found ? Tr("  (из Prometheus)") : i.Managed ? Tr("  (из rynda.yml)") : ""));
             }
             if (r.FileProblem is { } problem) e.WriteLine(Format.Safe(problem));
             if (r.Connected == false && r.Items.Count > 0) NotConnected(e);

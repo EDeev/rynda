@@ -5,7 +5,7 @@
 Rynda shows the state of your own servers, services and websites on desktop and phone, and notifies you when something
 stops working.
 
-**Status:** a 2026 coursework project, still developed · release 2.0.0 · [lightearth.ru/rynda](https://lightearth.ru/rynda)
+**Status:** a 2026 coursework project, still developed · release 2.1.0 · [lightearth.ru/rynda](https://lightearth.ru/rynda)
 
 **Coursework report (in Russian):** [Word](docs/coursework/Rynda-coursework.docx) · [PDF](docs/coursework/Rynda-coursework.pdf) · [all coursework materials](docs/coursework/)
 
@@ -19,7 +19,8 @@ stops working.
   month.
 - Services and websites: current state, 30-day availability by day, downtime intervals, response time, certificate
   expiry.
-- PostgreSQL, MySQL, MariaDB, Redis and Valkey databases: whether they respond, response time, connections, size.
+- PostgreSQL, MySQL, MariaDB, Redis and Valkey databases: whether they respond, response time, connections, size. Databases that
+  already have an exporter in Prometheus show up on their own.
 - A searchable catalog of websites and admin panels.
 - Alertmanager alerts: active ones, history, rules and silences for maintenance.
 - Incident history with filters and a timeline of each outage. Gaps in monitoring are shown in the timeline.
@@ -40,9 +41,9 @@ Builds are in [GitHub releases](https://github.com/EDeev/rynda/releases) and on 
 
 | Platform | File | Install |
 | --- | --- | --- |
-| Ubuntu, Debian | `rynda_2.0.0_amd64.deb` | `sudo apt install ./rynda_2.0.0_amd64.deb`; adds Rynda to the menu and the `rynda` command |
-| Windows 10 and 11 | `rynda-2.0.0-windows-setup.exe` | Installer with shortcuts, uninstall from Apps |
-| Android 8 and later | `rynda-2.0.0-android.apk` | Install the APK; updates install over it |
+| Ubuntu, Debian | `rynda_2.1.0_amd64.deb` | `sudo apt install ./rynda_2.1.0_amd64.deb`; adds Rynda to the menu and the `rynda` command |
+| Windows 10 and 11 | `rynda-2.1.0-windows-setup.exe` | Installer with shortcuts, uninstall from Apps |
+| Android 8 and later | `rynda-2.1.0-android.apk` | Install the APK; updates install over it |
 
 The app starts in Russian: press "English" on the sign-in screen to switch. "View demo" there opens the app without a server. To watch your own
 servers, install [the `rynda-server` package](#install-on-your-server) on one of them: the first charts appear a few minutes later.
@@ -86,7 +87,7 @@ the server and the clients compute thresholds and summaries with the same code.
 | `src/Rynda.App` | Shared Avalonia UI, launched by `Rynda.App.Desktop` and `Rynda.App.Android` |
 | `src/Rynda.Cli` | The `rynda` command |
 | `src/Rynda.Push`, `src/Rynda.Relay` | Sending to Firebase and the notification relay |
-| `tests/Rynda.Tests` | 795 tests on xUnit v3; API tests run against PostgreSQL in Docker |
+| `tests/Rynda.Tests` | 800 tests on xUnit v3; API tests run against PostgreSQL in Docker |
 | `tools/Rynda.Snap` | Headless Avalonia screenshots |
 | `packaging/` | Release build: APK, `.deb`, NSIS installer, the `rynda-server` package |
 
@@ -104,7 +105,7 @@ The server part is a package for Debian 12 and 13 or Ubuntu 22.04, 24.04 and 26.
 `rynda-server_<version>_amd64.deb` from [releases](https://github.com/EDeev/rynda/releases) and run on the server:
 
 ```sh
-sudo apt install ./rynda-server_2.0.0_amd64.deb
+sudo apt install ./rynda-server_2.1.0_amd64.deb
 sudo rynda-setup
 ```
 
@@ -218,7 +219,7 @@ databases:
   - name: Main
     type: postgresql              # postgresql, mysql, mariadb, redis or valkey
     address: 192.168.1.5
-    user: rynda
+    user: rynda_monitor
     password_file: /etc/rynda/pg  # one line with the password
     warn_connections: 80          # optional: warn when this percentage of connections is in use
 ```
@@ -227,9 +228,16 @@ Passwords are stored encrypted, and the key is kept apart from the Rynda databas
 the database: without the key you will have to enter the passwords again. Passwords are never sent to clients and do not get into
 exports or snapshots.
 
+If an exporter for the database already runs in Prometheus (`postgres_exporter`, `mysqld_exporter` or `redis_exporter`), there is no
+need to add it: Rynda finds it by `pg_up`, `mysql_up` or `redis_up` and lists it next to the added ones. Such a database shows whether
+it responds, connections, size, replica lag and a 30-day connections chart. There is no response time, the exporter does not measure
+it. The entry is view-only and leaves the list together with the exporter. Alerts for these databases are in the same rules file, their
+names start with `ExportedDatabase`.
+
 Ready alert rules for Prometheus: [packaging/server/rynda-rules.en.yml](packaging/server/rynda-rules.en.yml).
 
-Rynda finds Prometheus job names itself: servers by `node_exporter` metrics, sites and ports by `blackbox_exporter`.
+Rynda finds Prometheus job names itself: servers by `node_exporter` metrics, sites and ports by `blackbox_exporter`, databases by
+their exporters.
 Alert descriptions come from rule annotations, so you can add to your rules file:
 
 ```yaml

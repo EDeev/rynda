@@ -12,6 +12,10 @@ case "$1" in
             if [ -n "$2" ] && systemctl is-enabled --quiet rynda-server 2>/dev/null; then
                 /opt/rynda-server/rynda-api setup upgrade
             fi
+            # Prometheus, которого настроил мастер, читает правила прямо из пакета: новые правила - только после перечитывания
+            if systemctl is-active --quiet prometheus 2>/dev/null && grep -qs '/usr/share/rynda-server/rynda-rules' /etc/prometheus/prometheus.yml; then
+                systemctl reload prometheus || echo "Не удалось перечитать настройки Prometheus, новые правила алертов заработают после: sudo systemctl reload prometheus" >&2
+            fi
         else
             echo "Установлено. Дальше запустите: sudo rynda-setup"
             echo "Installed. Next, run: sudo rynda-setup"

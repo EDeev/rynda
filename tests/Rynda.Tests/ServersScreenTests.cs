@@ -346,6 +346,9 @@ public sealed class ServersScreenTests : IDisposable
         Assert.Equal("19,0", chart.Current);
         Assert.Equal("сред. 14,5 · макс. 19,0", chart.Stats);
         Assert.Equal("15:00", chart.TimeLabels[0]);   // Москва = UTC+3
+        // Данных на пару минут: одинаковые подписи подряд не повторяются
+        chart.Set(new SeriesResponse("dorm", "cpu", "1h", 60, points.Take(3).ToList()), ChartRange.Hour);
+        Assert.Equal(["15:00", "", "15:01", "15:02", ""], chart.TimeLabels);
 
         var load = new ChartModel(ChartMetric.Load, "Нагрузка", "ChartLoad", "", 2);
         load.Set(new SeriesResponse("dorm", "load", "1h", 60, points.Select(p => p with { Value = 0.5 }).ToList()), ChartRange.Hour);

@@ -69,6 +69,43 @@ groups:
           summary: "Реплика {{ $labels.instance }} не получает изменения от главной базы"
           description: "Репликация остановилась с ошибкой или нет связи с главной базой: данные в реплике стареют"
           threshold: "5 минут"
+      - alert: ExportedDatabaseDown
+        # Базы, которые Rynda находит в Prometheus по экспортёру (postgres_exporter, mysqld_exporter, redis_exporter).
+        # Сам экспортёр упал - это TargetDown, здесь экспортёр жив, а до базы не достаёт
+        expr: pg_up == 0 or mysql_up == 0 or redis_up == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "База данных не отвечает: {{ $labels.instance }} ({{ $labels.job }})"
+          description: "Экспортёр не может подключиться к базе: она остановлена, заняты все соединения или сменился пароль"
+          threshold: "2 минуты"
+      - alert: ExportedDatabaseConnectionsHigh
+        expr: |
+          sum without (datid, datname) (pg_stat_database_numbackends) / (pg_settings_max_connections > 0) >= 0.8
+          or mysql_global_status_threads_connected / (mysql_global_variables_max_connections > 0) >= 0.8
+          or redis_connected_clients / (redis_config_maxclients > 0) >= 0.8
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "База {{ $labels.instance }} ({{ $labels.job }}): занято {{ $value | humanizePercentage }} соединений"
+          description: "Скоро база перестанет принимать новые подключения (данные экспортёра)"
+          threshold: "80 %"
+      - alert: ExportedDatabaseReplicaLag
+        expr: (pg_replication_lag_seconds > 300 and pg_replication_is_replica == 1) or mysql_slave_status_seconds_behind_master > 300
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Реплика {{ $labels.instance }} ({{ $labels.job }}) отстаёт на {{ $value | humanizeDuration }}"
+          description: "Реплика не успевает за главной базой (данные экспортёра)"
+          threshold: "5 минут"
+      - alert: ExportedDatabaseReplicaStopped
+        expr: mysql_slave_status_slave_io_running == 0 or mysql_slave_status_slave_sql_running == 0 or redis_master_link_up == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Реплика {{ $labels.instance }} ({{ $labels.job }}) не получает изменения от главной базы"
+          description: "Репликация остановилась или нет связи с главной базой: данные в реплике стареют (данные экспортёра)"
+          threshold: "5 минут"
       - alert: SiteSlow
         expr: probe_duration_seconds{job="rynda_site"} > 6
         for: 10m

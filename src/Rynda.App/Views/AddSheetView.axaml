@@ -143,7 +143,7 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Spacing="6">
               <TextBlock Text="{l:Tr 'Пароль'}" Classes="label" Margin="2,0" />
-              <TextBox Classes="txt" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" PlaceholderText="{Binding PasswordHint}" AutomationProperties.Name="{l:Tr 'Пароль базы'}" KeyDown="OnEnter" />
+              <TextBox Classes="txt" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" TextInputOptions.ContentType="Password" TextInputOptions.IsSensitive="True" PlaceholderText="{Binding PasswordHint}" AutomationProperties.Name="{l:Tr 'Пароль базы'}" KeyDown="OnEnter" />
             </StackPanel>
           </Grid>
         </StackPanel>
